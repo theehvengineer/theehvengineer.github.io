@@ -167,6 +167,7 @@ var LABELS = {
   allSeen: 'You have watched every episode here.', clear: 'Clear filters',
   noVideo: 'The video for this episode has not been added to the site yet.', onYouTube: 'Watch on YouTube',
   ytNote: 'This episode plays on YouTube, in a new tab.', loadFail: 'The video could not be loaded here.',
+  ytStart: 'Press play: the video starts at {time}.',
   resume: 'Continue watching', updated: 'Updated', episodeWord: 'Episode',
   missing: 'That page is not here', missingText: 'It may have been renamed or removed.', goHome: 'Go to the start page'
 };
@@ -1117,6 +1118,14 @@ function viewPage(data, page, ctx) {
 }
 
 /* ---------- watch ---------- */
+/* The YouTube player, inside the page (public website only). It never starts by itself: YouTube counts a play as a view
+   only when the visitor presses play in the player, and an embedded video that is autoplayed is not counted.
+   The page's address is sent along (referrerpolicy), which YouTube requires from a site that embeds its player. */
+function ytFrame(id, title, t) {
+  t = Math.max(0, Math.floor(+t || 0));
+  return '<iframe id="yt-frame" src="https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1' + (t ? '&start=' + t : '') + '" title="' + esc(title || 'Video') + '"' +
+    ' allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+}
 function stage(data, v) {
   var src = blobUrl(v.media.file), yt = safeUrl(v.links.youtube), img = blobUrl(v.media.poster);
   var ar = v.media.aspect.split(':'), w = +ar[0] || 1, h = +ar[1] || 1;
@@ -1128,8 +1137,7 @@ function stage(data, v) {
       '</div><p class="stage-msg" id="stage-msg" hidden></p></div>';
   }
   if (yt && MODE.path && ytId(yt)) {
-    return '<div class="stage"' + st + '><div class="stage-box" id="yt-box" data-yt="' + ytId(yt) + '" data-title="' + esc(v.title) + '">' +
-      '<button class="stage-cover" type="button" data-act="yt-play" aria-label="Play the video">' + poster(data, v) + '<span class="stage-play">' + ICON.play + '</span></button>' +
+    return '<div class="stage"' + st + '><div class="stage-box" id="yt-box" data-yt="' + ytId(yt) + '" data-title="' + esc(v.title) + '">' + ytFrame(ytId(yt), v.title, 0) +
       '</div><p class="stage-msg" id="stage-msg" hidden></p></div>';
   }
   if (yt) {
@@ -2142,22 +2150,18 @@ function playerFail() {
     msg.appendChild(a);
   }
 }
-/* On the own domain a YouTube video plays inside the page; it loads only when asked for. */
+/* On the public website a chapter of a YouTube video reloads the player at that moment. The visitor presses play:
+   a play that starts by itself would not be counted as a view by YouTube. */
 function playYouTube(t) {
   var box = $('yt-box'), id = box ? box.getAttribute('data-yt') : '';
   if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return false;
-  var f = document.createElement('iframe');
-  f.id = 'yt-frame';
-  f.title = box.getAttribute('data-title') || 'Video';
-  f.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
-  f.setAttribute('allowfullscreen', '');
-  f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-  f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1' + (t ? '&start=' + Math.floor(t) : '');
-  box.innerHTML = '';
-  box.appendChild(f);
-  var art = document.querySelector('[data-watch]');
-  if (art) { S.P.last = art.getAttribute('data-watch'); saveP(); }
-  markChapter(t || 0);
+  t = Math.max(0, Math.floor(+t || 0));
+  box.innerHTML = ytFrame(id, box.getAttribute('data-title'), t);
+  var msg = $('stage-msg');
+  if (msg) { msg.hidden = false; msg.textContent = L(content(), 'ytStart').replace('{time}', fmtTime(t)); }
+  var r = box.getBoundingClientRect(), vh = window.innerHeight || document.documentElement.clientHeight;
+  if ((r.top < 0 || r.bottom > vh) && box.scrollIntoView) box.scrollIntoView({ block: r.height > vh ? 'start' : 'center', behavior: 'smooth' });
+  markChapter(t);
   return true;
 }
 function playNow(t) {
@@ -2897,7 +2901,6 @@ function onClick(e) {
   if (el.getAttribute('data-confirm') && !el.classList.contains('armed')) { arm(el); return; }
   switch (act) {
     case 'play': playNow(null); break;
-    case 'yt-play': playYouTube(0); break;
     case 'seek': playNow(+el.getAttribute('data-t') || 0); break;
     case 'toggle-seen': setSeen(id, !S.P.seen[id]); break;
     case 'lib-clear':
