@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://theehvengineer.github.io/sitemap.xml
+Sitemap: https://theehvengineer.github.io/theehvengineer/sitemap.xml
