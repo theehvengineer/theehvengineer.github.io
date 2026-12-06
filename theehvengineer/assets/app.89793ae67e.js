@@ -1,0 +1,3111 @@
+
+(function () {
+/* The EHV Engineer Academy: site source.
+   One file runs in two places: in the browser (the site) and at build or publish time
+   (buildDocument makes the complete page from the content data).
+   Content lives in the JSON block #site-data. The Studio edits it and republishes the page. */
+'use strict';
+
+var IS_BROWSER = typeof window !== 'undefined' && typeof document !== 'undefined';
+var TITLE = 'The EHV Engineer Academy';
+var LS = { progress: 'ehv.progress.v1', draft: 'ehv.draft.v1', prev: 'ehv.prev.v1' };
+
+/* ---------- small helpers ---------- */
+var ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ESC_MAP[c]; });
+}
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function arr(x) { return Array.isArray(x) ? x : []; }
+function str(x) { return x == null ? '' : String(x); }
+
+/* Checksum of a source text (FNV-1a, 32 bit, plus the length). The page checks its own
+   style and script against it before it republishes itself. */
+function fnv(s) {
+  var h = 0x811c9dc5;
+  for (var i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
+  }
+  return ('0000000' + h.toString(16)).slice(-8) + '-' + s.length;
+}
+
+/* Links from content are used only when they are https. */
+function safeUrl(u) {
+  u = str(u).trim();
+  return /^https:\/\/[^\s<>"']+$/i.test(u) ? u : '';
+}
+/* Where the page runs. On the Claude page everything is one document and addresses are #names.
+   On the owner's own domain every page has a real address, and uploaded files are copied to /media. */
+var MODE = { path: false, base: '/', media: {} };
+function setMode(m) {
+  m = m && typeof m === 'object' ? m : {};
+  MODE.path = !!m.path;
+  MODE.base = /^\/([A-Za-z0-9._-]+\/)*$/.test(str(m.base)) ? m.base : '/';
+  MODE.media = m.media && typeof m.media === 'object' ? m.media : {};
+}
+/* An uploaded file is stored by id and served from /_blob/<id> (on the own domain: /media/<file>). */
+function blobUrl(id) {
+  id = str(id).trim();
+  if (!/^[A-Za-z0-9_-]{6,128}$/.test(id)) return '';
+  if (MODE.path) return /^[A-Za-z0-9._-]+$/.test(str(MODE.media[id])) ? MODE.base + 'media/' + MODE.media[id] : '';
+  return '/_blob/' + id;
+}
+/* The id of a YouTube video, from any of its usual addresses. */
+function ytId(u) {
+  var m = /^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&#\/]|$)/.exec(str(u).trim());
+  return m ? m[1] : '';
+}
+function parseTime(t) {
+  var m = str(t).trim().match(/^(?:(\d+):)?(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  return (m[1] ? +m[1] * 3600 : 0) + (+m[2]) * 60 + (+m[3]);
+}
+function fmtTime(sec) {
+  sec = Math.max(0, Math.round(+sec || 0));
+  var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  var ss = (s < 10 ? '0' : '') + s;
+  return h ? h + ':' + (m < 10 ? '0' : '') + m + ':' + ss : m + ':' + ss;
+}
+var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function fmtDate(iso) {
+  var m = str(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return '';
+  return (+m[3]) + ' ' + MONTHS[(+m[2]) - 1] + ' ' + m[1];
+}
+function todayIso() {
+  var d = new Date();
+  function p(n) { return (n < 10 ? '0' : '') + n; }
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+function slugify(s) {
+  var out = str(s).toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  if (out.length > 56) out = out.slice(0, 56).replace(/-+$/, '');
+  return out;
+}
+function uid(prefix) {
+  return prefix + Math.random().toString(36).slice(2, 8);
+}
+function plural(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
+function fmtBytes(n) {
+  n = +n || 0;
+  if (n >= 1048576) return (n / 1048576).toFixed(n >= 10485760 ? 0 : 1) + ' MB';
+  if (n >= 1024) return Math.round(n / 1024) + ' kB';
+  return n + ' B';
+}
+function num(x, digits) {
+  return (+x).toFixed(digits);
+}
+
+function lsGet(key) {
+  if (!IS_BROWSER) return null;
+  try { var v = window.localStorage.getItem(key); return v ? JSON.parse(v) : null; } catch (e) { return null; }
+}
+function lsSet(key, val) {
+  if (!IS_BROWSER) return false;
+  try {
+    if (val == null) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, JSON.stringify(val));
+    return true;
+  } catch (e) { return false; }
+}
+
+/* ---------- icons (24 px grid, drawn with the text colour) ---------- */
+function ico(path, extra) {
+  return '<svg class="ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"' + (extra || '') + '>' + path + '</svg>';
+}
+var S_ATTR = ' fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+var ICON = {
+  play: ico('<path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/>'),
+  check: ico('<path d="M4.5 12.5l5 5 10-11"' + S_ATTR + '/>'),
+  arrow: ico('<path d="M5 12h14M13 6l6 6-6 6"' + S_ATTR + '/>'),
+  back: ico('<path d="M19 12H5M11 6l-6 6 6 6"' + S_ATTR + '/>'),
+  ext: ico('<path d="M14 5h5v5M19 5l-8 8M11 7H6v11h11v-5"' + S_ATTR + '/>'),
+  search: ico('<circle cx="11" cy="11" r="6"' + S_ATTR + '/><path d="M16 16l4.5 4.5"' + S_ATTR + '/>'),
+  upload: ico('<path d="M12 16V5M7 9.5L12 5l5 4.5M5 19h14"' + S_ATTR + '/>'),
+  trash: ico('<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"' + S_ATTR + '/>'),
+  up: ico('<path d="M12 19V5M6 11l6-6 6 6"' + S_ATTR + '/>'),
+  down: ico('<path d="M12 5v14M6 13l6 6 6-6"' + S_ATTR + '/>'),
+  plus: ico('<path d="M12 5v14M5 12h14"' + S_ATTR + '/>'),
+  edit: ico('<path d="M5 19l1-4L16.5 4.5l3 3L9 18z"' + S_ATTR + '/>'),
+  file: ico('<path d="M7 3.5h7l4 4V20.5H7zM14 3.5v4h4"' + S_ATTR + '/>'),
+  close: ico('<path d="M6 6l12 12M18 6L6 18"' + S_ATTR + '/>'),
+  clock: ico('<circle cx="12" cy="12" r="8"' + S_ATTR + '/><path d="M12 7.5V12l3 2"' + S_ATTR + '/>'),
+  eye: ico('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"' + S_ATTR + '/><circle cx="12" cy="12" r="2.5"' + S_ATTR + '/>')
+};
+
+/* The bay mark of the brand: busbar tee, disconnector, circuit-breaker, feeder arrow. */
+function bayGlyph(cls) {
+  return '<svg class="bay ' + (cls || '') + '" viewBox="0 0 64 96" aria-hidden="true" focusable="false">' +
+    '<g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M32 0V14"/><path d="M24 14H40"/><path class="bay-blade" d="M32 40V14"/><path d="M32 40V47"/><path d="M32 69V82"/></g>' +
+    '<rect class="bay-cb" x="21" y="47" width="22" height="22"/>' +
+    '<path class="bay-arrow" d="M23 80H41L32 96Z"/></svg>';
+}
+
+/* ---------- content model: defaults, queries, parsing ----------
+   Schema 2: the site is a list of pages, each page a list of sections ("blocks").
+   Everything a visitor reads lives in this data, so the Studio can change all of it. */
+var AREA_COLORS = { blue: 'var(--blue)', orange: 'var(--orange)', green: 'var(--green)', yellow: 'var(--yellow)', red: 'var(--red)' };
+var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis'];
+var MOTIF_NAMES = {
+  bay: 'Feeder bay (general)', curve: 'Inverse-time curves', clock: 'Clock number', knee: 'Excitation curve',
+  spike: 'Voltage spikes', plate: 'CT nameplate', ramp: 'Voltage along a cable', links: 'Link box',
+  diff: 'Differential zone', polarity: 'CT polarity', gis: 'GIS enclosure'
+};
+/* Interface wording. Each can be changed under Studio, Site, Wording. */
+var LABELS = {
+  inEpisode: 'In this episode', references: 'References', downloads: 'Downloads', chapters: 'Chapters',
+  moreIn: 'More in {area}', prevEp: 'Previous episode', nextEp: 'Next episode', upNext: 'Up next',
+  upToDate: 'You are up to date', upToDateText: 'That was the newest episode.',
+  markSeen: 'Mark as watched', seen: 'Watched', hideSeen: 'Hide watched', newest: 'Newest first', oldest: 'Oldest first',
+  search: 'Search: CT, bonding, IEC 60255-151…', all: 'All', episode: 'episode', episodes: 'episodes',
+  noMatch: 'No episode matches that search.', noMatchHint: 'Try a standard number, a topic such as "CT" or "bonding", or clear the filters.',
+  allSeen: 'You have watched every episode here.', clear: 'Clear filters',
+  noVideo: 'The video for this episode has not been added to the site yet.', onYouTube: 'Watch on YouTube',
+  ytNote: 'This episode plays on YouTube, in a new tab.', loadFail: 'The video could not be loaded here.',
+  resume: 'Continue watching', updated: 'Updated', episodeWord: 'Episode',
+  missing: 'That page is not here', missingText: 'It may have been renamed or removed.', goHome: 'Go to the start page'
+};
+
+function obj(x) { return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; }
+function lines(x) { return arr(x).map(str).map(function (s) { return s.trim(); }).filter(Boolean); }
+function L(data, key) { var v = data.site.labels[key]; return v && str(v).trim() ? str(v) : (LABELS[key] || ''); }
+function plur(data, n) { return n + ' ' + (n === 1 ? L(data, 'episode') : L(data, 'episodes')); }
+
+function normFiles(x) {
+  return arr(x).map(function (f) { f = obj(f); return { title: str(f.title), file: str(f.file) }; })
+    .filter(function (f) { return f.file; });
+}
+function normVideo(v) {
+  v = obj(v);
+  var m = obj(v.media), k = obj(v.links);
+  var no = (v.no === '' || v.no == null || isNaN(+v.no)) ? null : +v.no;
+  return {
+    id: /^[A-Za-z0-9_-]{1,32}$/.test(str(v.id)) ? str(v.id) : uid('v'),
+    slug: slugify(v.slug || v.title) || uid('v'),
+    no: no,
+    title: str(v.title),
+    area: str(v.area),
+    tags: lines(v.tags),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(str(v.date)) ? str(v.date) : '',
+    duration: parseTime(v.duration) == null ? '' : fmtTime(parseTime(v.duration)),
+    summary: str(v.summary),
+    points: lines(v.points),
+    chapters: arr(v.chapters).map(function (c) { c = obj(c); return { t: Math.max(0, Math.round(+c.t || 0)), label: str(c.label).trim() }; })
+      .filter(function (c) { return c.label; }),
+    refs: lines(v.refs),
+    note: str(v.note),
+    media: {
+      file: str(m.file), poster: str(m.poster), size: +m.size || 0,
+      aspect: /^\d{1,2}:\d{1,2}$/.test(str(m.aspect)) ? str(m.aspect) : '1:1',
+      motif: MOTIFS.indexOf(str(m.motif)) > -1 ? str(m.motif) : 'bay'
+    },
+    links: { youtube: str(k.youtube).trim(), linkedin: str(k.linkedin).trim(), tiktok: str(k.tiktok).trim(), facebook: str(k.facebook).trim() },
+    files: normFiles(v.files),
+    status: v.status === 'draft' ? 'draft' : 'published',
+    listed: v.listed !== false
+  };
+}
+
+/* ---------- sections ---------- */
+var BLOCKS = {
+  hero: { name: 'Opening banner', about: 'Large headline with buttons, figures and the single-line drawing.', f: { eyebrow: 's', title: 's', text: 's', by: 's', buttons: 'buttons', stats: 'stats', art: 'bt' } },
+  head: { name: 'Page title', about: 'A large title with a short introduction.', f: { eyebrow: 's', title: 's', text: 's' } },
+  text: { name: 'Text', about: 'A heading and paragraphs.', f: { eyebrow: 's', title: 's', text: 's' } },
+  latest: { name: 'Latest episode', about: 'The newest video shown large, with the ones before it listed beside it.', f: { eyebrow: 's', title: 's', more: 's', count: 'n' } },
+  videos: { name: 'Video list', about: 'A row of video cards: the newest, one area, or the ones you choose.', f: { eyebrow: 's', title: 's', mode: 'mode', area: 's', count: 'n', ids: 'ids' } },
+  library: { name: 'Video library', about: 'Every video, with search, area filter and sorting.', f: {}, once: true },
+  promo: { name: 'Text beside a drawing', about: 'A heading, a paragraph and buttons, next to one of the drawings.', f: { eyebrow: 's', title: 's', text: 's', buttons: 'buttons', art: 'motif' } },
+  cta: { name: 'Message with buttons', about: 'A short message with one or more buttons.', f: { eyebrow: 's', title: 's', text: 's', buttons: 'buttons' } },
+  band: { name: 'Coloured band', about: 'A band in the accent colour with a few short, numbered statements.', f: { title: 's', items: 'lines' } },
+  cards: { name: 'Cards', about: 'A grid of small cards, each with a title and a text.', f: { eyebrow: 's', title: 's', items: 'items' } },
+  image: { name: 'Image', about: 'A picture you upload, with an optional caption and link.', f: { file: 's', alt: 's', caption: 's', to: 's', size: 'size' } },
+  presenter: { name: 'Instructor', about: 'Your photo, name, credit and channel buttons.', f: { eyebrow: 's', buttons: 'buttons', links: 'bt' } },
+  areas: { name: 'Subject areas', about: 'One card for each subject area.', f: { eyebrow: 's', title: 's' } },
+  links: { name: 'Follow and contact', about: 'Buttons to your channels, and your email address.', f: { eyebrow: 's', title: 's', text: 's' } },
+  curve: { name: 'Tool: inverse-time curve', about: 'The interactive overcurrent curve of IEC 60255-151.', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  clock: { name: 'Tool: clock number', about: 'The interactive connection symbol of IEC 60076-1.', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  standards: { name: 'Standards index', about: 'Every document the videos cite, with the episodes that cite it.', f: { note: 's' } }
+};
+var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock'];
+function normButtons(x, strict) {
+  var out = arr(x).map(function (b) { b = obj(b); return { label: str(b.label), to: str(b.to).trim(), pri: !!b.pri }; });
+  return strict ? out.filter(function (b) { return b.label.trim(); }) : out;
+}
+function normStats(x) {
+  return arr(x).map(function (s) {
+    s = obj(s);
+    return { kind: ['episodes', 'refs', 'custom'].indexOf(s.kind) > -1 ? s.kind : 'custom', value: str(s.value), label: str(s.label) };
+  });
+}
+function normItems(x, strict) {
+  var out = arr(x).map(function (i) { i = obj(i); return { title: str(i.title), text: str(i.text) }; });
+  return strict ? out.filter(function (i) { return (i.title + i.text).trim(); }) : out;
+}
+function normBlock(b) {
+  b = obj(b);
+  var type = BLOCKS[b.type] ? b.type : 'text', spec = BLOCKS[type].f;
+  var out = { id: /^[a-z0-9]{3,16}$/.test(str(b.id)) ? str(b.id) : uid('b'), type: type, hidden: !!b.hidden };
+  Object.keys(spec).forEach(function (k) {
+    var kind = spec[k], v = b[k];
+    if (kind === 's') out[k] = str(v);
+    else if (kind === 'n') out[k] = Math.max(0, Math.min(48, Math.round(+v || 0)));
+    else if (kind === 'bt') out[k] = v !== false;
+    else if (kind === 'lines') out[k] = lines(v);
+    else if (kind === 'ids') out[k] = lines(v);
+    else if (kind === 'buttons') out[k] = normButtons(v, true);
+    else if (kind === 'stats') out[k] = normStats(v);
+    else if (kind === 'items') out[k] = normItems(v, true);
+    else if (kind === 'motif') out[k] = MOTIFS.indexOf(str(v)) > -1 ? str(v) : 'bay';
+    else if (kind === 'mode') out[k] = ['latest', 'area', 'pick'].indexOf(str(v)) > -1 ? str(v) : 'latest';
+    else if (kind === 'size') out[k] = str(v) === 'narrow' ? 'narrow' : 'wide';
+  });
+  return out;
+}
+var RESERVED = /^(studio|v|main|settings|sidebar|customize|upgrade|downloads|watch|assets|media|og)$|^(studio-|v-|comment-)/;
+function safeSlug(s) {
+  var out = slugify(s);
+  if (out && RESERVED.test(out)) out = 'page-' + out;
+  return out;
+}
+function normPage(p) {
+  p = obj(p);
+  var link = p.kind === 'link';
+  return {
+    id: /^[a-z0-9]{2,16}$/.test(str(p.id)) ? str(p.id) : uid('p'),
+    kind: link ? 'link' : 'page',
+    slug: link ? '' : (safeSlug(p.slug || p.label) || uid('p')),
+    label: str(p.label),
+    nav: p.nav !== false,
+    href: link ? str(p.href).trim() : '',
+    blocks: link ? [] : arr(p.blocks).map(normBlock)
+  };
+}
+/* A new section of a given kind, with starter content. */
+function newBlock(type) {
+  var seed = {
+    hero: { eyebrow: '', title: 'A headline to open the page', text: 'One or two sentences that say what this page offers.', by: '', buttons: [{ label: 'Watch the latest episode', to: 'latest', pri: true }], stats: [{ kind: 'episodes', label: 'Episodes' }], art: true },
+    head: { eyebrow: '', title: 'Page title', text: 'A short introduction to this page.' },
+    text: { eyebrow: '', title: 'A heading', text: 'Write your text here. Leave an empty line between paragraphs.' },
+    latest: { eyebrow: 'Latest episode', title: 'New on the academy', more: 'All {episodes} episodes', count: 5 },
+    videos: { eyebrow: '', title: 'Videos', mode: 'latest', area: '', count: 3, ids: [] },
+    library: {},
+    promo: { eyebrow: '', title: 'A heading', text: 'A short text beside the drawing.', buttons: [], art: 'bay' },
+    cta: { eyebrow: '', title: 'A short message', text: 'Say what you would like the visitor to do next.', buttons: [{ label: 'Browse the videos', to: '', pri: true }] },
+    band: { title: 'A line above the statements', items: ['First statement.', 'Second statement.', 'Third statement.'] },
+    cards: { eyebrow: '', title: 'A heading', items: [{ title: 'First card', text: 'A sentence or two.' }, { title: 'Second card', text: 'A sentence or two.' }, { title: 'Third card', text: 'A sentence or two.' }] },
+    image: { file: '', alt: '', caption: '', to: '', size: 'wide' },
+    presenter: { eyebrow: 'Your instructor', buttons: [], links: true },
+    areas: { eyebrow: '', title: 'What the academy covers' },
+    links: { eyebrow: 'Follow and contact', title: 'Where to find the academy', text: '' },
+    curve: clone(BENCH_TEXT.curve),
+    clock: clone(BENCH_TEXT.clock),
+    standards: { note: '' }
+  }[type] || {};
+  seed.type = BLOCKS[type] ? type : 'text';
+  seed.id = uid('b');
+  return normBlock(seed);
+}
+
+/* ---------- from the first version of the content to pages and sections ---------- */
+function migratePages(old) {
+  var s = obj(old.site), p = obj(s.presenter), method = lines(s.method);
+  function blk(type, fields) { fields.type = type; return fields; }
+  return [
+    { id: 'home', slug: 'home', label: 'Home', nav: false, blocks: [
+      blk('hero', { eyebrow: str(s.strap), title: str(s.tagline), text: str(s.intro), by: p.name ? 'With ' + str(p.name) : '',
+        buttons: [{ label: 'Watch the latest episode', to: 'latest', pri: true }, { label: 'Browse the library', to: 'page:videos' }],
+        stats: [{ kind: 'episodes', label: 'Episodes' }, { kind: 'refs', label: 'Standards and references cited' }], art: true }),
+      blk('latest', { eyebrow: 'Latest episode', title: 'New on the academy', more: 'All {episodes} episodes', count: 5 }),
+      blk('promo', { eyebrow: 'The bench', title: 'Move the current. Read the time.',
+        text: 'Two small tools built on the episodes: the inverse-time overcurrent curve of IEC 60255-151, and the clock number of IEC 60076-1. Change a value and watch the result.',
+        buttons: [{ label: 'Open the bench', to: 'page:bench' }], art: 'curve' }),
+      blk('band', { title: 'Every episode follows the same rule', items: method }),
+      blk('presenter', { eyebrow: 'Your instructor', buttons: [{ label: 'About the academy', to: 'page:about' }], links: true })
+    ] },
+    { id: 'videos', slug: 'videos', label: 'Videos', nav: true, blocks: [
+      blk('head', { eyebrow: '{episodes} episodes · {runtime} in total', title: 'Video library', text: 'Short animated explainers on testing, commissioning and protection. Each one names the standard behind it.' }),
+      blk('library', {})
+    ] },
+    { id: 'bench', slug: 'bench', label: 'Bench', nav: true, blocks: [
+      blk('head', { eyebrow: 'The bench', title: 'Try the numbers yourself', text: 'Two tools built on the episodes. Each one uses only what its standard prints, plus arithmetic.' }),
+      blk('curve', clone(BENCH_TEXT.curve)),
+      blk('clock', clone(BENCH_TEXT.clock))
+    ] },
+    { id: 'standards', slug: 'standards', label: 'Standards', nav: true, blocks: [
+      blk('head', { eyebrow: '{documents} documents', title: 'Standards and references', text: 'Every episode names the documents behind it. This index lists them, with the episodes that cite each one.' }),
+      blk('standards', { note: 'Editions are the ones cited when each episode was made. Titles appear where the episode gives them.' })
+    ] },
+    { id: 'about', slug: 'about', label: 'About', nav: true, blocks: [
+      blk('head', { eyebrow: 'About', title: 'The EHV Engineer Academy', text: str(s.intro) }),
+      blk('presenter', { eyebrow: 'Your instructor', buttons: [], links: true }),
+      blk('text', { eyebrow: '', title: '', text: lines(p.about).join('\n\n') }),
+      blk('areas', { eyebrow: 'What the academy covers', title: '{areas} areas, one method' }),
+      blk('band', { title: 'Every episode follows the same rule', items: method }),
+      blk('links', { eyebrow: 'Follow and contact', title: 'Where to find the academy', text: '' })
+    ] }
+  ];
+}
+function normalize(data) {
+  data = obj(data);
+  var s = obj(data.site), p = obj(s.presenter), l = obj(s.links), a = obj(s.announcement), br = obj(s.brand), lb = obj(s.labels), labels = {};
+  Object.keys(LABELS).forEach(function (k) { if (str(lb[k]).trim() && str(lb[k]) !== LABELS[k]) labels[k] = str(lb[k]); });
+  function part(v, d) { return v == null ? d : str(v); }
+  var out = {
+    schema: 2,
+    rev: +data.rev || 1,
+    updated: str(data.updated),
+    site: {
+      brand: { pre: part(br.pre, 'The'), mark: part(br.mark, 'EHV'), post: part(br.post, 'Engineer'), tag: part(br.tag, 'Academy') },
+      accent: /^#[0-9a-fA-F]{6}$/.test(str(s.accent)) ? str(s.accent).toUpperCase() : '',
+      tagline: str(s.tagline), series: str(s.series),
+      announcement: { text: str(a.text), href: str(a.href).trim() },
+      presenter: { name: str(p.name), credit: str(p.credit), lines: lines(p.lines), portrait: str(p.portrait) },
+      links: { youtube: str(l.youtube).trim(), linkedin: str(l.linkedin).trim(), facebook: str(l.facebook).trim(), tiktok: str(l.tiktok).trim(), email: str(l.email).trim() },
+      footerNote: str(s.footerNote),
+      legal: s.legal == null ? '© {year} The EHV Engineer Academy' + (p.name ? ' · ' + str(p.name) : '') : str(s.legal),
+      labels: labels
+    },
+    areas: arr(data.areas).map(function (x) {
+      x = obj(x);
+      return { id: slugify(x.id).replace(/-/g, '') || uid('a'), name: str(x.name), blurb: str(x.blurb), color: AREA_COLORS[x.color] ? x.color : 'yellow' };
+    }),
+    videos: arr(data.videos).map(normVideo)
+  };
+  var pages = (Array.isArray(data.pages) && data.pages.length ? data.pages : migratePages(data)).map(normPage);
+  var seenSlug = {}, seenId = {}, seenBlock = {};
+  pages.forEach(function (pg) {
+    while (seenId[pg.id]) pg.id = uid('p');
+    seenId[pg.id] = 1;
+    if (pg.kind === 'page') {
+      var base = pg.slug, n = 2;
+      while (seenSlug[pg.slug]) pg.slug = base + '-' + (n++);
+      seenSlug[pg.slug] = 1;
+    }
+    pg.blocks.forEach(function (b) { while (seenBlock[b.id]) b.id = uid('b'); seenBlock[b.id] = 1; });
+  });
+  if (!pages.some(function (x) { return x.kind === 'page'; })) {
+    pages.unshift(normPage({ id: 'home', slug: 'home', label: 'Home', nav: false, blocks: [{ type: 'head', title: 'Welcome', text: '' }] }));
+  }
+  out.pages = pages;
+  return out;
+}
+
+/* ---------- queries ---------- */
+function areaOf(data, id) {
+  for (var i = 0; i < data.areas.length; i++) if (data.areas[i].id === id) return data.areas[i];
+  return null;
+}
+function areaColor(data, id) {
+  var a = areaOf(data, id);
+  return a ? AREA_COLORS[a.color] : 'var(--steel)';
+}
+function isLive(v) { return v.status === 'published'; }
+function libraryVideos(data) { return data.videos.filter(function (v) { return isLive(v) && v.listed; }); }
+function byNewest(a, b) {
+  if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+  return (b.no == null ? -1 : b.no) - (a.no == null ? -1 : a.no);
+}
+function sortVideos(list, how) {
+  var out = list.slice().sort(byNewest);
+  return how === 'old' ? out.reverse() : out;
+}
+function videoById(data, id) {
+  for (var i = 0; i < data.videos.length; i++) if (data.videos[i].id === id) return data.videos[i];
+  return null;
+}
+function videoBySlug(data, slug) {
+  for (var i = 0; i < data.videos.length; i++) if (data.videos[i].slug === slug) return data.videos[i];
+  return null;
+}
+function realPages(data) { return data.pages.filter(function (p) { return p.kind === 'page'; }); }
+function startPage(data) { return realPages(data)[0]; }
+function pageById(data, id) {
+  for (var i = 0; i < data.pages.length; i++) if (data.pages[i].id === id) return data.pages[i];
+  return null;
+}
+function pageBySlug(data, slug) {
+  var list = realPages(data);
+  for (var i = 0; i < list.length; i++) if (list[i].slug === slug) return list[i];
+  return null;
+}
+function hasBlock(page, type) { return page.blocks.some(function (b) { return b.type === type && !b.hidden; }); }
+function libraryPage(data) {
+  var list = realPages(data);
+  for (var i = 0; i < list.length; i++) if (hasBlock(list[i], 'library')) return list[i];
+  return null;
+}
+function findBlock(data, id) {
+  for (var i = 0; i < data.pages.length; i++) {
+    var bs = data.pages[i].blocks;
+    for (var j = 0; j < bs.length; j++) if (bs[j].id === id) return { page: data.pages[i], block: bs[j], index: j };
+  }
+  return null;
+}
+function pageHref(data, page) {
+  if (MODE.path) return page && page !== startPage(data) ? MODE.base + page.slug + '/' : MODE.base;
+  return page ? '#' + page.slug : '#home';
+}
+/* The library of a page, narrowed to one subject area. */
+function areaHref(data, page, areaId) {
+  return MODE.path ? pageHref(data, page) + '?area=' + encodeURIComponent(areaId) : pageHref(data, page) + '-' + areaId;
+}
+function epNo(v) { return v.no == null ? '' : '#' + (v.no < 10 ? '0' : '') + v.no; }
+function epHref(v) { return MODE.path ? MODE.base + 'watch/' + v.slug + '/' : '#v-' + v.slug; }
+function hasMedia(v) { return !!(blobUrl(v.media.file) || safeUrl(v.links.youtube)); }
+/* Where a button goes: the latest episode, one of the pages, or a web address. */
+function hrefOf(data, to) {
+  to = str(to).trim();
+  if (to === 'latest') {
+    var lib = sortVideos(libraryVideos(data), 'new');
+    return lib.length ? { href: epHref(lib[0]), kind: 'latest' } : null;
+  }
+  if (to.indexOf('page:') === 0) {
+    var pg = pageById(data, to.slice(5));
+    return pg && pg.kind === 'page' ? { href: pageHref(data, pg), kind: 'page' } : null;
+  }
+  return safeUrl(to) ? { href: safeUrl(to), kind: 'ext' } : null;
+}
+function secondsOf(videos) {
+  var total = 0, unknown = 0;
+  videos.forEach(function (v) { var s = parseTime(v.duration); if (s == null) unknown++; else total += s; });
+  return { total: total, unknown: unknown };
+}
+function fmtRuntime(videos) {
+  var r = secondsOf(videos);
+  return (r.unknown && r.total ? 'over ' : '') + Math.round(r.total / 60) + ' min';
+}
+
+/* ---------- references ---------- */
+var REF_RE = /^((?:IEC(?:\s+(?:TS|TR))?|IEEE(?:\s+Std)?|ISO(?:\/IEC)?|EN|BS(?:\s+EN)?|CIGRE(?:\s+TB)?|ANSI)\s+[A-Za-z]?[0-9][\w.\-\/]*(?::\d{4})?(?:\s+\(\d{4}\))?)\s*[,;]?\s*(.*)$/;
+function parseRef(line) {
+  line = str(line).trim();
+  var m = line.match(REF_RE);
+  if (!m) return { code: '', base: '', text: line, title: '', rest: '' };
+  var code = m[1].replace(/\s+/g, ' ');
+  var base = code.replace(/\s+\(\d{4}\)$/, '').replace(/:\d{4}$/, '');
+  if (/^IEEE/.test(base)) base = base.replace(/-\d{4}$/, '');
+  var rest = m[2].trim();
+  return { code: code, base: base, text: line, title: rest && rest.charAt(0) !== '(' ? rest : '', rest: rest };
+}
+function firstRef(v) {
+  for (var i = 0; i < v.refs.length; i++) { var r = parseRef(v.refs[i]); if (r.code) return r.code; }
+  return '';
+}
+var PUBLISHERS = ['IEC', 'IEEE', 'ISO', 'EN', 'BS', 'CIGRE', 'ANSI'];
+function refIndex(data) {
+  var map = {}, order = [];
+  libraryVideos(data).forEach(function (v) {
+    var seen = {};
+    v.refs.forEach(function (line) {
+      var r = parseRef(line);
+      if (!r.code || seen[r.base]) return;
+      seen[r.base] = 1;
+      if (!map[r.base]) { map[r.base] = { base: r.base, codes: [], title: '', videos: [] }; order.push(r.base); }
+      var e = map[r.base];
+      if (e.codes.indexOf(r.code) < 0) e.codes.push(r.code);
+      if (!e.title && r.title) e.title = r.title;
+      e.videos.push(v);
+    });
+  });
+  function pub(base) { for (var i = 0; i < PUBLISHERS.length; i++) if (base.indexOf(PUBLISHERS[i]) === 0) return i; return 99; }
+  return order.map(function (k) { return map[k]; }).sort(function (a, b) {
+    var pa = pub(a.base), pb = pub(b.base);
+    if (pa !== pb) return pa - pb;
+    return a.base.localeCompare(b.base, 'en', { numeric: true });
+  });
+}
+function siteStats(data) {
+  return { episodes: libraryVideos(data).length, refs: refIndex(data).length };
+}
+/* Words in curly brackets are replaced with live figures. */
+function fill(text, data) {
+  text = str(text);
+  if (text.indexOf('{') < 0) return text;
+  var lib = libraryVideos(data);
+  var vals = {
+    episodes: lib.length, runtime: fmtRuntime(lib), documents: refIndex(data).length, areas: data.areas.length,
+    year: (str(data.updated).match(/^\d{4}/) || ['2026'])[0]
+  };
+  return text.replace(/\{(episodes|runtime|documents|areas|year)\}/g, function (m, k) { return vals[k]; });
+}
+
+/* ---------- chapters as text ("0:00 Title" per line, the same list YouTube takes) ---------- */
+function parseChapters(text) {
+  var out = [];
+  str(text).split(/\r?\n/).forEach(function (line) {
+    var m = line.trim().match(/^((?:\d+:)?\d{1,2}:\d{2})\s*[-–:]?\s*(.+)$/);
+    if (!m) return;
+    var t = parseTime(m[1]);
+    if (t != null) out.push({ t: t, label: m[2].trim() });
+  });
+  return out;
+}
+function chaptersText(chapters) {
+  return arr(chapters).map(function (c) { return fmtTime(c.t) + ' ' + c.label; }).join('\n');
+}
+
+/* ---------- checks before publishing ---------- */
+function validate(data) {
+  var problems = [], slugs = {};
+  var linkKeys = ['youtube', 'linkedin', 'tiktok', 'facebook'];
+  data.videos.forEach(function (v) {
+    var name = (epNo(v) ? epNo(v) + ' ' : '') + (v.title || 'Untitled video');
+    if (!v.title.trim()) problems.push('A video has no title.');
+    if (slugs[v.slug]) problems.push('Two videos share the link name "' + v.slug + '". Change one of them.');
+    slugs[v.slug] = 1;
+    linkKeys.forEach(function (k) {
+      if (v.links[k] && !safeUrl(v.links[k])) problems.push(name + ': the ' + k + ' link must start with https://');
+    });
+  });
+  data.pages.forEach(function (p) {
+    var name = p.label || 'A page';
+    if (!p.label.trim()) problems.push(p.kind === 'link' ? 'A menu link has no name.' : 'A page has no name.');
+    if (p.kind === 'link' && !safeUrl(p.href)) problems.push(name + ': the menu link must start with https://');
+    p.blocks.forEach(function (b) {
+      arr(b.buttons).forEach(function (btn) {
+        if (btn.to && btn.to !== 'latest' && btn.to.indexOf('page:') !== 0 && !safeUrl(btn.to)) problems.push(name + ', button "' + btn.label + '": the web address is not complete. It must start with https://');
+      });
+      if (b.type === 'image' && b.to && !safeUrl(b.to)) problems.push(name + ': the image link must start with https://');
+    });
+  });
+  var K = data.site.links;
+  ['youtube', 'linkedin', 'facebook', 'tiktok'].forEach(function (k) {
+    if (K[k] && !safeUrl(K[k])) problems.push('Site links: the ' + k + ' link must start with https://');
+  });
+  if (data.site.announcement.href && !safeUrl(data.site.announcement.href)) problems.push('The announcement link must start with https://');
+  return problems;
+}
+
+/* ---------- drawings: cover art for episodes and the single-line diagram of the home page ---------- */
+function f1(x) { return (+x).toFixed(1); }
+function artLogX(m) { return 150 + Math.log(m / 2) / Math.LN10 * 150; }
+function artLogY(t) { return 150 - (Math.log(t) / Math.LN10 + 1) / 3 * 126; }
+function artCurvePts(id) {
+  var pts = [];
+  for (var i = 0; i <= 40; i++) {
+    var m = 2 * Math.pow(10, i / 40);
+    pts.push(f1(artLogX(m)) + ',' + f1(artLogY(opTime(id, m, 1))));
+  }
+  return pts.join(' ');
+}
+function artCurve() {
+  var x = artLogX(10), y = artLogY(opTime('A', 10, 1));
+  return '<path class="m-f" d="M150 24V150H300"/>' +
+    '<polyline class="m-l" points="' + artCurvePts('C') + '"/>' +
+    '<polyline class="m-l" points="' + artCurvePts('B') + '"/>' +
+    '<polyline class="m-y" points="' + artCurvePts('A') + '"/>' +
+    '<circle class="m-yf" cx="' + f1(x) + '" cy="' + f1(y) + '" r="4.5"/>' +
+    '<text class="m-t" x="' + f1(x + 9) + '" y="' + f1(y - 9) + '">2.97 s</text>';
+}
+function artClock() {
+  var cx = 228, cy = 88, r = 58, out = '<circle class="m-f" cx="' + cx + '" cy="' + cy + '" r="' + r + '"/>';
+  for (var h = 0; h < 12; h++) {
+    var a = h * Math.PI / 6, s = Math.sin(a), c = Math.cos(a), r0 = h % 3 === 0 ? r - 10 : r - 6;
+    out += '<path class="m-f" d="M' + f1(cx + r0 * s) + ' ' + f1(cy - r0 * c) + 'L' + f1(cx + r * s) + ' ' + f1(cy - r * c) + '"/>';
+  }
+  var a11 = 11 * Math.PI / 6;
+  out += '<path class="m-l" d="M' + cx + ' ' + cy + 'V' + (cy - 44) + '"/>' +
+    '<path class="m-y" d="M' + cx + ' ' + cy + 'L' + f1(cx + 44 * Math.sin(a11)) + ' ' + f1(cy - 44 * Math.cos(a11)) + '"/>' +
+    '<circle class="m-yf" cx="' + cx + '" cy="' + cy + '" r="4"/>' +
+    '<text class="m-t m-ty" x="' + f1(cx + 72 * Math.sin(a11) - 8) + '" y="' + f1(cy - 72 * Math.cos(a11) + 4) + '">11</text>';
+  return out;
+}
+function artKnee() {
+  function ky(x) { return (1 - Math.exp(-6 * x)) / (1 - Math.exp(-6)); }
+  function px(x) { return 158 + x * 138; }
+  function py(x) { return 148 - ky(x) * 110; }
+  var pts = [];
+  for (var i = 0; i <= 30; i++) pts.push(f1(px(i / 30)) + ',' + f1(py(i / 30)));
+  return '<path class="m-f" d="M156 24V150H300"/>' +
+    '<polyline class="m-l" points="' + pts.join(' ') + '"/>' +
+    '<circle class="m-bf" cx="' + f1(px(0.2)) + '" cy="' + f1(py(0.2)) + '" r="5"/>' +
+    '<circle class="m-yf" cx="' + f1(px(0.36)) + '" cy="' + f1(py(0.36)) + '" r="5"/>';
+}
+function artSpike() {
+  var pts = [], out = '';
+  for (var x = 150; x <= 300; x += 3) pts.push(x + ',' + f1(96 - 20 * Math.sin((x - 150) / 75 * 2 * Math.PI)));
+  out += '<path class="m-f" d="M150 96H300"/><polyline class="m-f" points="' + pts.join(' ') + '"/>';
+  for (var k = 0; k <= 4; k++) {
+    var xs = 150 + k * 37.5, dir = k % 2 === 0 ? -1 : 1;
+    out += '<path class="m-o" d="M' + f1(xs - 3.5) + ' 96L' + f1(xs) + ' ' + (96 + dir * 62) + 'L' + f1(xs + 3.5) + ' 96"/>';
+  }
+  return out;
+}
+function artPlate() {
+  return '<rect class="m-l" x="166" y="32" width="132" height="110" rx="3"/>' +
+    '<circle class="m-sf" cx="176" cy="42" r="2.2"/><circle class="m-sf" cx="288" cy="42" r="2.2"/>' +
+    '<circle class="m-sf" cx="176" cy="132" r="2.2"/><circle class="m-sf" cx="288" cy="132" r="2.2"/>' +
+    '<text class="m-t m-big" x="186" y="72">2000/1 A</text>' +
+    '<text class="m-t m-big" x="186" y="96">15 VA</text>' +
+    '<text class="m-t m-big m-ty" x="186" y="120">5P20</text>';
+}
+function artRamp() {
+  return '<path class="m-l" d="M162 120H298M162 129H298M162 138H298"/>' +
+    '<path class="m-f" d="M162 138V150M154 150H170M157 155H167M160 160H164"/>' +
+    '<path class="m-f" d="M162 104H298M298 104V44" stroke-dasharray="4 4"/>' +
+    '<path class="m-y" d="M162 104L298 44"/>' +
+    '<circle class="m-yf" cx="298" cy="44" r="4.5"/>' +
+    '<text class="m-t" x="164" y="48">E = I × X</text>';
+}
+function artLinks() {
+  var ys = [58, 88, 118], out = '<rect class="m-f" x="184" y="36" width="96" height="104" rx="2"/>';
+  ys.forEach(function (y, i) {
+    var y2 = ys[(i + 1) % 3];
+    out += '<path class="m-l" d="M150 ' + y + 'H200M264 ' + y + 'H306"/>' +
+      '<path class="m-y" d="M200 ' + y + 'L264 ' + y2 + '"/>' +
+      '<circle class="m-sf" cx="200" cy="' + y + '" r="3.5"/><circle class="m-sf" cx="264" cy="' + y + '" r="3.5"/>';
+  });
+  return out;
+}
+function artDiff() {
+  return '<rect class="m-f" x="176" y="50" width="104" height="52" stroke-dasharray="5 4"/>' +
+    '<path class="m-l" d="M150 76H306"/>' +
+    '<circle class="m-l" cx="176" cy="76" r="9"/><circle class="m-l" cx="280" cy="76" r="9"/>' +
+    '<path class="m-f" d="M176 85V128H212M280 85V128H244"/>' +
+    '<circle class="m-y" cx="228" cy="128" r="16"/>' +
+    '<text class="m-t m-ty" x="219" y="133">87</text>';
+}
+function artPolarity() {
+  return '<path class="m-l" d="M150 62H306"/>' +
+    '<circle class="m-l" cx="190" cy="62" r="11"/><circle class="m-l" cx="266" cy="62" r="11"/>' +
+    '<circle class="m-yf" cx="174" cy="46" r="3"/><circle class="m-yf" cx="250" cy="46" r="3"/>' +
+    '<path class="m-y" d="M172 106H206M198 99L206 106L198 113"/>' +
+    '<path class="m-r" d="M284 106H250M258 99L250 106L258 113"/>' +
+    '<text class="m-t" x="168" y="136">P1 → S1</text>';
+}
+function artGis() {
+  return '<circle class="m-l" cx="228" cy="90" r="56"/>' +
+    '<circle class="m-f" cx="228" cy="90" r="50"/>' +
+    '<circle class="m-y" cx="228" cy="90" r="17"/>' +
+    '<circle class="m-of" cx="246" cy="134" r="3.5"/>' +
+    '<text class="m-t" x="152" y="34">515 kV</text>';
+}
+function artBay() {
+  var out = '<rect class="m-yf" x="150" y="38" width="156" height="5"/>';
+  [182, 228, 274].forEach(function (x) {
+    out += '<path class="m-l" d="M' + x + ' 43V66M' + x + ' 88V118"/>' +
+      '<rect class="m-yf" x="' + (x - 11) + '" y="66" width="22" height="22"/>' +
+      '<path class="m-sf" d="M' + (x - 8) + ' 118H' + (x + 8) + 'L' + x + ' 132Z"/>';
+  });
+  return out;
+}
+var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay };
+function motifArt(name) { return (ART[name] || artBay)(); }
+
+/* ---------- the home page drawing: the three areas as feeder bays on a 380 kV busbar ---------- */
+function splitLabel(name) {
+  name = str(name).trim();
+  var i = name.indexOf(' & ');
+  if (i > 0) return [name.slice(0, i + 2), name.slice(i + 3)];
+  if (name.length > 15 && name.indexOf(' ') > 0) {
+    var mid = name.length / 2, best = -1;
+    for (var k = 0; k < name.length; k++) if (name.charAt(k) === ' ' && (best < 0 || Math.abs(k - mid) < Math.abs(best - mid))) best = k;
+    return [name.slice(0, best), name.slice(best + 1)];
+  }
+  return [name];
+}
+function heroSld(data) {
+  var lib = libraryVideos(data), lp = libraryPage(data);
+  var areas = data.areas.slice(0, 4);
+  var n = Math.max(1, areas.length);
+  var o = '<svg class="sld" viewBox="0 0 720 460" role="group" aria-label="The academy drawn as a single-line diagram: one feeder bay for each subject area">';
+  o += '<defs><pattern id="sld-minor" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" class="sld-g1"/></pattern>' +
+    '<pattern id="sld-major" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" class="sld-g2"/></pattern></defs>';
+  o += '<rect x="26" y="26" width="668" height="408" fill="url(#sld-minor)"/><rect x="26" y="26" width="668" height="408" fill="url(#sld-major)"/>';
+  o += '<rect class="sld-f1" x="6" y="6" width="708" height="448"/><rect class="sld-f2" x="26" y="26" width="668" height="408"/>';
+  var k, ticks = '', labels = '';
+  for (k = 1; k < 8; k++) { var tx = 26 + k * 83.5; ticks += 'M' + tx + ' 6V26M' + tx + ' 434V454'; }
+  for (k = 1; k < 4; k++) { var ty = 26 + k * 102; ticks += 'M6 ' + ty + 'H26M694 ' + ty + 'H714'; }
+  o += '<path class="sld-f1" d="' + ticks + '"/>';
+  for (k = 0; k < 8; k++) { var lx = f1(26 + (k + 0.5) * 83.5); labels += '<text x="' + lx + '" y="20">' + (k + 1) + '</text><text x="' + lx + '" y="448">' + (k + 1) + '</text>'; }
+  for (k = 0; k < 4; k++) { var ly = 26 + (k + 0.5) * 102 + 4; labels += '<text x="16" y="' + ly + '">' + 'ABCD'.charAt(k) + '</text><text x="704" y="' + ly + '">' + 'ABCD'.charAt(k) + '</text>'; }
+  o += '<g class="sld-zone" aria-hidden="true">' + labels + '</g>';
+  /* incomer */
+  o += '<g class="sld-in" aria-hidden="true"><path class="sld-w" d="M112 76V98M112 124V146"/><rect class="sld-cb" x="99" y="98" width="26" height="26"/>' +
+    '<path class="sld-a" d="M103 78H121L112 60Z"/><text class="sld-n" x="130" y="74">380 kV OHL</text></g>';
+  /* busbar */
+  o += '<rect class="sld-bus" x="60" y="146" width="600" height="8"/><text class="sld-n" x="660" y="136" text-anchor="end" aria-hidden="true">380 kV · BB1</text>';
+  /* one bay for each area */
+  areas.forEach(function (a, i) {
+    var x = Math.round(60 + 600 * (i + 0.5) / n);
+    var count = lib.filter(function (v) { return v.area === a.id; }).length;
+    var parts = splitLabel(a.name);
+    o += '<' + (lp ? 'a href="' + esc(areaHref(data, lp, a.id)) + '"' : 'g') + ' class="sld-bay" style="--d:' + (0.7 + i * 0.28).toFixed(2) + 's;--c:' + AREA_COLORS[a.color] + '" aria-label="' + esc(a.name) + ': ' + esc(plur(data, count)) + '">' +
+      '<rect class="sld-hit" x="' + (x - 104) + '" y="156" width="208" height="206"/>' +
+      '<path class="sld-w" d="M' + x + ' 154V174M' + (x - 9) + ' 174H' + (x + 9) + 'M' + x + ' 204V214"/>' +
+      '<path class="sld-blade" style="transform-origin:' + x + 'px 204px" d="M' + x + ' 204V174"/>' +
+      '<rect class="sld-cb" x="' + (x - 13) + '" y="214" width="26" height="26"/>' +
+      '<path class="sld-w sld-live" d="M' + x + ' 240V262"/>' +
+      '<path class="sld-a sld-live" d="M' + (x - 9) + ' 262H' + (x + 9) + 'L' + x + ' 280Z"/>' +
+      '<text class="sld-t" x="' + x + '" y="310">' + esc(parts[0]) + '</text>' +
+      (parts[1] ? '<text class="sld-t" x="' + x + '" y="334">' + esc(parts[1]) + '</text>' : '') +
+      '<text class="sld-c" x="' + x + '" y="' + (parts[1] ? 358 : 334) + '">' + esc(plur(data, count).toUpperCase()) + '</text></' + (lp ? 'a' : 'g') + '>';
+  });
+  /* title block, as on the channel banner */
+  o += '<g class="sld-tb" aria-hidden="true"><rect x="458" y="372" width="236" height="62"/><path d="M458 392.7H694M458 413.3H694M518 372V434"/>' +
+    '<text x="466" y="386.5">TITLE</text><text x="526" y="386.5">' + esc(brandName(data).toUpperCase().slice(0, 27)) + '</text>' +
+    '<text x="466" y="407">DRAWN</text><text x="526" y="407">' + esc(str(data.site.presenter.name).replace(/^Eng\.\s*/i, '').toUpperCase().slice(0, 27)) + '</text>' +
+    '<text x="466" y="427.5">SHEET</text><text x="526" y="427.5">1 OF 1 · NTS</text></g>';
+  return o + '</svg>';
+}
+
+/* ---------- public pages ----------
+   Every page is a list of sections. In edit mode (owner only) each text carries data-ed, the address
+   of its place in the content, so typing on the page changes the draft directly. */
+function edAttr(path, ph, multi) {
+  return ' data-ed="' + path + '" contenteditable="plaintext-only" spellcheck="true" role="textbox" aria-label="' + esc(ph || 'Text') + '"' +
+    (multi ? ' data-multi="1" aria-multiline="true"' : '') + ' data-ph="' + esc(ph || 'Type here') + '"';
+}
+function paras(text) {
+  return str(text).split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(Boolean)
+    .map(function (p) { return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>'; }).join('');
+}
+/* One piece of text: plain for visitors, editable in place for the owner. */
+function tx(ctx, tag, cls, path, value, o) {
+  o = o || {};
+  if (!ctx.edit) {
+    if (!str(value).trim()) return '';
+    var shown = o.fill ? fill(value, o.fill) : str(value);
+    return '<' + tag + (cls ? ' class="' + cls + '"' : '') + '>' + (o.html ? o.html(shown) : o.multi ? paras(shown) : esc(shown)) + '</' + tag + '>';
+  }
+  return '<' + tag + ' class="' + (cls ? cls + ' ' : '') + (o.multi ? 'ed-multi' : 'ed-line') + '"' + edAttr(path, o.ph, o.multi) +
+    (o.fill && str(value).indexOf('{') > -1 ? ' title="The words in curly brackets are replaced with the live figures."' : '') + '>' + esc(value) + '</' + tag + '>';
+}
+function listEd(ctx, tag, cls, path, items, ph) {
+  if (!ctx.edit) {
+    var real = items.filter(function (x) { return str(x).trim(); });
+    return real.length ? '<' + tag + ' class="' + cls + '">' + real.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</' + tag + '>' : '';
+  }
+  return '<' + tag + ' class="' + cls + ' ed-list">' + items.map(function (x, i) {
+    return '<li' + edAttr(path + '.' + i, ph || 'Type here') + ' data-li="' + path + '">' + esc(x) + '</li>';
+  }).join('') + '</' + tag + '>' +
+    '<p class="ed-tools"><button type="button" class="ed-b" data-act="li-add" data-path="' + path + '">' + ICON.plus + 'Add a line</button><span>Enter adds a line. Backspace on an empty line removes it.</span></p>';
+}
+function areaSq(data, id) { return '<span class="sq" style="--c:' + areaColor(data, id) + '"></span>'; }
+function areaName(data, id) { var a = areaOf(data, id); return a ? a.name : L(data, 'episodeWord'); }
+
+function poster(data, v, opts) {
+  opts = opts || {};
+  var img = blobUrl(v.media.poster);
+  return '<span class="poster" style="--c:' + areaColor(data, v.area) + '">' +
+    '<svg class="poster-art" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' + motifArt(v.media.motif) + '</svg>' +
+    (img ? '<img class="poster-img" src="' + img + '" alt="" loading="lazy" decoding="async">' : '') +
+    (epNo(v) ? '<span class="poster-no">' + epNo(v) + '</span>' : '') +
+    (v.duration ? '<span class="poster-dur">' + esc(v.duration) + '</span>' : '') +
+    (opts.play ? '<span class="poster-play">' + ICON.play + '</span>' : '') +
+    '<span class="poster-seen">' + ICON.check + esc(L(data, 'seen')) + '</span>' +
+    '</span>';
+}
+function epCard(data, v) {
+  var ref = firstRef(v);
+  return '<a class="ep" href="' + epHref(v) + '" data-vid="' + esc(v.id) + '">' +
+    poster(data, v, { play: true }) +
+    '<span class="ep-body">' +
+    '<span class="meta">' + areaSq(data, v.area) + '<span>' + esc(areaName(data, v.area)) + '</span>' + (v.date ? '<i>·</i><span>' + fmtDate(v.date) + '</span>' : '') + '</span>' +
+    '<span class="ep-title">' + esc(v.title) + '</span>' +
+    (ref ? '<span class="ep-ref">' + esc(ref) + '</span>' : '') +
+    '</span></a>';
+}
+function epRow(data, v) {
+  return '<a class="row-ep" href="' + epHref(v) + '" data-vid="' + esc(v.id) + '">' +
+    '<span class="row-no">' + (epNo(v) || '·') + '</span>' +
+    '<span class="row-t">' + esc(v.title) + '</span>' +
+    '<span class="row-d">' + (v.duration ? esc(v.duration) : '') + '</span>' +
+    '<span class="row-seen" aria-hidden="true">' + ICON.check + '</span></a>';
+}
+function socialLinks(K, cls) {
+  var items = [['youtube', 'YouTube'], ['linkedin', 'LinkedIn'], ['facebook', 'Facebook'], ['tiktok', 'TikTok']], out = '';
+  items.forEach(function (it) {
+    var u = safeUrl(K[it[0]]);
+    if (u) out += '<a class="' + (cls || 'btn sm') + '" href="' + esc(u) + '" target="_blank" rel="noopener">' + it[1] + ICON.ext + '</a>';
+  });
+  return out;
+}
+function btnRow(data, buttons, ctx, id, extra) {
+  var o = '';
+  arr(buttons).forEach(function (b) {
+    if (!str(b.label).trim()) return;
+    var t = hrefOf(data, b.to);
+    if (!t) {
+      if (ctx.edit) o += '<span class="btn off" title="This button has no destination yet. Open Options to set one.">' + esc(b.label) + '</span>';
+      return;
+    }
+    o += '<a class="btn' + (b.pri ? ' pri' : '') + '" href="' + esc(t.href) + '"' + (t.kind === 'ext' ? ' target="_blank" rel="noopener"' : '') + '>' +
+      (t.kind === 'latest' ? ICON.play : '') + esc(b.label) + (t.kind === 'ext' ? ICON.ext : (t.kind === 'page' && !b.pri ? ICON.arrow : '')) + '</a>';
+  });
+  o += extra || '';
+  if (ctx.edit && id) o += '<button type="button" class="ed-b" data-act="blk-opt" data-id="' + id + '">' + ICON.edit + 'Buttons</button>';
+  return o ? '<div class="btns">' + o + '</div>' : '';
+}
+function secHead(ctx, data, P, b, extra) {
+  var e = tx(ctx, 'p', 'eyebrow', P + 'eyebrow', b.eyebrow, { ph: 'Small line above the heading', fill: data });
+  var h = tx(ctx, 'h2', 'h2', P + 'title', b.title, { ph: 'Heading', fill: data });
+  if (!e && !h && !extra) return '';
+  return '<div class="sec-head"><div>' + e + h + '</div>' + (extra || '') + '</div>';
+}
+
+/* ---------- frame: header and footer ---------- */
+function brandHtml(data) {
+  var b = data.site.brand;
+  return '<span class="brand-w">' + esc(b.pre) + (b.mark ? ' <b>' + esc(b.mark) + '</b> ' : ' ') + esc(b.post) + '</span>' + (b.tag.trim() ? '<span class="brand-t">' + esc(b.tag) + '</span>' : '');
+}
+function brandName(data) {
+  var b = data.site.brand;
+  return [b.pre, b.mark, b.post, b.tag].map(function (x) { return str(x).trim(); }).filter(Boolean).join(' ');
+}
+function navItems(data, cur, cls) {
+  return data.pages.filter(function (p) { return p.nav && p.label.trim(); }).map(function (p) {
+    if (p.kind === 'link') {
+      var u = safeUrl(p.href);
+      return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(p.label) + (cls ? '' : '<span class="nav-cb" aria-hidden="true"></span>') + '</a>' : '';
+    }
+    return '<a href="' + pageHref(data, p) + '"' + (cur === p.id ? ' class="on" aria-current="page"' : '') + '>' + esc(p.label) + (cls ? '' : '<span class="nav-cb" aria-hidden="true"></span>') + '</a>';
+  }).join('');
+}
+function renderTop(data, route) {
+  var an = data.site.announcement, anHref = safeUrl(an.href), o = '', cur = route.page || '';
+  if (route.name === 'watch') { var lp = libraryPage(data); cur = lp ? lp.id : ''; }
+  if (an.text.trim()) {
+    o += '<div class="notice">' + (anHref ? '<a href="' + esc(anHref) + '" target="_blank" rel="noopener">' + esc(an.text) + ICON.ext + '</a>' : '<span>' + esc(an.text) + '</span>') + '</div>';
+  }
+  o += '<header class="top"><div class="wrap top-in">' +
+    '<a class="brand" href="' + pageHref(data, startPage(data)) + '" aria-label="' + esc(brandName(data)) + ': start page">' + brandHtml(data) + '</a>' +
+    '<nav class="nav" aria-label="Main"><div class="nav-in">' + navItems(data, cur) + '</div></nav>' +
+    '<div class="top-act" id="top-act"></div></div><div class="busbar" aria-hidden="true"></div></header>';
+  return o;
+}
+function renderFoot(data, ctx) {
+  var s = data.site, mail = s.links.email.trim();
+  return '<footer class="foot"><div class="wrap foot-in">' +
+    '<div class="foot-brand">' + brandHtml(data) + tx(ctx, 'p', '', 'site:tagline', s.tagline, { ph: 'A line under the name' }) + '</div>' +
+    '<nav class="foot-nav" aria-label="Footer">' + navItems(data, '', 'foot') + '</nav>' +
+    '<div class="foot-links">' + socialLinks(s.links, 'foot-a') + (mail ? '<span class="foot-mail">' + esc(mail) + '</span>' : '') + '</div>' +
+    tx(ctx, 'p', 'foot-note', 'site:footerNote', s.footerNote, { ph: 'A note at the foot of every page' }) +
+    '<p class="foot-legal">' + (ctx.edit ? '<span class="ed-line"' + edAttr('site:legal', 'Copyright line') + '>' + esc(s.legal) + '</span>' : esc(fill(s.legal, data))) +
+    (data.updated ? ' · ' + esc(L(data, 'updated')) + ' ' + fmtDate(data.updated) : '') + '</p>' +
+    (ctx.edit ? '<p class="ed-tools"><a class="ed-b" href="#studio-site">' + ICON.edit + 'Site name, colour, links and areas</a><a class="ed-b" href="#studio-pages">' + ICON.edit + 'Pages and menu</a><span>The header and footer are the same on every page.</span></p>' : '') +
+    '</div></footer>';
+}
+
+/* ---------- sections ---------- */
+function taglineHtml(t) {
+  var m = str(t).match(/^(.*\bto\s)(.+)$/i);
+  return m ? esc(m[1]) + '<em>' + esc(m[2]) + '</em>' : esc(t);
+}
+function bHero(data, b, ctx) {
+  var P = 'block:' + b.id + ':', st = siteStats(data), stats = '';
+  b.stats.forEach(function (s, i) {
+    var val = s.kind === 'episodes' ? st.episodes : s.kind === 'refs' ? st.refs : null;
+    var dd = val == null ? tx(ctx, 'dd', '', P + 'stats.' + i + '.value', s.value, { ph: '0' }) : '<dd>' + val + '</dd>';
+    var dt = tx(ctx, 'dt', '', P + 'stats.' + i + '.label', s.label, { ph: 'Label' });
+    if (dd) stats += '<div>' + dt + dd + '</div>';
+  });
+  return '<section class="hero"><div class="wrap hero-in' + (b.art ? '' : ' solo') + '"><div class="hero-copy">' +
+    tx(ctx, 'p', 'eyebrow', P + 'eyebrow', b.eyebrow, { ph: 'Small line above the headline' }) +
+    tx(ctx, 'h1', 'hero-h', P + 'title', b.title, { ph: 'Headline', html: taglineHtml }) +
+    tx(ctx, 'p', 'lead', P + 'text', b.text, { ph: 'Introduction' }) +
+    tx(ctx, 'p', 'hero-by', P + 'by', b.by, { ph: 'A line under the introduction' }) +
+    btnRow(data, b.buttons, ctx, b.id) +
+    (stats ? '<dl class="stats">' + stats + '</dl>' : '') +
+    '</div>' + (b.art ? '<div class="hero-sheet">' + heroSld(data) + '</div>' : '') + '</div></section>';
+}
+function bHead(data, b, ctx) {
+  var P = 'block:' + b.id + ':';
+  return '<section class="page-head"><div class="wrap">' +
+    tx(ctx, 'p', 'eyebrow', P + 'eyebrow', b.eyebrow, { ph: 'Small line above the title', fill: data }) +
+    tx(ctx, 'h1', '', P + 'title', b.title, { ph: 'Page title', fill: data }) +
+    tx(ctx, 'p', 'lead', P + 'text', b.text, { ph: 'Introduction', fill: data }) + '</div></section>';
+}
+function bText(data, b, ctx) {
+  var P = 'block:' + b.id + ':';
+  return '<section class="sec"><div class="wrap">' + secHead(ctx, data, P, b) +
+    tx(ctx, 'div', 'prose', P + 'text', b.text, { ph: 'Write here. Leave an empty line between paragraphs.', multi: true }) + '</div></section>';
+}
+function bLatest(data, b, ctx) {
+  var P = 'block:' + b.id + ':', lib = sortVideos(libraryVideos(data), 'new'), latest = lib[0], lp = libraryPage(data);
+  if (!latest) return ctx.edit ? '<section class="sec"><div class="wrap"><p class="ed-note">This section shows the newest video. There are no published videos yet.</p></div></section>' : '';
+  var more = lp ? (ctx.edit ? '<span class="more ed-line"' + edAttr(P + 'more', 'Link to all videos') + '>' + esc(b.more) + '</span>'
+    : (b.more.trim() ? '<a class="more" href="' + pageHref(data, lp) + '">' + esc(fill(b.more, data)) + ICON.arrow + '</a>' : '')) : '';
+  var rest = lib.slice(1, 1 + b.count);
+  return '<section class="sec"><div class="wrap">' + secHead(ctx, data, P, b, more) +
+    '<div class="feature' + (rest.length ? '' : ' solo') + '"><a class="feature-main" href="' + epHref(latest) + '" data-vid="' + esc(latest.id) + '">' + poster(data, latest, { play: true }) +
+    '<span class="feature-body"><span class="meta">' + areaSq(data, latest.area) + '<span>' + esc(areaName(data, latest.area)) + '</span>' + (latest.date ? '<i>·</i><span>' + fmtDate(latest.date) + '</span>' : '') + '</span>' +
+    '<span class="feature-title">' + esc(latest.title) + '</span>' +
+    (latest.summary ? '<span class="feature-sum">' + esc(latest.summary) + '</span>' : '') +
+    (firstRef(latest) ? '<span class="ep-ref">' + esc(firstRef(latest)) + '</span>' : '') +
+    '</span></a>' + (rest.length ? '<div class="feature-list">' + rest.map(function (v) { return epRow(data, v); }).join('') + '</div>' : '') + '</div></div></section>';
+}
+function pickVideos(data, b) {
+  var lib = libraryVideos(data);
+  if (b.mode === 'pick') return b.ids.map(function (id) { return videoById(data, id); }).filter(function (v) { return v && isLive(v); });
+  var list = sortVideos(b.mode === 'area' ? lib.filter(function (v) { return v.area === b.area; }) : lib, 'new');
+  return b.count ? list.slice(0, b.count) : list;
+}
+function bVideos(data, b, ctx) {
+  var P = 'block:' + b.id + ':', list = pickVideos(data, b);
+  if (!list.length && !ctx.edit) return '';
+  return '<section class="sec"><div class="wrap">' + secHead(ctx, data, P, b) +
+    (list.length ? '<div class="grid g3">' + list.map(function (v) { return epCard(data, v); }).join('') + '</div>'
+      : '<p class="ed-note">No videos to show here yet. Open Options on this section to choose which videos it lists.</p>') + '</div></section>';
+}
+function videoHay(data, v) {
+  return [v.title, v.summary, v.points.join(' '), v.tags.join(' '), v.refs.join(' '), areaName(data, v.area), epNo(v), v.chapters.map(function (c) { return c.label; }).join(' ')].join(' ').toLowerCase();
+}
+function filterVideos(data, list, lib) {
+  var words = str(lib.q).toLowerCase().split(/\s+/).filter(Boolean);
+  var seen = lib.unseen ? obj(lib.seen) : null;
+  var out = list.filter(function (v) {
+    if (lib.area && v.area !== lib.area) return false;
+    if (seen && seen[v.id]) return false;
+    if (!words.length) return true;
+    var hay = videoHay(data, v);
+    for (var i = 0; i < words.length; i++) if (hay.indexOf(words[i]) < 0) return false;
+    return true;
+  });
+  return sortVideos(out, lib.sort);
+}
+function libGrid(data, list, lib) {
+  if (!list.length) {
+    return '<div class="empty"><p class="empty-h">' + esc(lib.unseen && !str(lib.q).trim() ? L(data, 'allSeen') : L(data, 'noMatch')) + '</p>' +
+      '<p>' + esc(L(data, 'noMatchHint')) + '</p><button class="btn" type="button" data-act="lib-clear">' + esc(L(data, 'clear')) + '</button></div>';
+  }
+  return '<div class="grid g3">' + list.map(function (v) { return epCard(data, v); }).join('') + '</div>';
+}
+function libCount(data, list, all) {
+  return list.length === all.length ? plur(data, all.length) : list.length + ' / ' + plur(data, all.length);
+}
+function bLibrary(data, b, ctx, page) {
+  var lib = ctx.lib || { q: '', area: '', sort: 'new', unseen: false }, all = libraryVideos(data), list = filterVideos(data, all, lib), base = pageHref(data, page);
+  return '<section class="sec tight"><div class="wrap">' +
+    (ctx.edit ? '<p class="ed-tools"><button type="button" class="ed-b" data-act="st-new-video">' + ICON.plus + 'Add a video</button><span>Open a video to change its texts. Its file and links are under "Video file, links and details".</span></p>' : '') +
+    '<div class="toolbar">' +
+    '<label class="search" for="lib-q">' + ICON.search + '<span class="vh">Search</span><input id="lib-q" type="search" placeholder="' + esc(L(data, 'search')) + '" value="' + esc(lib.q) + '" autocomplete="off"></label>' +
+    '<nav class="chips" aria-label="Filter by area"><a class="chip-b' + (!lib.area ? ' on' : '') + '" href="' + base + '"' + (!lib.area ? ' aria-current="true"' : '') + '>' + esc(L(data, 'all')) + '</a>' +
+    data.areas.map(function (a) {
+      return '<a class="chip-b' + (lib.area === a.id ? ' on' : '') + '" href="' + esc(areaHref(data, page, a.id)) + '"' + (lib.area === a.id ? ' aria-current="true"' : '') + '>' + areaSq(data, a.id) + esc(a.name) + '</a>';
+    }).join('') + '</nav>' +
+    '<div class="toolbar-r"><label class="check" for="lib-unseen"><input id="lib-unseen" type="checkbox"' + (lib.unseen ? ' checked' : '') + '><span>' + esc(L(data, 'hideSeen')) + '</span></label>' +
+    '<label class="select" for="lib-sort"><span class="vh">Sort</span><select id="lib-sort"><option value="new"' + (lib.sort !== 'old' ? ' selected' : '') + '>' + esc(L(data, 'newest')) + '</option><option value="old"' + (lib.sort === 'old' ? ' selected' : '') + '>' + esc(L(data, 'oldest')) + '</option></select></label></div>' +
+    '</div><p class="count" id="lib-count" aria-live="polite">' + esc(libCount(data, list, all)) + '</p><div id="lib-grid">' + libGrid(data, list, lib) + '</div></div></section>';
+}
+function bPromo(data, b, ctx) {
+  var P = 'block:' + b.id + ':', t = b.buttons.length ? hrefOf(data, b.buttons[0].to) : null;
+  var art = '<svg viewBox="140 14 176 152" aria-hidden="true" focusable="false">' + motifArt(b.art) + '</svg>';
+  return '<section class="sec"><div class="wrap teaser"><div class="teaser-copy">' +
+    tx(ctx, 'p', 'eyebrow', P + 'eyebrow', b.eyebrow, { ph: 'Small line above the heading' }) +
+    tx(ctx, 'h2', 'h2', P + 'title', b.title, { ph: 'Heading' }) +
+    tx(ctx, 'p', 'teaser-p', P + 'text', b.text, { ph: 'Text' }) + btnRow(data, b.buttons, ctx, b.id) + '</div>' +
+    (t && !ctx.edit ? '<a class="teaser-art" href="' + esc(t.href) + '"' + (t.kind === 'ext' ? ' target="_blank" rel="noopener"' : '') + ' aria-label="' + esc(b.buttons[0].label) + '">' + art + '</a>' : '<div class="teaser-art">' + art + '</div>') +
+    '</div></section>';
+}
+function bCta(data, b, ctx) {
+  var P = 'block:' + b.id + ':';
+  return '<section class="sec"><div class="wrap"><div class="cta">' +
+    tx(ctx, 'p', 'eyebrow', P + 'eyebrow', b.eyebrow, { ph: 'Small line above the heading' }) +
+    tx(ctx, 'h2', 'h2', P + 'title', b.title, { ph: 'Heading' }) +
+    tx(ctx, 'p', 'lead', P + 'text', b.text, { ph: 'Text' }) + btnRow(data, b.buttons, ctx, b.id) + '</div></div></section>';
+}
+function bBand(data, b, ctx) {
+  var P = 'block:' + b.id + ':';
+  if (!b.items.length && !b.title.trim() && !ctx.edit) return '';
+  return '<section class="band"><div class="wrap band-in">' + tx(ctx, 'p', 'band-h', P + 'title', b.title, { ph: 'A line above the statements' }) +
+    listEd(ctx, 'ol', 'band-list', P + 'items', b.items, 'A statement') + '</div></section>';
+}
+function bCards(data, b, ctx) {
+  var P = 'block:' + b.id + ':';
+  if (!b.items.length && !ctx.edit) return '';
+  return '<section class="sec"><div class="wrap">' + secHead(ctx, data, P, b) + '<div class="grid g3">' +
+    b.items.map(function (it, i) {
+      return '<div class="cardx">' + tx(ctx, 'h3', 'cardx-t', P + 'items.' + i + '.title', it.title, { ph: 'Card title' }) + tx(ctx, 'p', 'cardx-p', P + 'items.' + i + '.text', it.text, { ph: 'Card text' }) +
+        (ctx.edit ? '<button type="button" class="ed-x" data-act="arr-del" data-path="' + P + 'items" data-i="' + i + '" aria-label="Remove this card">' + ICON.close + '</button>' : '') + '</div>';
+    }).join('') +
+    (ctx.edit ? '<button type="button" class="cardx add" data-act="arr-add" data-path="' + P + 'items" data-kind="item">' + ICON.plus + 'Add a card</button>' : '') + '</div></div></section>';
+}
+function bImage(data, b, ctx) {
+  var P = 'block:' + b.id + ':', src = blobUrl(b.file), to = safeUrl(b.to);
+  if (!src && !ctx.edit) return '';
+  var img = src ? '<img src="' + src + '" alt="' + esc(b.alt) + '" loading="lazy">' : '<div class="fig-empty">' + ICON.upload + '<span>No image yet.</span></div>';
+  return '<section class="sec"><div class="wrap"><figure class="fig ' + b.size + '">' +
+    (to && src && !ctx.edit ? '<a href="' + esc(to) + '" target="_blank" rel="noopener">' + img + '</a>' : img) +
+    tx(ctx, 'figcaption', '', P + 'caption', b.caption, { ph: 'Caption (optional)' }) +
+    (ctx.edit ? '<p class="ed-tools">' + fUpload('up-img-' + b.id, src ? 'Replace the image' : 'Upload an image', 'blockimg', { id: b.id }, ACCEPT_IMAGE) + '<span>PNG, JPEG or WebP, up to 20 MB.</span></p>' : '') +
+    '</figure></div></section>';
+}
+function bPresenter(data, b, ctx) {
+  var p = data.site.presenter, img = blobUrl(p.portrait), P = 'block:' + b.id + ':';
+  return '<section class="sec"><div class="wrap"><div class="presenter">' +
+    '<div class="portrait-w"><div class="portrait">' + (img ? '<img src="' + img + '" alt="' + esc(p.name) + '" loading="lazy">' : bayGlyph('portrait-mark')) + '</div>' +
+    (ctx.edit ? fUpload('up-portrait-' + b.id, img ? 'Change the photo' : 'Add a photo', 'portrait', {}, ACCEPT_IMAGE) : '') + '</div>' +
+    '<div class="presenter-body">' + tx(ctx, 'p', 'eyebrow', P + 'eyebrow', b.eyebrow, { ph: 'Small line above the name' }) +
+    tx(ctx, 'h2', 'h2', 'site:presenter.name', p.name, { ph: 'Name' }) +
+    tx(ctx, 'p', 'presenter-credit', 'site:presenter.credit', p.credit, { ph: 'Credit line' }) +
+    listEd(ctx, 'ul', 'presenter-lines', 'site:presenter.lines', p.lines, 'A short line') +
+    btnRow(data, b.buttons, ctx, b.id, b.links ? socialLinks(data.site.links) : '') + '</div></div></div></section>';
+}
+function bAreas(data, b, ctx) {
+  var P = 'block:' + b.id + ':', lp = libraryPage(data), lib = libraryVideos(data);
+  return '<section class="sec alt"><div class="wrap">' + secHead(ctx, data, P, b) + '<div class="grid g3">' +
+    data.areas.map(function (a, i) {
+      var n = lib.filter(function (v) { return v.area === a.id; }).length;
+      var inner = bayGlyph('area-mark') + tx(ctx, 'span', 'area-name', 'area:' + i + ':name', a.name, { ph: 'Area name' }) + tx(ctx, 'span', 'area-blurb', 'area:' + i + ':blurb', a.blurb, { ph: 'One line about this area' }) + '<span class="ep-ref">' + esc(plur(data, n)) + '</span>';
+      return lp && !ctx.edit ? '<a class="area" href="' + esc(areaHref(data, lp, a.id)) + '" style="--c:' + AREA_COLORS[a.color] + '">' + inner + '</a>'
+        : '<div class="area" style="--c:' + AREA_COLORS[a.color] + '">' + inner + '</div>';
+    }).join('') + '</div>' +
+    (ctx.edit ? '<p class="ed-tools"><a class="ed-b" href="#studio-site">' + ICON.edit + 'Add, remove or recolour areas</a></p>' : '') + '</div></section>';
+}
+function bLinks(data, b, ctx) {
+  var P = 'block:' + b.id + ':', s = data.site, links = socialLinks(s.links), mail = s.links.email.trim();
+  if (!links && !mail && !ctx.edit) return '';
+  return '<section class="sec"><div class="wrap">' + secHead(ctx, data, P, b) + tx(ctx, 'p', 'lead', P + 'text', b.text, { ph: 'A line of text (optional)' }) +
+    (links ? '<div class="btns">' + links + '</div>' : '') + (mail ? '<p class="mail">Email: <span>' + esc(mail) + '</span></p>' : '') +
+    (ctx.edit ? '<p class="ed-tools"><a class="ed-b" href="#studio-site">' + ICON.edit + 'Change the links and the email address</a><span>A link left empty is not shown.</span></p>' : '') + '</div></section>';
+}
+function bStandards(data, b, ctx) {
+  var idx = refIndex(data), P = 'block:' + b.id + ':', o = '<section class="sec tight"><div class="wrap">';
+  if (!idx.length) o += '<div class="empty"><p class="empty-h">No references yet.</p><p>They appear here from the reference lines of each video.</p></div>';
+  else {
+    o += '<ul class="std">' + idx.map(function (e) {
+      return '<li><div class="std-code">' + e.codes.map(esc).join('<br>') + '</div><div class="std-title">' + (e.title ? esc(e.title) : '') + '</div>' +
+        '<div class="std-eps">' + e.videos.map(function (v) { return '<a class="chip link" href="' + epHref(v) + '" title="' + esc(v.title) + '">' + (epNo(v) || esc(v.title)) + '</a>'; }).join('') + '</div></li>';
+    }).join('') + '</ul>';
+  }
+  return o + tx(ctx, 'p', 'fine', P + 'note', b.note, { ph: 'A note under the list (optional)' }) + '</div></section>';
+}
+var RENDER = {
+  hero: bHero, head: bHead, text: bText, latest: bLatest, videos: bVideos, library: bLibrary, promo: bPromo, cta: bCta, band: bBand,
+  cards: bCards, image: bImage, presenter: bPresenter, areas: bAreas, links: bLinks, standards: bStandards,
+  curve: function (data, b, ctx) { return bCurve(data, b, ctx); }, clock: function (data, b, ctx) { return bClock(data, b, ctx); }
+};
+/* The bar the owner sees on each section in edit mode. */
+function blockBar(page, b, i) {
+  var last = i === page.blocks.length - 1, d = ' data-id="' + b.id + '"';
+  return '<div class="blk-bar"><span class="blk-name">' + esc(BLOCKS[b.type].name) + (b.hidden ? ' · hidden from visitors' : '') + '</span>' +
+    '<button type="button" data-act="blk-move"' + d + ' data-dir="-1"' + (i === 0 ? ' disabled' : '') + ' title="Move up" aria-label="Move this section up">' + ICON.up + '</button>' +
+    '<button type="button" data-act="blk-move"' + d + ' data-dir="1"' + (last ? ' disabled' : '') + ' title="Move down" aria-label="Move this section down">' + ICON.down + '</button>' +
+    '<button type="button" data-act="blk-opt"' + d + ' title="Options of this section" aria-label="Options of this section">' + ICON.edit + '<span>Options</span></button>' +
+    '<button type="button" data-act="blk-dup"' + d + ' title="Make a copy of this section" aria-label="Duplicate this section">' + ICON.plus + '<span>Duplicate</span></button>' +
+    '<button type="button" data-act="blk-hide"' + d + ' title="' + (b.hidden ? 'Show this section to visitors again' : 'Keep this section, but hide it from visitors') + '" aria-label="' + (b.hidden ? 'Show this section' : 'Hide this section') + '">' + ICON.eye + '<span>' + (b.hidden ? 'Show' : 'Hide') + '</span></button>' +
+    '<button type="button" class="danger" data-act="blk-del" data-confirm="1"' + d + ' title="Delete this section" aria-label="Delete this section">' + ICON.trash + '<span>Delete</span></button></div>';
+}
+function addBar(page, after) {
+  return '<div class="blk-add"><button type="button" class="add-b" data-act="blk-add" data-page="' + page.id + '" data-after="' + (after || '') + '">' + ICON.plus + 'Add a section here</button></div>';
+}
+function viewPage(data, page, ctx) {
+  var o = '', used = {}, shown = 0;
+  if (ctx.edit) {
+    o += '<div class="wrap"><div class="page-bar"><span>Editing the page <b>' + esc(page.label || 'Untitled') + '</b>. Click any text to change it.</span>' +
+      '<button type="button" class="ed-b" data-act="page-opt" data-id="' + page.id + '">' + ICON.edit + 'Page name and menu</button>' +
+      '<a class="ed-b" href="#studio-pages">All pages</a></div></div>' + addBar(page, '');
+  }
+  page.blocks.forEach(function (b, i) {
+    if (b.hidden && !ctx.edit) return;
+    var inner;
+    if (BLOCKS[b.type].once && used[b.type]) inner = ctx.edit ? '<section class="sec"><div class="wrap"><p class="ed-note">A page can hold this kind of section once. Delete this second one.</p></div></section>' : '';
+    else inner = RENDER[b.type](data, b, ctx, page);
+    used[b.type] = 1;
+    if (inner) shown++;
+    o += ctx.edit ? '<div class="blk' + (b.hidden ? ' off' : '') + '" data-blk="' + b.id + '">' + blockBar(page, b, i) + inner + '</div>' + addBar(page, b.id) : inner;
+    if (!ctx.edit && inner && shown === 1 && page === startPage(data)) o += '<div id="resume"></div>';
+  });
+  if (!shown && !ctx.edit) o += '<section class="page-head"><div class="wrap"><h1>' + esc(page.label) + '</h1><p class="lead">This page is being prepared.</p></div></section>';
+  return o;
+}
+
+/* ---------- watch ---------- */
+function stage(data, v) {
+  var src = blobUrl(v.media.file), yt = safeUrl(v.links.youtube), img = blobUrl(v.media.poster);
+  var ar = v.media.aspect.split(':'), w = +ar[0] || 1, h = +ar[1] || 1;
+  var st = ' style="--ar:' + w + '/' + h + ';--arn:' + (w / h).toFixed(4) + '"';
+  if (src) {
+    return '<div class="stage"' + st + '><div class="stage-box">' +
+      '<video id="player" controls playsinline preload="metadata"' + (img ? ' poster="' + img + '"' : '') + ' src="' + src + '"></video>' +
+      '<button class="stage-cover" type="button" data-act="play" aria-label="Play the video">' + poster(data, v) + '<span class="stage-play">' + ICON.play + '</span></button>' +
+      '</div><p class="stage-msg" id="stage-msg" hidden></p></div>';
+  }
+  if (yt && MODE.path && ytId(yt)) {
+    return '<div class="stage"' + st + '><div class="stage-box" id="yt-box" data-yt="' + ytId(yt) + '" data-title="' + esc(v.title) + '">' +
+      '<button class="stage-cover" type="button" data-act="yt-play" aria-label="Play the video">' + poster(data, v) + '<span class="stage-play">' + ICON.play + '</span></button>' +
+      '</div><p class="stage-msg" id="stage-msg" hidden></p></div>';
+  }
+  if (yt) {
+    return '<div class="stage wide"><div class="stage-box">' + poster(data, v) +
+      '<a class="stage-out btn pri" href="' + esc(yt) + '" target="_blank" rel="noopener">' + ICON.play + esc(L(data, 'onYouTube')) + ICON.ext + '</a></div>' +
+      '<p class="stage-msg">' + esc(L(data, 'ytNote')) + '</p></div>';
+  }
+  return '<div class="stage wide"><div class="stage-box">' + poster(data, v) + '</div><p class="stage-msg">' + esc(L(data, 'noVideo')) + '</p></div>';
+}
+function watchLinks(v) {
+  var items = [['youtube', 'YouTube'], ['linkedin', 'LinkedIn'], ['tiktok', 'TikTok'], ['facebook', 'Facebook']], o = '';
+  items.forEach(function (it) {
+    var u = safeUrl(v.links[it[0]]);
+    if (u) o += '<a class="btn sm" href="' + esc(u) + '" target="_blank" rel="noopener">' + it[1] + ICON.ext + '</a>';
+  });
+  return o;
+}
+function refList(v) {
+  return '<ul class="refs">' + v.refs.map(function (line) {
+    var r = parseRef(line);
+    return r.code ? '<li><span class="ref-code">' + esc(r.code) + '</span>' + (r.rest ? '<span class="ref-rest">' + esc(r.rest) + '</span>' : '') + '</li>' : '<li><span class="ref-rest">' + esc(line) + '</span></li>';
+  }).join('') + '</ul>';
+}
+function fileList(files) {
+  return '<ul class="files">' + files.map(function (f) {
+    var u = blobUrl(f.file);
+    return u ? '<li><a href="' + u + '" target="_blank" rel="noopener">' + ICON.file + '<span>' + esc(f.title || 'Download') + '</span></a></li>' : '';
+  }).join('') + '</ul>';
+}
+function labelHead(ctx, data, key) {
+  return ctx.edit ? '<h2 class="ed-line"' + edAttr('label:' + key, LABELS[key]) + '>' + esc(L(data, key)) + '</h2>' : '<h2>' + esc(L(data, key)) + '</h2>';
+}
+function viewWatch(data, v, ctx) {
+  var inline = !!blobUrl(v.media.file) || (MODE.path && !!ytId(safeUrl(v.links.youtube))), a = areaOf(data, v.area), o = '', V = 'video:' + v.id + ':', lp = libraryPage(data);
+  var order = sortVideos(libraryVideos(data), 'old'), idx = -1;
+  order.forEach(function (x, i) { if (x.id === v.id) idx = i; });
+  var prev = idx > 0 ? order[idx - 1] : null, next = idx > -1 && idx < order.length - 1 ? order[idx + 1] : null;
+  o += '<article class="watch" data-vid="' + esc(v.id) + '" data-watch="' + esc(v.id) + '"><div class="wrap">';
+  if (ctx.edit) {
+    o += '<div class="page-bar"><span>Editing a video. Click its title, summary, points or references to change them.</span>' +
+      '<a class="ed-b" href="#studio-v-' + esc(v.id) + '">' + ICON.upload + 'Video file, links and details</a>' +
+      '<button type="button" class="ed-b" data-act="vid-chapters" data-id="' + esc(v.id) + '">' + ICON.clock + 'Chapters</button>' +
+      '<button type="button" class="ed-b danger" data-act="st-del-video" data-confirm="1" data-id="' + esc(v.id) + '">' + ICON.trash + '<span>Delete this video</span></button></div>';
+  }
+  o += '<nav class="crumbs" aria-label="Breadcrumb">' + (lp ? '<a href="' + pageHref(data, lp) + '">' + esc(lp.label) + '</a><i>/</i>' : '') + '<span>' + (epNo(v) || esc(L(data, 'episodeWord'))) + '</span></nav>';
+  o += '<div class="watch-grid"><div class="watch-main">' + stage(data, v);
+  o += '<header class="watch-head"><p class="meta">' + areaSq(data, v.area) + '<span>' + (epNo(v) ? (data.site.series ? esc(data.site.series) + ' ' : esc(L(data, 'episodeWord')) + ' ') + epNo(v) : esc(L(data, 'episodeWord'))) + '</span>' +
+    (a ? '<i>·</i><span>' + esc(a.name) + '</span>' : '') + (v.date ? '<i>·</i><span>' + fmtDate(v.date) + '</span>' : '') + (v.duration ? '<i>·</i><span>' + esc(v.duration) + '</span>' : '') + '</p>' +
+    tx(ctx, 'h1', '', V + 'title', v.title, { ph: 'Video title' }) + tx(ctx, 'p', 'lead', V + 'summary', v.summary, { ph: 'One or two sentences about this video' }) +
+    '<div class="btns"><button class="btn seen-btn" type="button" data-act="toggle-seen" data-id="' + esc(v.id) + '" aria-pressed="false">' + ICON.check + '<span>' + esc(L(data, 'markSeen')) + '</span></button>' + watchLinks(v) + '</div>' +
+    (v.tags.length ? '<p class="tags">' + v.tags.map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('') + '</p>' : '') + '</header>';
+  o += '<div class="nextup" id="nextup" hidden>' + (next ? '<p class="eyebrow">' + esc(L(data, 'upNext')) + '</p>' + epRow(data, next) : '<p class="eyebrow">' + esc(L(data, 'upToDate')) + '</p><p>' + esc(L(data, 'upToDateText')) + '</p>') + '</div>';
+  if (v.points.length || ctx.edit) o += '<section class="block">' + labelHead(ctx, data, 'inEpisode') + listEd(ctx, 'ul', 'points', V + 'points', v.points, 'A point') + '</section>';
+  if (v.refs.length || v.note || ctx.edit) {
+    o += '<section class="block">' + labelHead(ctx, data, 'references') +
+      (ctx.edit ? listEd(ctx, 'ul', 'points', V + 'refs', v.refs, 'IEC 60076-1:2011, Power transformers – Part 1: General') : (v.refs.length ? refList(v) : '')) +
+      tx(ctx, 'p', 'fine', V + 'note', v.note, { ph: 'A note under the references (optional)' }) + '</section>';
+  }
+  if (v.files.length) o += '<section class="block">' + labelHead(ctx, data, 'downloads') + fileList(v.files) + '</section>';
+  o += '<nav class="pager" aria-label="Episodes">' +
+    (prev ? '<a class="pager-a" href="' + epHref(prev) + '">' + ICON.back + '<span><small>' + esc(L(data, 'prevEp')) + '</small>' + esc(prev.title) + '</span></a>' : '<span></span>') +
+    (next ? '<a class="pager-a next" href="' + epHref(next) + '"><span><small>' + esc(L(data, 'nextEp')) + '</small>' + esc(next.title) + '</span>' + ICON.arrow + '</a>' : '<span></span>') + '</nav>';
+  o += '</div><aside class="watch-side">';
+  if (v.chapters.length) {
+    o += '<section class="side-box">' + labelHead(ctx, data, 'chapters') + '<ol class="chapters" id="chapters">' + v.chapters.map(function (c) {
+      var inner = '<span class="ch-t">' + fmtTime(c.t) + '</span><span class="ch-l">' + esc(c.label) + '</span>';
+      return '<li>' + (inline ? '<button type="button" data-act="seek" data-t="' + c.t + '">' + inner + '</button>' : '<span class="ch-s">' + inner + '</span>') + '</li>';
+    }).join('') + '</ol></section>';
+  }
+  var rel = sortVideos(libraryVideos(data).filter(function (x) { return x.area === v.area && x.id !== v.id; }), 'new').slice(0, 4);
+  if (rel.length) o += '<section class="side-box"><h2>' + esc(L(data, 'moreIn').replace('{area}', areaName(data, v.area))) + '</h2><div class="side-list">' + rel.map(function (x) { return epRow(data, x); }).join('') + '</div></section>';
+  o += '</aside></div></div></article>';
+  return o;
+}
+function viewMissing(data, what) {
+  return '<section class="page-head"><div class="wrap"><p class="eyebrow">404</p><h1>' + esc(what || L(data, 'missing')) + '</h1><p class="lead">' + esc(L(data, 'missingText')) + '</p>' +
+    '<div class="btns"><a class="btn pri" href="' + pageHref(data, startPage(data)) + '">' + esc(L(data, 'goHome')) + '</a></div></div></section>';
+}
+
+/* ---------- the bench: two small tools built on confirmed episode content ----------
+   Curve tool: IEC 60255-151:2009, equation (1), Table A.1 (constants) and Table 1 in 5.2 (tolerance).
+   Clock tool: IEC 60076-1:2011, 3.10.6, 7.1.1, 7.1.2, 7.1.5 and Annex D. The 30 degrees for each hour is arithmetic. */
+var CURVES = {
+  A: { name: 'Inverse', k: 0.14, c: 0, a: 0.02 },
+  B: { name: 'Very inverse', k: 13.5, c: 0, a: 1 },
+  C: { name: 'Extremely inverse', k: 80, c: 0, a: 2 },
+  D: { name: 'IEEE moderately inverse', k: 0.0515, c: 0.1140, a: 0.02 },
+  E: { name: 'IEEE very inverse', k: 19.61, c: 0.491, a: 2 },
+  F: { name: 'IEEE extremely inverse', k: 28.2, c: 0.1217, a: 2 }
+};
+var CURVE_IDS = ['A', 'B', 'C', 'D', 'E', 'F'];
+/* Theoretical operate time, in seconds: t = TMS x [ k / ((G/GS)^alpha - 1) + c ] */
+function opTime(id, m, tms) {
+  var q = CURVES[id] || CURVES.A;
+  return tms * (q.k / (Math.pow(m, q.a) - 1) + q.c);
+}
+/* Table 1: the multiplier on the assigned error. At 5 and at 10 two ranges meet, so both are returned. */
+function tolMult(m) {
+  var r = Math.round(m * 10) / 10;
+  if (r < 5) return [2.5];
+  if (r === 5) return [2.5, 1.5];
+  if (r < 10) return [1.5];
+  if (r === 10) return [1.5, 1];
+  return [1];
+}
+function fmtSec(t) {
+  if (!isFinite(t)) return '–';
+  return t >= 100 ? t.toFixed(0) : t >= 10 ? t.toFixed(2) : t.toFixed(t < 0.1 ? 3 : 2);
+}
+function tidy(x) { return String(parseFloat((+x).toFixed(2))); }
+function benchDefaults() { return { curve: 'A', tms: 1, m: 10, err: 5, sym: 'Dyn11' }; }
+
+function curveChart(b) {
+  var W = 600, H = 380, L = 62, R = 18, T = 16, B = 46, pw = W - L - R, ph = H - T - B;
+  var yMin = -2, yMax = 2; /* decades: 0.01 s to 100 s */
+  function X(m) { return L + (Math.log(m / 2) / Math.LN10) * pw; }
+  function Y(t) { var d = Math.log(Math.max(t, 1e-6)) / Math.LN10; d = Math.max(yMin, Math.min(yMax, d)); return T + (yMax - d) / (yMax - yMin) * ph; }
+  function pts(id, f) {
+    var a = [];
+    for (var i = 0; i <= 60; i++) { var m = 2 * Math.pow(10, i / 60); a.push(f1(X(m)) + ',' + f1(Y(opTime(id, m, b.tms) * (f || 1)))); }
+    return a.join(' ');
+  }
+  function band(m0, m1, mult) {
+    var e = b.err / 100 * mult, up = [], dn = [];
+    for (var i = 0; i <= 24; i++) {
+      var m = m0 * Math.pow(m1 / m0, i / 24), t = opTime(b.curve, m, b.tms);
+      up.push(f1(X(m)) + ',' + f1(Y(t * (1 + e))));
+      dn.unshift(f1(X(m)) + ',' + f1(Y(t * Math.max(0.0001, 1 - e))));
+    }
+    return '<polygon class="bc-band" points="' + up.concat(dn).join(' ') + '"/>';
+  }
+  var o = '<svg class="bc" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Operate time against current, on logarithmic axes, for the six curves of IEC 60255-151. The selected curve is highlighted.">';
+  [0.01, 0.1, 1, 10, 100].forEach(function (t) {
+    o += '<path class="bc-grid" d="M' + L + ' ' + f1(Y(t)) + 'H' + (W - R) + '"/><text class="bc-ax" x="' + (L - 8) + '" y="' + f1(Y(t) + 4) + '" text-anchor="end">' + t + ' s</text>';
+  });
+  [2, 3, 4, 5, 6, 8, 10, 15, 20].forEach(function (m) {
+    o += '<path class="bc-grid' + (m === 5 || m === 10 ? ' strong' : '') + '" d="M' + f1(X(m)) + ' ' + T + 'V' + (H - B) + '"/>';
+    if (m === 2 || m === 5 || m === 10 || m === 20) o += '<text class="bc-ax" x="' + f1(X(m)) + '" y="' + (H - B + 18) + '" text-anchor="middle">' + m + '</text>';
+  });
+  o += '<text class="bc-ax" x="' + (L + pw / 2) + '" y="' + (H - 8) + '" text-anchor="middle">Current as a multiple of the setting, G/GS</text>';
+  o += band(2, 5, 2.5) + band(5, 10, 1.5) + band(10, 20, 1);
+  CURVE_IDS.forEach(function (id) {
+    if (id !== b.curve) o += '<polyline class="bc-other" points="' + pts(id) + '"/>';
+  });
+  o += '<polyline class="bc-sel" points="' + pts(b.curve) + '"/>';
+  var t = opTime(b.curve, b.m, b.tms), x = X(b.m), y = Y(t);
+  o += '<path class="bc-mark" d="M' + f1(x) + ' ' + (H - B) + 'V' + f1(y) + 'H' + L + '"/><circle class="bc-dot" cx="' + f1(x) + '" cy="' + f1(y) + '" r="6"/>';
+  o += '<rect class="bc-frame" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '"/></svg>';
+  return o;
+}
+function curveOut(b) {
+  var q = CURVES[b.curve], t = opTime(b.curve, b.m, b.tms), mult = tolMult(b.m);
+  var tol = mult.map(function (x) {
+    var pct = b.err * x;
+    return '± ' + fmtSec(t * pct / 100) + ' s <small>(' + tidy(b.err) + ' % × ' + x + ' = ' + tidy(pct) + ' %)</small>';
+  }).join('<br>or ');
+  var o = '<div class="bench-read"><div class="read-main"><span class="read-l">Theoretical operate time</span><span class="read-v">' + fmtSec(t) + '<small> s</small></span>' +
+    '<span class="read-s">Curve ' + b.curve + ' · ' + num(b.m, 1) + ' × GS · TMS ' + num(b.tms, 2) + '</span></div>' +
+    '<div class="read-side"><span class="read-l">Tolerance from Table 1' + (mult.length > 1 ? ' <small>(two ranges meet at ' + num(b.m, 0) + ' × GS)</small>' : '') + '</span><span class="read-t">' + tol + '</span></div></div>';
+  o += '<p class="eq"><span>t(G) = TMS × [ k ÷ ((G/GS)<sup>α</sup> − 1) + c ]</span><span class="eq-k">Curve ' + b.curve + ', ' + esc(q.name.toLowerCase().replace('ieee', 'IEEE')) + ': k = ' + q.k + ' · c = ' + q.c + ' · α = ' + q.a + '</span></p>';
+  o += '<div class="bench-chart">' + curveChart(b) + '</div><p class="chart-key"><span class="key-sel"></span>Curve ' + b.curve + '<span class="key-band"></span>Tolerance band<span class="key-other"></span>The other five curves at the same TMS</p>';
+  o += '<div class="tbl"><table><caption>Curve ' + b.curve + ' at TMS ' + num(b.tms, 2) + ': theoretical operate time</caption><thead><tr><th scope="col">Multiple of GS</th>' +
+    [2, 5, 10, 20].map(function (m) { return '<th scope="col">' + m + ' ×</th>'; }).join('') + '</tr></thead><tbody><tr><th scope="row">Time</th>' +
+    [2, 5, 10, 20].map(function (m) { return '<td>' + fmtSec(opTime(b.curve, m, b.tms)) + ' s</td>'; }).join('') + '</tr></tbody></table></div>';
+  return o;
+}
+
+/* ---------- clock number ---------- */
+var SYM_COMMON = ['Yy0', 'Dd0', 'Dz0', 'Yd1', 'Dy1', 'Yz1', 'Yd5', 'Dy5', 'Yz5', 'Yy6', 'Dd6', 'Dz6', 'Yd11', 'Dy11', 'Yz11'];
+var SYM_EXAMPLES = {
+  Dyn11: 'High voltage 20 kV, delta. Low voltage 400 V, star with the neutral brought out. The LV winding lags the HV by 330°.',
+  YNyn0d5: '123 kV star with the neutral brought out. 36 kV star with the neutral brought out, in phase with the HV winding. 7.2 kV delta, lagging by 150°.',
+  YNa0d11: 'Three single-phase auto-transformers, 400 kV and 130 kV, with 22 kV tertiary windings in delta, lagging by 330°.',
+  YNd11: 'A generator step-up transformer: 20 kV on the network side and 8.4 kV on the generator side.'
+};
+var CONN = { y: 'star', d: 'delta', z: 'zigzag' };
+function parseSymbol(sym) {
+  var m = str(sym).match(/^(Y|D|Z)(N?)(.*)$/);
+  if (!m) return null;
+  var out = { hv: m[1], hvN: !!m[2], others: [] }, rest = m[3], re = /^(y|d|z|a)(n?)(\d{1,2})/, x;
+  while (rest.length) {
+    x = rest.match(re);
+    if (!x || +x[3] > 11) return null;
+    out.others.push({ letter: x[1], n: !!x[2], hour: +x[3] });
+    rest = rest.slice(x[0].length);
+  }
+  return out.others.length ? out : null;
+}
+function clockFace(p) {
+  var cx = 160, cy = 160, r = 118, o = '<svg class="ck" viewBox="0 0 320 320" role="img" aria-label="Clock face. The high-voltage phasor points at 12 o\'clock. ' +
+    p.others.map(function (w) { return 'A lower-voltage phasor points at ' + (w.hour === 0 ? 12 : w.hour) + ' o\'clock.'; }).join(' ') + '">';
+  o += '<circle class="ck-ring" cx="' + cx + '" cy="' + cy + '" r="' + r + '"/>';
+  for (var h = 0; h < 12; h++) {
+    var a = h * Math.PI / 6, s = Math.sin(a), c = Math.cos(a);
+    o += '<path class="ck-tick" d="M' + f1(cx + (r - 9) * s) + ' ' + f1(cy - (r - 9) * c) + 'L' + f1(cx + r * s) + ' ' + f1(cy - r * c) + '"/>' +
+      '<text class="ck-h' + (p.others.some(function (w) { return w.hour === h; }) ? ' on' : '') + '" x="' + f1(cx + (r + 19) * s) + '" y="' + f1(cy - (r + 19) * c + 5) + '" text-anchor="middle">' + (h === 0 ? '12' : h) + '</text>';
+  }
+  /* lag arc of the last winding, drawn clockwise from 12 o'clock */
+  var last = p.others[p.others.length - 1], lag = last.hour * 30;
+  if (lag > 0) {
+    var ra = 42, ea = lag * Math.PI / 180;
+    o += '<path class="ck-arc" d="M' + cx + ' ' + (cy - ra) + 'A' + ra + ' ' + ra + ' 0 ' + (lag > 180 ? 1 : 0) + ' 1 ' + f1(cx + ra * Math.sin(ea)) + ' ' + f1(cy - ra * Math.cos(ea)) + '"/>';
+  }
+  o += '<path class="ck-hv" d="M' + cx + ' ' + cy + 'V' + (cy - 100) + '"/><text class="ck-lab" x="' + (cx + 10) + '" y="' + (cy - 84) + '">HV</text>';
+  p.others.forEach(function (w, i) {
+    var a = w.hour * Math.PI / 6, len = 84 - i * 16, s = Math.sin(a), c = Math.cos(a);
+    o += '<path class="ck-lv' + (i ? ' two' : '') + '" d="M' + cx + ' ' + cy + 'L' + f1(cx + len * s) + ' ' + f1(cy - len * c) + '"/>';
+  });
+  o += '<circle class="ck-hub" cx="' + cx + '" cy="' + cy + '" r="5"/></svg>';
+  return o;
+}
+function clockOut(b) {
+  var p = parseSymbol(b.sym) || parseSymbol('Dyn11'), sym = parseSymbol(b.sym) ? b.sym : 'Dyn11';
+  var rows = '<li><b>' + p.hv + '</b><span>The high-voltage winding is ' + CONN[p.hv.toLowerCase()] + ' connected. Capital letters are for the HV winding.</span></li>';
+  if (p.hvN) rows += '<li><b>N</b><span>The neutral point of that winding is brought out.</span></li>';
+  p.others.forEach(function (w, i) {
+    var which = p.others.length > 1 ? (i === 0 ? 'intermediate-voltage' : 'low-voltage') : 'low-voltage';
+    if (w.letter === 'a') rows += '<li><b>a</b><span>The ' + which + ' winding is auto-connected with the higher-voltage winding, so its letter is replaced by "a".</span></li>';
+    else rows += '<li><b>' + w.letter + '</b><span>The ' + which + ' winding is ' + CONN[w.letter] + ' connected. Small letters are for the intermediate and LV windings.</span></li>';
+    if (w.n) rows += '<li><b>n</b><span>The neutral point of that winding is brought out.</span></li>';
+    var lag = w.hour * 30;
+    rows += '<li><b>' + w.hour + '</b><span>Its phasor points at ' + (w.hour === 0 ? '12' : w.hour) + ' o\'clock: ' +
+      (lag === 0 ? 'in phase with the HV winding.' : 'a lag of ' + w.hour + ' × 30° = ' + lag + '°.' + (lag > 180 ? ' That is the same position as a lead of ' + (360 - lag) + '°.' : '')) + '</span></li>';
+  });
+  var o = '<div class="clock-grid"><div class="clock-face">' + clockFace(p) + '</div><div class="clock-read"><p class="read-l">Connection symbol</p><p class="clock-sym">' + esc(sym) + '</p>' +
+    '<ul class="decode">' + rows + '</ul>' +
+    (SYM_EXAMPLES[sym] ? '<p class="fine"><b>The standard\'s own example (7.1.5):</b> ' + esc(SYM_EXAMPLES[sym]) + '</p>' : '') + '</div></div>';
+  return o;
+}
+function symButtons(list, cur) {
+  return list.map(function (s) {
+    return '<button type="button" class="chip-b' + (s === cur ? ' on' : '') + '" data-act="bench-sym" data-id="' + s + '" aria-pressed="' + (s === cur) + '">' + s + '</button>';
+  }).join('');
+}
+function slider(id, label, val, min, max, step, shown) {
+  return '<label class="ctl" for="' + id + '"><span class="ctl-l">' + label + '</span><output class="ctl-v" id="' + id + '-v" for="' + id + '">' + shown + '</output>' +
+    '<input type="range" id="' + id + '" data-bench="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"></label>';
+}
+/* The wording of both tools is content, so the owner can change it. These are the starting texts. */
+var BENCH_TEXT = {
+  curve: {
+    eyebrow: 'IEC 60255-151:2009 · Equation (1), Table A.1, Table 1',
+    title: 'The inverse-time overcurrent curve',
+    text: 'The standard calls it the dependent time characteristic: an inverse time delay, set by the current. Pick a curve, set the time multiplier and move the current.',
+    notes: [
+      'The effective range of the dependent time portion lies between 2 × GS and GD. The minimum value of GD is 20 × GS, over the setting range the manufacturer declares.',
+      'Above GD the operate time changes to independent time. The standard requires a definite minimum operate time.',
+      'The relay is guaranteed to operate at the threshold GT, not at the setting GS. GT lies between GS and 1.3 × GS, and the manufacturer defines its value.',
+      'Table 1 multiplies the assigned error: by 2.5 from 2 to 5 × GS, by 1.5 from 5 to 10 × GS, and by 1 from 10 × GS to GD. The shaded band shows it.'
+    ]
+  },
+  clock: {
+    eyebrow: 'IEC 60076-1:2011 · 3.10.6, 7.1.1, 7.1.2, 7.1.5, Annex D',
+    title: 'The clock number of a transformer',
+    text: 'The connection symbol on a rating plate is letters for the winding connections and a clock-hour figure for the phase displacement. Pick a symbol and read it.',
+    notes: [
+      'The HV phasor of phase I points at 12 o\'clock. The clock number is the hour on which the lower-voltage phasor points.',
+      'The phasors are assumed to rotate counter-clockwise. Rising clock numbers indicate increasing phase lag.',
+      'The standard does not print "30° for each hour". It is arithmetic on its own examples: 330° ÷ 11 = 30°, and a clock face has 360° ÷ 12.'
+    ]
+  }
+};
+function videoCiting(data, base) {
+  var lib = sortVideos(libraryVideos(data), 'new');
+  for (var i = 0; i < lib.length; i++) {
+    for (var j = 0; j < lib[i].refs.length; j++) if (parseRef(lib[i].refs[j]).base === base) return lib[i];
+  }
+  return null;
+}
+function toolHead(data, b, ctx, base) {
+  var P = 'block:' + b.id + ':', ep = videoCiting(data, base);
+  return '<header class="tool-head"><div>' + tx(ctx, 'p', 'eyebrow', P + 'eyebrow', b.eyebrow, { ph: 'Standard and clauses' }) +
+    tx(ctx, 'h2', '', P + 'title', b.title, { ph: 'Heading' }) + tx(ctx, 'p', 'tool-p', P + 'text', b.text, { ph: 'Introduction' }) + '</div>' +
+    (ep ? '<a class="btn sm" href="' + epHref(ep) + '">' + ICON.play + 'Watch episode ' + epNo(ep) + '</a>' : '') + '</header>';
+}
+function bCurve(data, b, ctx) {
+  var s = ctx.bench || benchDefaults();
+  return '<section class="sec tight"><div class="wrap"><div class="tool" id="tool-curve">' + toolHead(data, b, ctx, 'IEC 60255-151') +
+    '<div class="tool-grid"><form class="controls" id="curve-controls" autocomplete="off">' +
+    '<fieldset><legend>Curve</legend><div class="seg">' + CURVE_IDS.map(function (id) {
+      return '<button type="button" class="seg-b' + (s.curve === id ? ' on' : '') + '" data-act="bench-curve" data-id="' + id + '" aria-pressed="' + (s.curve === id) + '" title="' + CURVES[id].name + '">' + id + '</button>';
+    }).join('') + '</div><p class="ctl-h" id="curve-name">' + CURVES[s.curve].name + '</p></fieldset>' +
+    slider('bench-m', 'Current, G/GS', s.m, 2, 20, 0.1, num(s.m, 1) + ' × GS') +
+    slider('bench-tms', 'Time multiplier setting, TMS', s.tms, 0.05, 1.5, 0.05, num(s.tms, 2)) +
+    slider('bench-err', 'Assigned error, declared by the manufacturer', s.err, 1, 10, 0.5, tidy(s.err) + ' %') +
+    '<div class="btns"><button type="button" class="btn sm" data-act="bench-reset">Reset to the episode\'s example</button></div>' +
+    '</form><div class="tool-out" id="curve-out" aria-live="polite">' + curveOut(s) + '</div></div>' +
+    listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+function bClock(data, b, ctx) {
+  var s = ctx.bench || benchDefaults();
+  return '<section class="sec tight"><div class="wrap"><div class="tool" id="tool-clock">' + toolHead(data, b, ctx, 'IEC 60076-1') +
+    '<div class="controls wide"><fieldset><legend>Examples printed in the standard (7.1.5)</legend><div class="chips" id="sym-ex">' + symButtons(['Dyn11', 'YNd11', 'YNyn0d5', 'YNa0d11'], s.sym) + '</div></fieldset>' +
+    '<fieldset><legend>Common connections (Annex D, Figure D.1)</legend><div class="chips" id="sym-common">' + symButtons(SYM_COMMON, s.sym) + '</div></fieldset></div>' +
+    '<div class="tool-out" id="clock-out" aria-live="polite">' + clockOut(s) + '</div>' +
+    listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+
+/* ---------- Studio: the owner's editing area ----------
+   Every field writes into the draft copy of the content. "Publish changes" rebuilds the page
+   from the draft and saves it as the new version of the site.
+   Fields are bound by address: site:…, label:…, video:<id>:…, block:<id>:…, page:<id>:…, area:<n>:… */
+function fid(bind) { return 'f-' + bind.replace(/[^a-zA-Z0-9]+/g, '-'); }
+function fAttrs(bind, o) {
+  return ' id="' + fid(bind) + (o.sfx || '') + '" data-bind="' + bind + '"' + (o.kind ? ' data-kind="' + o.kind + '"' : '') + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : '');
+}
+function fWrap(label, bind, o, control) {
+  return '<label class="f' + (o.wide ? ' wide' : '') + '" for="' + fid(bind) + (o.sfx || '') + '"><span class="f-l">' + label + '</span>' + control +
+    (o.hint ? '<span class="f-h">' + o.hint + '</span>' : '') + '</label>';
+}
+function fText(label, bind, val, o) {
+  o = o || {};
+  return fWrap(label, bind, o, '<input type="' + (o.type || 'text') + '"' + fAttrs(bind, o) + ' value="' + esc(val == null ? '' : val) + '"' + (o.type === 'number' ? ' min="0" step="1" inputmode="numeric"' : '') + '>');
+}
+function fArea(label, bind, val, o) {
+  o = o || {};
+  if (o.wide == null) o.wide = true;
+  return fWrap(label, bind, o, '<textarea rows="' + (o.rows || 3) + '"' + fAttrs(bind, o) + '>' + esc(val == null ? '' : val) + '</textarea>');
+}
+function fSelect(label, bind, val, options, o) {
+  o = o || {};
+  return fWrap(label, bind, o, '<select' + fAttrs(bind, o) + '>' + options.map(function (x) {
+    return '<option value="' + esc(x[0]) + '"' + (str(val) === str(x[0]) ? ' selected' : '') + '>' + esc(x[1]) + '</option>';
+  }).join('') + '</select>');
+}
+function fCheck(label, bind, on, hint) {
+  return '<label class="f check wide" for="' + fid(bind) + '"><input type="checkbox" id="' + fid(bind) + '" data-bind="' + bind + '" data-kind="bool"' + (on ? ' checked' : '') + '><span class="f-l">' + label + '</span>' +
+    (hint ? '<span class="f-h">' + hint + '</span>' : '') + '</label>';
+}
+function dataAttrs(d) {
+  var attrs = '';
+  Object.keys(d || {}).forEach(function (k) { attrs += ' data-' + k + '="' + esc(d[k]) + '"'; });
+  return attrs;
+}
+function fUpload(id, label, kind, data, accept) {
+  return '<label class="btn sm up" for="' + id + '">' + ICON.upload + '<span>' + label + '</span><input class="vh" type="file" id="' + id + '" data-upload="' + kind + '"' + dataAttrs(data) + ' accept="' + accept + '"></label>';
+}
+function twoStep(label, act, data) {
+  return '<button type="button" class="btn sm danger" data-act="' + act + '" data-confirm="1"' + dataAttrs(data) + '>' + ICON.trash + '<span>' + label + '</span></button>';
+}
+function rowTools(path, i, n) {
+  return '<span class="row-tools"><button type="button" class="btn sm" data-act="arr-move" data-path="' + path + '" data-i="' + i + '" data-dir="-1" aria-label="Move up"' + (i === 0 ? ' disabled' : '') + '>' + ICON.up + '</button>' +
+    '<button type="button" class="btn sm" data-act="arr-move" data-path="' + path + '" data-i="' + i + '" data-dir="1" aria-label="Move down"' + (i === n - 1 ? ' disabled' : '') + '>' + ICON.down + '</button>' +
+    '<button type="button" class="btn sm" data-act="arr-del" data-path="' + path + '" data-i="' + i + '" aria-label="Remove">' + ICON.close + '</button></span>';
+}
+var ACCEPT_VIDEO = 'video/mp4,video/webm,.mp4,.webm';
+var ACCEPT_IMAGE = 'image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp';
+var ACCEPT_DOC = 'application/pdf,.pdf,image/png,image/jpeg,.png,.jpg,.jpeg';
+
+function stTabs(data, tab) {
+  var items = [['pages', 'Pages', realPages(data).length], ['videos', 'Videos', data.videos.length], ['site', 'Site', null], ['files', 'Files', null], ['backup', 'Backup', null], ['help', 'Help', null]];
+  var cur = tab === 'video' ? 'videos' : tab;
+  return '<nav class="tabs" aria-label="Studio sections">' + items.map(function (it) {
+    return '<a href="#studio-' + it[0] + '"' + (cur === it[0] ? ' class="on" aria-current="page"' : '') + '>' + it[1] + (it[2] != null ? '<small>' + it[2] + '</small>' : '') + '</a>';
+  }).join('') + '</nav>';
+}
+function viewStudio(data, route, st) {
+  if (!st.ready) {
+    return '<section class="page-head"><div class="wrap"><p class="eyebrow">Studio</p><h1>Checking your access</h1><p class="lead">One moment.</p></div></section>';
+  }
+  if (!st.canEdit) {
+    return '<section class="page-head"><div class="wrap"><p class="eyebrow">Studio</p><h1>The Studio is for the site owner</h1>' +
+      '<p class="lead">The site is edited here by people who can edit this page. Open it signed in to the Claude account that owns the site.</p>' +
+      '<div class="btns"><a class="btn pri" href="' + pageHref(data, startPage(data)) + '">Back to the site</a></div></div></section>';
+  }
+  var tab = route.tab || 'pages', body = '';
+  if (tab === 'pages') body = stPages(data);
+  else if (tab === 'videos') body = stVideos(data);
+  else if (tab === 'video') body = stVideo(data, videoById(data, route.id), st);
+  else if (tab === 'site') body = stSite(data);
+  else if (tab === 'files') body = stFiles(data, st);
+  else if (tab === 'backup') body = stBackup(data, st);
+  else body = stHelp();
+  return '<section class="studio"><div class="wrap"><header class="st-head"><p class="eyebrow">Studio · visitors do not see this page</p><h1>Manage the academy</h1></header>' +
+    stTabs(data, tab) + (st.problems && st.problems.length ? '<div class="st-problems" role="alert"><p><b>Fix these before publishing:</b></p><ul>' + st.problems.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div>' : '') +
+    '<div class="st-body">' + body + '</div></div></section>';
+}
+
+/* ---------- pages and menu ---------- */
+function stPages(data) {
+  var start = startPage(data), nReal = realPages(data).length, n = data.pages.length;
+  var o = '<p class="st-lead">Every page is a stack of sections. Open a page with "Edit on the page", then click any text to change it, and use the bar on each section to move, hide, duplicate or delete it.</p>' +
+    '<div class="st-bar"><button type="button" class="btn pri" data-act="page-new">' + ICON.plus + 'New page</button>' +
+    '<button type="button" class="btn" data-act="page-newlink">' + ICON.plus + 'New menu link to another website</button></div>';
+  o += '<ul class="st-list">' + data.pages.map(function (p, i) {
+    var d = ' data-id="' + esc(p.id) + '"', isLink = p.kind === 'link';
+    var bits = isLink ? [esc(p.href || 'No address yet'), 'Opens another website'] : ['Address ends in #' + esc(p.slug), plural(p.blocks.length, 'section')];
+    bits.push(p.nav ? 'In the menu' : 'Not in the menu');
+    return '<li><span class="st-no">' + (i + 1) + '</span><span class="st-t">' + (isLink ? '<b class="st-name">' + esc(p.label || 'Untitled link') + '</b>' : '<a href="' + pageHref(data, p) + '" data-act="page-edit"' + d + '>' + esc(p.label || 'Untitled page') + '</a>') +
+      '<small>' + bits.join(' · ') + '</small></span>' +
+      '<span class="st-flags">' + (p === start ? '<span class="chip">Start page</span>' : '') + '</span>' +
+      '<span class="st-move"><button type="button" class="btn sm" data-act="page-move"' + d + ' data-dir="-1" aria-label="Move up"' + (i === 0 ? ' disabled' : '') + '>' + ICON.up + '</button>' +
+      '<button type="button" class="btn sm" data-act="page-move"' + d + ' data-dir="1" aria-label="Move down"' + (i === n - 1 ? ' disabled' : '') + '>' + ICON.down + '</button></span>' +
+      (isLink ? '' : '<button type="button" class="btn sm pri" data-act="page-edit"' + d + '>' + ICON.edit + 'Edit on the page</button>') +
+      '<button type="button" class="btn sm" data-act="page-opt"' + d + '>' + (isLink ? 'Change' : 'Name and menu') + '</button>' +
+      (isLink || nReal > 1 ? twoStep('Delete', 'page-del', { id: p.id }) : '') + '</li>';
+  }).join('') + '</ul>' +
+    '<p class="st-hint">The order here is the order of the menu. The first page in the list is the start page. A page that is not in the menu can still be reached from a button or a link.</p>';
+  return o;
+}
+
+/* ---------- videos ---------- */
+function mediaState(v) {
+  var bits = [];
+  if (blobUrl(v.media.file)) bits.push('Video file on the site');
+  if (safeUrl(v.links.youtube)) bits.push('YouTube link');
+  if (!bits.length) bits.push('No video yet');
+  return bits.join(' + ');
+}
+function stVideos(data) {
+  var list = sortVideos(data.videos, 'new');
+  var o = '<div class="st-bar"><button type="button" class="btn pri" data-act="st-new-video">' + ICON.plus + 'New video</button>' +
+    '<span class="st-hint">' + plural(list.length, 'video') + ' · ' + list.filter(function (v) { return !hasMedia(v); }).length + ' without a video file or link</span></div>';
+  if (!list.length) return o + '<div class="empty"><p class="empty-h">No videos yet.</p><p>Add the first one with "New video".</p></div>';
+  o += '<ul class="st-list">' + list.map(function (v) {
+    return '<li><span class="st-no">' + (epNo(v) || '·') + '</span><span class="st-t"><a href="#studio-v-' + esc(v.id) + '">' + esc(v.title || 'Untitled video') + '</a>' +
+      '<small>' + esc(areaName(data, v.area)) + (v.date ? ' · ' + fmtDate(v.date) : '') + ' · ' + mediaState(v) + '</small></span>' +
+      '<span class="st-flags">' + (v.status === 'draft' ? '<span class="chip warn">Draft</span>' : '') + (!v.listed ? '<span class="chip">Not in the library</span>' : '') + (!hasMedia(v) ? '<span class="chip warn">No video</span>' : '') + '</span>' +
+      '<a class="btn sm" href="#studio-v-' + esc(v.id) + '">' + ICON.edit + 'Edit</a>' + twoStep('Delete', 'st-del-video', { id: v.id }) + '</li>';
+  }).join('') + '</ul>';
+  return o;
+}
+function stFileRows(files, base) {
+  if (!files.length) return '<p class="st-hint">Nothing attached.</p>';
+  return '<ul class="st-rows">' + files.map(function (f, i) {
+    var bind = base + 'files.' + i + '.title';
+    return '<li>' + ICON.file + '<label class="vh" for="' + fid(bind) + '">File title</label><input type="text" id="' + fid(bind) + '" data-bind="' + bind + '" value="' + esc(f.title) + '" placeholder="Title shown to visitors">' +
+      '<a class="btn sm" href="' + blobUrl(f.file) + '" target="_blank" rel="noopener">Open</a>' +
+      '<button type="button" class="btn sm" data-act="arr-del" data-path="' + base + 'files" data-i="' + i + '" aria-label="Remove this file from the list">' + ICON.close + '</button></li>';
+  }).join('') + '</ul>';
+}
+function stVideo(data, v, st) {
+  if (!v) return '<div class="empty"><p class="empty-h">That video is not in the draft.</p><a class="btn" href="#studio-videos">All videos</a></div>';
+  var b = 'video:' + v.id + ':', src = blobUrl(v.media.file), img = blobUrl(v.media.poster), up = (st.uploading || {});
+  var areas = data.areas.map(function (a) { return [a.id, a.name]; }).concat([['', 'Not assigned']]);
+  var o = '<div class="st-bar"><a class="btn sm" href="#studio-videos">' + ICON.back + 'All videos</a><a class="btn sm" href="#v-' + esc(v.slug) + '" id="st-view">' + ICON.eye + 'See it on the site</a></div>' +
+    '<h2 class="st-h" id="st-h">' + esc(v.title || 'New video') + '</h2>';
+  o += '<fieldset class="st-set"><legend>Basics</legend><div class="f-grid">' +
+    fText('Title', b + 'title', v.title, { wide: true }) +
+    fText('Episode number', b + 'no', v.no, { type: 'number', kind: 'num', hint: 'Leave empty for a video outside the numbered series.' }) +
+    fSelect('Area', b + 'area', v.area, areas) +
+    fText('Date', b + 'date', v.date, { type: 'date', kind: 'date' }) +
+    fSelect('Status', b + 'status', v.status, [['published', 'Published'], ['draft', 'Draft: hidden from visitors']]) +
+    fText('Link name', b + 'slug', v.slug, { kind: 'slug', wide: true, hint: 'The page address ends in <code id="st-slug">#v-' + esc(v.slug) + '</code>. Letters, digits and hyphens.' }) +
+    fCheck('Show in the video library', b + 'listed', v.listed, 'Untick to keep it out of the library. It can still be placed in a "Video list" section or opened by its address.') +
+    '</div></fieldset>';
+  o += '<fieldset class="st-set"><legend>Video</legend><div class="st-media">';
+  o += '<div class="st-media-box">' + (src
+    ? '<video id="st-preview" controls playsinline preload="metadata" src="' + src + '"></video>'
+    : '<div class="st-nomedia">' + ICON.play + '<span>No video file on the site for this episode.</span></div>') + '</div>';
+  o += '<div class="st-media-side"><p class="f-l">Video file</p>' +
+    (src ? '<p class="st-hint">On the site' + (v.media.size ? ' · ' + fmtBytes(v.media.size) : '') + '</p>' : '<p class="st-hint">MP4 or WebM, up to 20 MB. The duration and shape are read from the file.</p>') +
+    '<div class="btns">' + fUpload('up-video', src ? 'Replace the file' : 'Choose a video file', 'video', { id: v.id }, ACCEPT_VIDEO) +
+    (src ? '<button type="button" class="btn sm" data-act="st-clear-media" data-id="' + esc(v.id) + '" data-field="file">Remove from this episode</button>' : '') + '</div>' +
+    '<p class="st-status" id="st-up-video" role="status">' + esc(up.video || '') + '</p>' +
+    '<p class="f-l">Thumbnail</p>' + (img ? '<img class="st-thumb" src="' + img + '" alt="Current thumbnail">' : '<p class="st-hint">Without a thumbnail the site draws a cover from the "Cover drawing" below.</p>') +
+    '<div class="btns">' + fUpload('up-poster', img ? 'Replace the image' : 'Upload an image', 'poster', { id: v.id }, ACCEPT_IMAGE) +
+    (src ? '<button type="button" class="btn sm" data-act="st-frame" data-id="' + esc(v.id) + '">Use the frame shown in the player</button>' : '') +
+    (img ? '<button type="button" class="btn sm" data-act="st-clear-media" data-id="' + esc(v.id) + '" data-field="poster">Remove</button>' : '') + '</div>' +
+    '<p class="st-status" id="st-up-poster" role="status">' + esc(up.poster || '') + '</p></div></div>';
+  o += '<div class="f-grid">' +
+    fSelect('Shape of the video', b + 'media.aspect', v.media.aspect, [['1:1', 'Square (1:1)'], ['16:9', 'Wide (16:9)'], ['9:16', 'Vertical (9:16)'], ['4:5', 'Portrait (4:5)'], ['4:3', 'Classic (4:3)']]) +
+    fText('Duration', b + 'duration', v.duration, { ph: 'm:ss', kind: 'time', hint: 'Minutes and seconds, for example 6:06.' }) +
+    fSelect('Cover drawing', b + 'media.motif', v.media.motif, MOTIFS.map(function (m) { return [m, MOTIF_NAMES[m]]; }), { hint: 'Shown when there is no thumbnail.' }) +
+    '</div></fieldset>';
+  o += '<fieldset class="st-set"><legend>Links to the same video elsewhere</legend><div class="f-grid">' +
+    fText('YouTube', b + 'links.youtube', v.links.youtube, { type: 'url', ph: 'https://…', hint: 'With no file on the site, the watch page sends visitors here.' }) +
+    fText('LinkedIn post', b + 'links.linkedin', v.links.linkedin, { type: 'url', ph: 'https://…' }) +
+    fText('TikTok', b + 'links.tiktok', v.links.tiktok, { type: 'url', ph: 'https://…' }) +
+    fText('Facebook', b + 'links.facebook', v.links.facebook, { type: 'url', ph: 'https://…' }) +
+    '</div></fieldset>';
+  o += '<fieldset class="st-set"><legend>Text on the watch page</legend><div class="f-grid">' +
+    fArea('Summary', b + 'summary', v.summary, { rows: 3, hint: 'One or two sentences under the title.' }) +
+    fArea('In this episode', b + 'points', v.points.join('\n'), { rows: 6, kind: 'lines', hint: 'One point per line.' }) +
+    fArea('Chapters', b + 'chapters', chaptersText(v.chapters), { rows: 8, kind: 'chapters', hint: 'One per line, time first, for example <code>0:21 What can go wrong on the way</code>. The same list works in a YouTube description.' }) +
+    fArea('References', b + 'refs', v.refs.join('\n'), { rows: 4, kind: 'lines', hint: 'One per line. Start with the standard and its edition, for example <code>IEC 60076-1:2011, Power transformers – Part 1: General</code>. They feed the standards index.' }) +
+    fArea('Note under the references', b + 'note', v.note, { rows: 2 }) +
+    fText('Topics', b + 'tags', v.tags.join(', '), { kind: 'tags', wide: true, hint: 'Separated by commas. They help the search.' }) +
+    '</div></fieldset>';
+  o += '<fieldset class="st-set"><legend>Downloads for this episode</legend>' + stFileRows(v.files, b) +
+    '<div class="btns">' + fUpload('up-vfile', 'Add a PDF or image', 'vfile', { id: v.id }, ACCEPT_DOC) + '</div><p class="st-status" id="st-up-vfile" role="status">' + esc(up.vfile || '') + '</p></fieldset>';
+  o += '<fieldset class="st-set"><legend>Remove</legend><p class="st-hint">Removes the episode from the site. Its files stay under Files until you delete them there.</p>' + twoStep('Delete this video', 'st-del-video', { id: v.id }) + '</fieldset>';
+  return o;
+}
+
+/* ---------- site ---------- */
+var ACCENTS = [['', 'Brand yellow', '#FFC400'], ['#FFA826', 'Orange', '#FFA826'], ['#4DB3FF', 'Blue', '#4DB3FF'], ['#3DDC97', 'Green', '#3DDC97'], ['#FF6A6F', 'Red', '#FF6A6F'], ['#F3F5F7', 'White', '#F3F5F7']];
+function stSite(data) {
+  var s = data.site, p = s.presenter, img = blobUrl(p.portrait);
+  var colors = [['blue', 'Blue'], ['orange', 'Orange'], ['green', 'Green'], ['yellow', 'Accent colour'], ['red', 'Red']];
+  var o = '<p class="st-lead">Things that appear on every page. The text of each page is changed on the page itself: Pages, then "Edit on the page".</p>';
+  o += '<fieldset class="st-set"><legend>Name in the header</legend><div class="f-grid">' +
+    fText('First word', 'site:brand.pre', s.brand.pre) + fText('Word in the accent colour', 'site:brand.mark', s.brand.mark) +
+    fText('Last word', 'site:brand.post', s.brand.post) + fText('Label in the box', 'site:brand.tag', s.brand.tag, { hint: 'Leave empty to remove the box.' }) +
+    fText('Name of the video series', 'site:series', s.series, { hint: 'Shown before the episode number, for example HV Field Notes #17.' }) + '</div></fieldset>';
+  o += '<fieldset class="st-set"><legend>Accent colour</legend><p class="st-hint">Used for the busbar, buttons, highlights and the coloured band. The site has a dark background, so a light, bright colour reads best.</p><div class="chips">' +
+    ACCENTS.map(function (a) {
+      return '<button type="button" class="chip-b' + (s.accent === a[0] ? ' on' : '') + '" data-act="accent" data-v="' + a[0] + '" aria-pressed="' + (s.accent === a[0]) + '"><span class="sq" style="--c:' + a[2] + '"></span>' + a[1] + '</button>';
+    }).join('') + '</div>' +
+    '<label class="f st-add" for="f-site-accent"><span class="f-l">Or pick any colour</span><input type="color" id="f-site-accent" data-bind="site:accent" data-kind="color" value="' + esc(s.accent || '#FFC400') + '"></label></fieldset>';
+  o += '<fieldset class="st-set"><legend>Announcement bar</legend><div class="f-grid">' +
+    fText('Text', 'site:announcement.text', s.announcement.text, { wide: true, hint: 'Leave empty to hide the bar. Use it for a new series or a live session.' }) +
+    fText('Link', 'site:announcement.href', s.announcement.href, { type: 'url', wide: true, ph: 'https://…' }) + '</div></fieldset>';
+  o += '<fieldset class="st-set"><legend>Instructor</legend><div class="st-media"><div class="st-media-box portrait-box">' +
+    (img ? '<img src="' + img + '" alt="Current portrait">' : '<div class="st-nomedia">' + bayGlyph('') + '<span>No portrait yet.</span></div>') + '</div>' +
+    '<div class="st-media-side"><p class="f-l">Portrait</p><p class="st-hint">A square or upright photo works best. PNG, JPEG or WebP.</p><div class="btns">' +
+    fUpload('up-portrait', img ? 'Replace the photo' : 'Upload a photo', 'portrait', {}, ACCEPT_IMAGE) +
+    (img ? '<button type="button" class="btn sm" data-act="st-clear-portrait">Remove</button>' : '') + '</div><p class="st-status" id="st-up-portrait" role="status"></p></div></div>' +
+    '<div class="f-grid">' + fText('Name', 'site:presenter.name', p.name) + fText('Credit line', 'site:presenter.credit', p.credit) +
+    fArea('Short lines under the name', 'site:presenter.lines', p.lines.join('\n'), { rows: 3, kind: 'lines', hint: 'One per line.' }) + '</div></fieldset>';
+  o += '<fieldset class="st-set"><legend>Links and contact</legend><div class="f-grid">' +
+    fText('YouTube channel', 'site:links.youtube', s.links.youtube, { type: 'url', ph: 'https://www.youtube.com/@…' }) +
+    fText('LinkedIn profile', 'site:links.linkedin', s.links.linkedin, { type: 'url', ph: 'https://www.linkedin.com/in/…' }) +
+    fText('Facebook page', 'site:links.facebook', s.links.facebook, { type: 'url', ph: 'https://www.facebook.com/…' }) +
+    fText('TikTok', 'site:links.tiktok', s.links.tiktok, { type: 'url', ph: 'https://www.tiktok.com/@…' }) +
+    fText('Contact email', 'site:links.email', s.links.email, { type: 'email', hint: 'Shown as text in the footer and in "Follow and contact" sections.' }) +
+    '</div><p class="st-hint">A link that is left empty is not shown on the site.</p></fieldset>';
+  o += '<fieldset class="st-set"><legend>Footer</legend><div class="f-grid">' +
+    fText('Line under the name', 'site:tagline', s.tagline, { wide: true }) + fArea('Note', 'site:footerNote', s.footerNote, { rows: 2 }) +
+    fText('Copyright line', 'site:legal', s.legal, { wide: true, hint: '<code>{year}</code> is replaced with the current year.' }) + '</div></fieldset>';
+  o += '<fieldset class="st-set"><legend>Subject areas</legend><p class="st-hint">Areas group the videos, colour the cards and form the bays of the single-line drawing. Up to four fit there.</p>';
+  data.areas.forEach(function (a, i) {
+    var n = data.videos.filter(function (v) { return v.area === a.id; }).length;
+    o += '<div class="st-area"><span class="sq" style="--c:' + AREA_COLORS[a.color] + '"></span><div class="f-grid">' +
+      fText('Name', 'area:' + i + ':name', a.name) + fSelect('Colour', 'area:' + i + ':color', a.color, colors) +
+      fArea('One-line description', 'area:' + i + ':blurb', a.blurb, { rows: 2 }) + '</div>' +
+      '<div class="btns"><span class="st-hint">' + plural(n, 'video') + '</span>' + (n === 0 ? twoStep('Remove area', 'st-del-area', { i: i }) : '') + '</div></div>';
+  });
+  o += '<div class="btns"><button type="button" class="btn sm" data-act="st-add-area">' + ICON.plus + 'Add an area</button></div></fieldset>';
+  o += '<fieldset class="st-set"><legend>Wording of the interface</legend><p class="st-hint">The small labels the site writes by itself. Leave a box empty to keep the wording shown in grey.</p><div class="f-grid">' +
+    Object.keys(LABELS).map(function (k) { return fText(esc(LABELS[k].length > 46 ? LABELS[k].slice(0, 44) + '…' : LABELS[k]), 'label:' + k, s.labels[k] || '', { ph: LABELS[k] }); }).join('') + '</div></fieldset>';
+  return o;
+}
+
+/* ---------- files ---------- */
+function assetUses(data, id) {
+  var uses = [];
+  if (data.site.presenter.portrait === id) uses.push('Instructor portrait');
+  data.videos.forEach(function (v) {
+    var n = (epNo(v) ? epNo(v) + ' ' : '') + (v.title || 'Untitled video');
+    if (v.media.file === id) uses.push('Video of ' + n);
+    if (v.media.poster === id) uses.push('Thumbnail of ' + n);
+    v.files.forEach(function (f) { if (f.file === id) uses.push('Download in ' + n); });
+  });
+  data.pages.forEach(function (p) { p.blocks.forEach(function (b) { if (b.type === 'image' && b.file === id) uses.push('Image on the page ' + (p.label || 'Untitled')); }); });
+  return uses;
+}
+function stFiles(data, st) {
+  var a = st.assets || {}, o = '<p class="st-lead">Everything uploaded to the site: video files, thumbnails, images, the portrait and downloads.</p>';
+  if (!st.canUpload) return o + '<div class="empty"><p class="empty-h">File storage is not available in this view.</p><p>Open the site from your Claude account to manage files.</p></div>';
+  if (a.loading) return o + '<p class="st-hint" role="status">Loading the file list…</p>';
+  if (a.error) return o + '<div class="empty"><p class="empty-h">The file list could not be loaded.</p><p>' + esc(a.error) + '</p><button type="button" class="btn" data-act="st-files-reload">Try again</button></div>';
+  if (!a.list) return o + '<button type="button" class="btn" data-act="st-files-reload">Load the file list</button>';
+  var u = a.usage || {};
+  if (u.maxBytes) {
+    var pct = Math.min(100, Math.round((u.bytes || 0) / u.maxBytes * 100));
+    o += '<div class="meter"><div class="meter-bar"><i style="width:' + pct + '%"></i></div><p class="st-hint">' + fmtBytes(u.bytes || 0) + ' of ' + fmtBytes(u.maxBytes) + ' used · ' + (u.files || 0) + (u.maxFiles ? ' of ' + u.maxFiles : '') + ' files</p></div>';
+  }
+  if (!a.list.length) return o + '<div class="empty"><p class="empty-h">No files yet.</p><p>Upload a video from its page under Videos.</p></div>';
+  o += '<ul class="st-list files">' + a.list.slice().reverse().map(function (f) {
+    var uses = assetUses(data, f.id), pubUses = st.published ? assetUses(st.published, f.id) : [];
+    var all = uses.concat(pubUses.filter(function (x) { return uses.indexOf(x) < 0; }));
+    var kind = /^video\//.test(f.contentType) ? 'Video' : /^image\//.test(f.contentType) ? 'Image' : f.contentType === 'application/pdf' ? 'PDF' : 'File';
+    return '<li><span class="st-no">' + kind + '</span><span class="st-t">' + (all.length ? esc(all.join('; ')) : 'Not used anywhere') +
+      '<small>' + fmtBytes(f.sizeBytes) + (f.createdAt ? ' · uploaded ' + fmtDate(str(f.createdAt).slice(0, 10)) : '') + '</small></span>' +
+      '<a class="btn sm" href="' + blobUrl(f.id) + '" target="_blank" rel="noopener">Open</a>' +
+      (all.length ? '<span class="chip">In use</span>' : twoStep('Delete', 'st-del-asset', { id: f.id })) + '</li>';
+  }).join('') + '</ul><p class="st-hint">A file can be deleted once nothing on the site uses it. Deleting is permanent.</p>';
+  return o;
+}
+
+/* ---------- backup and help ---------- */
+function stBackup(data, st) {
+  var o = '<p class="st-lead">The whole site content (pages, texts, lists and links, not the uploaded files) is one small data file.</p>';
+  o += '<fieldset class="st-set"><legend>Keep a copy</legend><p class="st-hint">Version ' + data.rev + (data.updated ? ' · last published ' + fmtDate(data.updated) : '') + '. The copy includes your unpublished changes.</p><div class="btns">' +
+    (st.canDownload ? '<button type="button" class="btn" data-act="st-backup-save">Download a backup</button>' : '') +
+    '<button type="button" class="btn" data-act="st-backup-copy">Copy the content</button></div>' +
+    '<p class="st-hint">If publishing ever fails here, copy the content and paste it to Claude in the chat: it can publish it for you.</p></fieldset>';
+  o += '<fieldset class="st-set"><legend>Restore</legend><p class="st-hint">Loading a backup replaces the draft. Nothing changes for visitors until you publish.</p><div class="btns">' +
+    fUpload('up-backup', 'Load a backup file', 'backup', {}, 'application/json,.json') +
+    (st.hasPrev ? '<button type="button" class="btn sm" data-act="st-backup-prev">Load the content from before your last publish</button>' : '') + '</div>' +
+    '<label class="f wide" for="st-paste"><span class="f-l">Or paste content here</span><textarea id="st-paste" rows="4" placeholder="Paste a copied backup, then press Load"></textarea></label>' +
+    '<div class="btns"><button type="button" class="btn sm" data-act="st-backup-paste">Load the pasted content</button></div></fieldset>';
+  return o;
+}
+function stHelp() {
+  return '<div class="prose st-help"><h2>Change anything on a page</h2>' +
+    '<ol><li>Press <b>Edit</b> at the top of the site (or Pages, then "Edit on the page").</li>' +
+    '<li><b>Click any text and type.</b> Headings, paragraphs, lists, the footer: all of it.</li>' +
+    '<li>Each section has a bar: move it up or down, open its <b>Options</b> (buttons, figures, which videos it lists), duplicate, hide or delete it.</li>' +
+    '<li><b>Add a section here</b> appears between sections. Choose text, cards, an image, a video list, a message with buttons and more.</li>' +
+    '<li><b>Undo</b> in the bar at the bottom takes back the last change. <b>Publish changes</b> makes the draft the live site. Until then, only you see your changes.</li></ol>' +
+    '<h2>Pages and the menu</h2><p>Under Pages: add a page, rename it, reorder the menu, hide a page from the menu, add a menu link to another website, or delete a page. The first page in the list is the start page.</p>' +
+    '<h2>Videos</h2><ol><li>Videos, then "New video" (or "Add a video" on the library page in edit mode).</li><li>Type the title, pick the area and the date.</li>' +
+    '<li>Choose the video file. Its duration and shape are filled in for you. Or paste the YouTube link instead.</li>' +
+    '<li>Paste the chapters and references in the same form you use for YouTube.</li></ol>' +
+    '<h2>Everything else</h2><p>Site holds what appears on every page: the name in the header, the accent colour, the announcement bar, your instructor details, links, footer, subject areas and the small interface labels.</p>' +
+    '<h2>Limits to know</h2><ul><li>A video file can be up to 20 MB. For a longer episode, paste its YouTube link, or send the file to Claude in the chat and ask for a smaller copy to be added.</li>' +
+    '<li>Videos from YouTube cannot play inside this page. The watch page shows a button that opens YouTube.</li>' +
+    '<li>Once you share the site, everyone who can open it sees everything published here. The site cannot take payments or keep content behind a login.</li>' +
+    '<li>The interactive tools calculate by fixed rules. Their wording can be changed; a new tool is a job for Claude.</li></ul></div>';
+}
+
+/* ---------- the options panel (drawer) ---------- */
+var FIELD_NAMES = {
+  eyebrow: 'Small line above', title: 'Heading', text: 'Text', by: 'Line under the text', more: 'Words of the link to all videos',
+  note: 'Note under the list', alt: 'What the image shows (read out by screen readers)', caption: 'Caption', notes: 'Notes under the tool'
+};
+function targetOptions(data) {
+  var opts = [['', 'Nowhere yet'], ['latest', 'The latest episode']];
+  realPages(data).forEach(function (p) { opts.push(['page:' + p.id, 'Page: ' + (p.label || 'Untitled')]); });
+  opts.push(['url', 'A web address…']);
+  return opts;
+}
+function buttonsEditor(data, base, buttons) {
+  var path = base + 'buttons', o = '<div class="grp"><p class="f-l">Buttons</p>';
+  buttons.forEach(function (b, i) {
+    var isUrl = /^https?:/i.test(b.to) || b.to === 'https://', sel = isUrl ? 'url' : b.to;
+    o += '<div class="row-ed">' + fText('Words on the button', path + '.' + i + '.label', b.label) +
+      fSelect('Goes to', path + '.' + i + '.to', sel, targetOptions(data), { kind: 'target', sfx: '-sel' }) +
+      (isUrl ? fText('Web address', path + '.' + i + '.to', b.to, { type: 'url', ph: 'https://…' }) : '') +
+      fCheck('Filled with the accent colour', path + '.' + i + '.pri', b.pri) + rowTools(path, i, buttons.length) + '</div>';
+  });
+  return o + '<button type="button" class="btn sm" data-act="arr-add" data-path="' + path + '" data-kind="button">' + ICON.plus + 'Add a button</button></div>';
+}
+function statsEditor(base, stats) {
+  var path = base + 'stats', o = '<div class="grp"><p class="f-l">Figures under the buttons</p>';
+  stats.forEach(function (s, i) {
+    o += '<div class="row-ed">' + fSelect('Figure', path + '.' + i + '.kind', s.kind, [['episodes', 'Number of videos (counted for you)'], ['refs', 'Number of standards cited (counted for you)'], ['custom', 'Your own figure']], { kind: 'redraw' }) +
+      (s.kind === 'custom' ? fText('The figure', path + '.' + i + '.value', s.value, { ph: '14+' }) : '') +
+      fText('Label under it', path + '.' + i + '.label', s.label) + rowTools(path, i, stats.length) + '</div>';
+  });
+  return o + '<button type="button" class="btn sm" data-act="arr-add" data-path="' + path + '" data-kind="stat">' + ICON.plus + 'Add a figure</button></div>';
+}
+function itemsEditor(base, items) {
+  var path = base + 'items', o = '<div class="grp"><p class="f-l">Cards</p>';
+  items.forEach(function (it, i) {
+    o += '<div class="row-ed">' + fText('Title', path + '.' + i + '.title', it.title) + fArea('Text', path + '.' + i + '.text', it.text, { rows: 3 }) + rowTools(path, i, items.length) + '</div>';
+  });
+  return o + '<button type="button" class="btn sm" data-act="arr-add" data-path="' + path + '" data-kind="item">' + ICON.plus + 'Add a card</button></div>';
+}
+function idsEditor(data, base, ids) {
+  var path = base + 'ids', used = {}, o = '<div class="grp"><p class="f-l">The videos, in order</p>';
+  ids.forEach(function (x) { used[x] = 1; });
+  if (!ids.length) o += '<p class="st-hint">None chosen yet.</p>';
+  o += '<ol class="st-rows">' + ids.map(function (vid, i) {
+    var v = videoById(data, vid);
+    return '<li><span class="st-t">' + (v ? esc((epNo(v) ? epNo(v) + ' ' : '') + (v.title || 'Untitled video')) : 'A video that was deleted') + '</span>' + rowTools(path, i, ids.length) + '</li>';
+  }).join('') + '</ol>';
+  o += '<label class="f" for="pick-' + fid(path) + '"><span class="f-l">Add a video</span><select id="pick-' + fid(path) + '" data-pick="' + path + '"><option value="">Choose…</option>' +
+    sortVideos(data.videos.filter(function (v) { return !used[v.id]; }), 'new').map(function (v) { return '<option value="' + esc(v.id) + '">' + esc((epNo(v) ? epNo(v) + ' ' : '') + (v.title || 'Untitled video')) + '</option>'; }).join('') + '</select></label></div>';
+  return o;
+}
+function blockForm(data, b) {
+  var P = 'block:' + b.id + ':', spec = BLOCKS[b.type].f, o = '';
+  Object.keys(spec).forEach(function (k) {
+    var kind = spec[k];
+    if (b.type === 'image' && k === 'file') {
+      o += '<div class="grp"><p class="f-l">Image file</p>' + (blobUrl(b.file) ? '<img class="st-thumb" src="' + blobUrl(b.file) + '" alt="">' : '<p class="st-hint">No image yet.</p>') +
+        '<div class="btns">' + fUpload('up-dimg-' + b.id, blobUrl(b.file) ? 'Replace the image' : 'Upload an image', 'blockimg', { id: b.id }, ACCEPT_IMAGE) + '</div></div>';
+    } else if (b.type === 'image' && k === 'to') {
+      o += fText('Web address opened when the image is clicked', P + k, b[k], { type: 'url', ph: 'https://… (optional)', wide: true });
+    } else if (b.type === 'videos' && (k === 'area' || k === 'count' || k === 'ids')) {
+      if (k === 'area' && b.mode === 'area') o += fSelect('Which area', P + 'area', b.area, data.areas.map(function (a) { return [a.id, a.name]; }), { kind: 'redraw', wide: true });
+      if (k === 'count' && b.mode !== 'pick') o += fText('How many videos', P + 'count', b.count, { type: 'number', kind: 'num', hint: '0 shows them all.', wide: true });
+      if (k === 'ids' && b.mode === 'pick') o += idsEditor(data, P, b.ids);
+    } else if (kind === 's') {
+      var name = FIELD_NAMES[k] || k;
+      if (b.type === 'band' && k === 'title') name = 'Line above the statements';
+      o += (k === 'text' || k === 'note') ? fArea(name, P + k, b[k], { rows: b.type === 'text' ? 9 : 4, hint: b.type === 'text' ? 'Leave an empty line between paragraphs.' : '' }) : fText(name, P + k, b[k], { wide: true });
+    } else if (kind === 'n') o += fText('How many videos in the list beside it', P + k, b[k], { type: 'number', kind: 'num', wide: true });
+    else if (kind === 'bt') o += fCheck(k === 'art' ? 'Show the single-line drawing' : 'Show the buttons to your channels', P + k, b[k]);
+    else if (kind === 'lines') o += fArea(k === 'items' ? 'Statements' : FIELD_NAMES[k] || k, P + k, b[k].join('\n'), { rows: 6, kind: 'lines', hint: 'One per line.' });
+    else if (kind === 'buttons') o += buttonsEditor(data, P, b.buttons);
+    else if (kind === 'stats') o += statsEditor(P, b.stats);
+    else if (kind === 'items') o += itemsEditor(P, b.items);
+    else if (kind === 'motif') o += fSelect('Drawing', P + k, b[k], MOTIFS.map(function (m) { return [m, MOTIF_NAMES[m]]; }), { kind: 'redraw', wide: true });
+    else if (kind === 'mode') o += fSelect('Which videos', P + k, b[k], [['latest', 'The newest ones'], ['area', 'The newest of one area'], ['pick', 'The ones I choose, in my order']], { kind: 'redraw', wide: true });
+    else if (kind === 'size') o += fSelect('Width', P + k, b[k], [['wide', 'Full width'], ['narrow', 'Narrow, centred']], { kind: 'redraw', wide: true });
+  });
+  if (['head', 'latest', 'areas', 'videos', 'text', 'cards', 'links'].indexOf(b.type) > -1) o += '<p class="st-hint">In headings and small lines, <code>{episodes}</code>, <code>{runtime}</code>, <code>{documents}</code> and <code>{areas}</code> are replaced with the live figures.</p>';
+  if (b.type === 'presenter') o += '<p class="st-hint">The name, credit, lines and photo are shared by every Instructor section. Change them on the page or under Site.</p>';
+  if (b.type === 'library' || b.type === 'standards' || b.type === 'areas' || b.type === 'links') o += '<p class="st-hint">This section fills itself from your videos' + (b.type === 'areas' || b.type === 'links' ? ' and from Site' : '') + '.</p>';
+  return o || '<p class="st-hint">This section has no options.</p>';
+}
+function pageForm(data, p) {
+  var P = 'page:' + p.id + ':', o = fText(p.kind === 'link' ? 'Name in the menu' : 'Page name (shown in the menu)', P + 'label', p.label, { wide: true });
+  if (p.kind === 'link') return o + fText('Web address', P + 'href', p.href, { type: 'url', ph: 'https://…', wide: true }) + fCheck('Show in the menu', P + 'nav', p.nav);
+  o += fText('Link name', P + 'slug', p.slug, { kind: 'slug', wide: true, hint: 'The page address ends in <code id="pg-slug">#' + esc(p.slug) + '</code>. Letters, digits and hyphens.' }) +
+    fCheck('Show in the menu', P + 'nav', p.nav, 'A page that is not in the menu can still be reached from a button.');
+  if (p !== startPage(data)) o += '<div class="btns"><button type="button" class="btn sm" data-act="page-start" data-id="' + esc(p.id) + '">Make this the start page</button></div>';
+  if (realPages(data).length > 1) o += '<div class="grp"><p class="st-hint">Deleting a page removes its sections. Videos are not affected.</p>' + twoStep('Delete this page', 'page-del', { id: p.id }) + '</div>';
+  return o;
+}
+function drawerHtml(data, dr) {
+  if (!dr) return '';
+  var title = '', body = '', hit;
+  if (dr.kind === 'block') {
+    hit = findBlock(data, dr.id);
+    if (!hit) return '';
+    title = BLOCKS[hit.block.type].name;
+    body = blockForm(data, hit.block);
+  } else if (dr.kind === 'page') {
+    hit = pageById(data, dr.id);
+    if (!hit) return '';
+    title = hit.kind === 'link' ? 'Menu link' : 'Page name and menu';
+    body = pageForm(data, hit);
+  } else if (dr.kind === 'chapters') {
+    hit = videoById(data, dr.id);
+    if (!hit) return '';
+    title = 'Chapters';
+    body = fArea('One chapter per line, time first', 'video:' + hit.id + ':chapters', chaptersText(hit.chapters), { rows: 16, kind: 'chapters', hint: 'For example <code>0:21 What can go wrong on the way</code>. The same list works in a YouTube description.' });
+  }
+  return '<aside class="drawer" role="dialog" tabindex="-1" aria-label="' + esc(title) + '"><header class="drawer-h"><div><p class="eyebrow">Options</p><h2>' + esc(title) + '</h2></div>' +
+    '<button type="button" class="btn sm" data-act="drawer-close" aria-label="Close the options">' + ICON.close + '</button></header><div class="drawer-b studio">' + body + '</div></aside>';
+}
+function paletteHtml(data, pal) {
+  if (!pal) return '';
+  var page = pageById(data, pal.page);
+  if (!page) return '';
+  return '<div class="modal" data-act="pal-close"><div class="modal-in" role="dialog" aria-label="Add a section"><header class="drawer-h"><div><p class="eyebrow">' + esc(page.label || 'Page') + '</p><h2>Add a section</h2></div>' +
+    '<button type="button" class="btn sm" data-act="pal-close" aria-label="Close">' + ICON.close + '</button></header><div class="pal">' +
+    BLOCK_ORDER.map(function (t) {
+      var taken = BLOCKS[t].once && page.blocks.some(function (b) { return b.type === t; });
+      return '<button type="button" class="pal-b" data-act="blk-new" data-type="' + t + '"' + (taken ? ' disabled' : '') + '><b>' + esc(BLOCKS[t].name) + '</b><span>' + esc(taken ? 'Already on this page.' : BLOCKS[t].about) + '</span></button>';
+    }).join('') + '</div></div></div>';
+}
+
+/* ---------- routes and the whole document ---------- */
+var STUDIO_TABS = ['pages', 'videos', 'site', 'files', 'backup', 'help'];
+function parseRoute(hash, data) {
+  var h = str(hash).replace(/^#/, ''), p, i, a;
+  if (h === 'studio') return { name: 'studio', tab: 'pages' };
+  if (h.indexOf('studio-v-') === 0) return { name: 'studio', tab: 'video', id: h.slice(9) };
+  if (h.indexOf('studio-') === 0) return { name: 'studio', tab: STUDIO_TABS.indexOf(h.slice(7)) > -1 ? h.slice(7) : 'pages' };
+  if (h.indexOf('v-') === 0) return { name: 'watch', slug: h.slice(2) };
+  if (!h || h === 'main') return { name: 'page', page: startPage(data).id, area: '' };
+  p = pageBySlug(data, h);
+  if (p) return { name: 'page', page: p.id, area: '' };
+  i = h.lastIndexOf('-');
+  if (i > 0) {
+    p = pageBySlug(data, h.slice(0, i));
+    a = h.slice(i + 1);
+    if (p && hasBlock(p, 'library') && areaOf(data, a)) return { name: 'page', page: p.id, area: a };
+  }
+  if (h === 'home') return { name: 'page', page: startPage(data).id, area: '' };
+  return { name: 'missing' };
+}
+/* The same, for the own domain: /, /<page>/, /<page>/?area=<area>, /watch/<video>/ */
+function parsePath(pathname, search, data) {
+  var p = str(pathname), a = '', m, pg;
+  p = p.indexOf(MODE.base) === 0 ? p.slice(MODE.base.length) : p.replace(/^\/+/, '');
+  p = p.replace(/(^|\/)index\.html$/, '').replace(/\/+$/, '');
+  var seg = p ? p.split('/') : [];
+  m = /[?&]area=([A-Za-z0-9_-]+)/.exec(str(search));
+  if (m) a = m[1];
+  if (seg.length === 2 && seg[0] === 'watch') return { name: 'watch', slug: seg[1] };
+  pg = !seg.length ? startPage(data) : (seg.length === 1 ? pageBySlug(data, seg[0]) : null);
+  if (!pg || (seg.length && pg === startPage(data))) return { name: 'missing' };
+  return { name: 'page', page: pg.id, area: a && hasBlock(pg, 'library') && areaOf(data, a) ? a : '' };
+}
+function currentRoute(data) {
+  return MODE.path ? parsePath(window.location.pathname, window.location.search, data) : parseRoute(window.location.hash, data);
+}
+function routeKey(r) { return [r.name, r.slug || '', r.page || '', r.tab || '', r.id || '', r.area || ''].join('|'); }
+
+function renderRoute(data, route, ctx) {
+  var v, p;
+  switch (route.name) {
+    case 'page':
+      p = pageById(data, route.page);
+      if (!p || p.kind !== 'page') return viewMissing(data);
+      if (ctx.lib) ctx.lib.area = route.area || '';
+      return viewPage(data, p, ctx);
+    case 'watch':
+      v = videoBySlug(data, route.slug);
+      return v && (isLive(v) || ctx.owner) ? viewWatch(data, v, ctx) : viewMissing(data);
+    case 'studio': return viewStudio(data, route, ctx.st || {});
+    default: return viewMissing(data);
+  }
+}
+function renderShell(data, route, ctx) {
+  ctx = ctx || {};
+  return '<a class="skip" href="#main">Skip to the content</a>' + renderTop(data, route) +
+    '<main id="main" tabindex="-1">' + renderRoute(data, route, ctx) + '</main>' + renderFoot(data, ctx);
+}
+
+/* The accent colour of the site, and a text colour that stays readable on it. */
+function accentVars(hex) {
+  hex = str(hex);
+  if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return null;
+  function lin(i) { var c = parseInt(hex.slice(i, i + 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  var lum = 0.2126 * lin(1) + 0.7152 * lin(3) + 0.0722 * lin(5);
+  return { accent: hex.toUpperCase(), ink: lum > 0.3 ? '#131A22' : '#F3F5F7' };
+}
+
+var FONT_LINK = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&amp;family=Barlow+Condensed:wght@500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">\n';
+var LINE_SEPS = new RegExp('[' + String.fromCharCode(0x2028) + String.fromCharCode(0x2029) + ']', 'g');
+
+/* The complete page for a given content. The build uses it, and so does "Publish changes":
+   the same function, so a page saved from the Studio is the page as it was authored. */
+function buildDocument(content, css, js) {
+  var data = normalize(clone(content));
+  var json = JSON.stringify(data).replace(/</g, '\\u003c').replace(LINE_SEPS, function (ch) { return ch.charCodeAt(0) === 0x2028 ? '\\u2028' : '\\u2029'; });
+  var start = startPage(data), first = start.blocks.filter(function (b) { return !b.hidden && b.text; })[0];
+  var desc = (first && fill(first.text, data)) || data.site.tagline || TITLE, av = accentVars(data.site.accent);
+  return '<!DOCTYPE html>\n<html lang="en"' + (av ? ' style="--yellow:' + av.accent + ';--ink:' + av.ink + '"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+    '<title>' + TITLE + '</title>\n<meta name="description" content="' + esc(desc.slice(0, 300)) + '">\n' + FONT_LINK +
+    '<style id="site-css" data-h="' + fnv(css) + '">' + css + '</style>\n</head>\n<body>\n' +
+    '<div id="app">' + renderShell(data, { name: 'page', page: start.id, area: '' }, {}) + '</div>\n' +
+    '<div id="pubbar"></div>\n<div id="drawer"></div>\n<div id="modal"></div>\n<div id="toasts"></div>\n' +
+    '<script type="application/json" id="site-data">' + json + '<\/script>\n' +
+    '<script id="site-app" data-h="' + fnv(js) + '">' + js + '<\/script>\n</body>\n</html>\n';
+}
+
+/* ---------- the running page: state, events, player, editing ---------- */
+var S = {
+  data: null, dataJson: '', draft: null, dirty: false, edit: false,
+  route: { name: 'page', page: '', area: '' }, lastKey: '',
+  lib: { q: '', area: '', sort: 'new', unseen: false, seen: {} },
+  bench: benchDefaults(),
+  caps: { ready: false, canEdit: false, user: null, artifact: null, assets: null, downloads: null },
+  st: { problems: [], publishing: false, assets: {}, uploading: {}, stale: null },
+  P: { seen: {}, pos: {}, last: '' },
+  auto: {}, timers: {}, undo: [], drawer: null, drawerKey: '', palette: null, plainOk: true, rendering: false
+};
+
+function content() { return S.caps.canEdit && S.draft ? S.draft : S.data; }
+function editing() { return S.edit && S.caps.canEdit && S.route.name !== 'studio'; }
+function viewCtx() {
+  return {
+    lib: S.lib, bench: S.bench, owner: S.caps.canEdit, edit: editing(),
+    st: {
+      ready: S.caps.ready, canEdit: S.caps.canEdit, problems: S.st.problems, assets: S.st.assets, uploading: S.st.uploading,
+      canUpload: !!S.caps.assets, canDownload: !!S.caps.downloads, hasPrev: !!lsGet(LS.prev), published: S.data
+    }
+  };
+}
+function $(id) { return document.getElementById(id); }
+function setText(id, text) { var el = $(id); if (el) el.textContent = text; }
+
+function toast(msg, kind) {
+  var box = $('toasts');
+  if (!box) return;
+  var t = document.createElement('div');
+  t.className = 'toast' + (kind ? ' ' + kind : '');
+  t.setAttribute('role', kind === 'bad' ? 'alert' : 'status');
+  t.textContent = msg;
+  box.appendChild(t);
+  setTimeout(function () {
+    t.classList.add('out');
+    setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 400);
+  }, kind === 'bad' ? 10000 : 4500);
+}
+
+/* ---------- rendering ---------- */
+function applyAccent(data) {
+  var av = accentVars(data.site.accent), st = document.documentElement.style;
+  if (av) { st.setProperty('--yellow', av.accent); st.setProperty('--ink', av.ink); }
+  else { st.removeProperty('--yellow'); st.removeProperty('--ink'); }
+}
+function renderAll(keepScroll) {
+  var app = $('app');
+  if (!app) return;
+  var y = window.pageYOffset || 0;
+  if ((S.route.name === 'studio' || S.edit) && S.caps.canEdit && !S.draft) S.draft = clone(S.data);
+  if (S.st.problems.length && S.draft) S.st.problems = validate(normalize(clone(S.draft)));
+  var data = content();
+  if (S.route.name === 'page' && !pageById(data, S.route.page)) { S.route = parseRoute('', data); S.lastKey = routeKey(S.route); }
+  S.lib.seen = S.P.seen;
+  S.rendering = true;
+  app.innerHTML = renderShell(data, S.route, viewCtx());
+  S.rendering = false;
+  document.documentElement.classList.toggle('editing', editing());
+  applyAccent(data);
+  afterRender();
+  if (keepScroll) window.scrollTo(0, y);
+}
+function renderDrawer() {
+  var el = $('drawer');
+  if (!el) return;
+  var key = S.drawer ? S.drawer.kind + ':' + S.drawer.id : '', same = !!key && key === S.drawerKey;
+  var body = el.querySelector('.drawer-b'), top = same && body ? body.scrollTop : 0;
+  var act = document.activeElement, keep = same && act && act.id && el.contains(act) ? act.id : '';
+  el.innerHTML = S.caps.canEdit && S.draft && S.drawer ? drawerHtml(S.draft, S.drawer) : '';
+  if (!el.innerHTML) S.drawer = null;
+  S.drawerKey = S.drawer ? key : '';
+  document.body.classList.toggle('has-drawer', !!S.drawer);
+  body = el.querySelector('.drawer-b');
+  if (body && top) body.scrollTop = top;
+  var target = keep ? $(keep) : (S.drawer && !same ? el.querySelector('.drawer') : null);
+  if (target && el.contains(target)) { try { target.focus({ preventScroll: true }); } catch (e) { /* focus stays where it was */ } }
+}
+function renderModal() {
+  var el = $('modal');
+  if (el) el.innerHTML = S.caps.canEdit && S.draft && S.palette ? paletteHtml(S.draft, S.palette) : '';
+}
+function afterRender() {
+  updateChrome();
+  decorate();
+  var n = S.route.name;
+  if (n === 'watch') setupPlayer();
+  if (n === 'studio' && S.route.tab === 'files' && S.caps.assets && !S.st.assets.list && !S.st.assets.loading && !S.st.assets.error) loadAssets();
+  if (!S.plainOk && editing()) {
+    var eds = document.querySelectorAll('[data-ed]');
+    for (var i = 0; i < eds.length; i++) eds[i].setAttribute('contenteditable', 'true');
+  }
+  if (!S.timers.sld) S.timers.sld = setTimeout(function () { document.documentElement.classList.add('sld-done'); }, 2800);
+}
+function updateChrome() {
+  var act = $('top-act');
+  if (act) {
+    act.innerHTML = !S.caps.canEdit ? '' :
+      (S.route.name !== 'studio' ? '<button type="button" class="btn sm edit-btn' + (S.edit ? ' on' : '') + '" data-act="edit-toggle" aria-pressed="' + (S.edit ? 'true' : 'false') + '">' + (S.edit ? ICON.check + 'Done editing' : ICON.edit + 'Edit') + '</button>' : '') +
+      '<a class="btn sm studio-btn' + (S.route.name === 'studio' ? ' on' : '') + '" href="#studio">Studio</a>';
+  }
+  renderPubbar();
+}
+function renderPubbar() {
+  var bar = $('pubbar');
+  if (!bar) return;
+  var stale = S.st.stale, show = S.caps.canEdit && ((S.draft && S.dirty) || stale);
+  document.body.classList.toggle('has-pubbar', !!show);
+  if (!show) { bar.className = ''; bar.innerHTML = ''; return; }
+  bar.className = 'on';
+  if (stale && !(S.draft && S.dirty)) {
+    bar.innerHTML = '<div class="wrap pubbar-in"><p><b>An older draft was found.</b> It was saved before the site was last updated.</p><div class="btns">' +
+      '<button type="button" class="btn sm" data-act="stale-drop" data-confirm="1">Delete it</button>' +
+      '<button type="button" class="btn sm pri" data-act="stale-load">Load it</button></div></div>';
+    return;
+  }
+  bar.innerHTML = '<div class="wrap pubbar-in"><p><b>Unpublished changes.</b> Visitors still see the published site.</p><div class="btns">' +
+    '<button type="button" class="btn sm" data-act="undo"' + (S.undo.length ? '' : ' disabled') + '>Undo</button>' +
+    '<button type="button" class="btn sm" data-act="discard" data-confirm="1">Discard all</button>' +
+    '<button type="button" class="btn sm pri" data-act="publish"' + (S.st.publishing ? ' disabled' : '') + '>' + (S.st.publishing ? 'Publishing…' : 'Publish changes') + '</button></div></div>';
+}
+
+/* ---------- each visitor's own progress, kept in the browser ---------- */
+function saveP() { lsSet(LS.progress, S.P); }
+function setSeen(id, on) {
+  if (on) S.P.seen[id] = Date.now(); else delete S.P.seen[id];
+  saveP();
+  decorate();
+}
+function decorate() {
+  var seen = S.P.seen, i, els, el, data = content();
+  els = document.querySelectorAll('[data-vid]');
+  for (i = 0; i < els.length; i++) els[i].classList.toggle('seen', !!seen[els[i].getAttribute('data-vid')]);
+  els = document.querySelectorAll('.seen-btn');
+  for (i = 0; i < els.length; i++) {
+    var on = !!seen[els[i].getAttribute('data-id')], sp = els[i].querySelector('span');
+    els[i].classList.toggle('on', on);
+    els[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (sp) sp.textContent = on ? L(data, 'seen') : L(data, 'markSeen');
+  }
+  el = $('resume');
+  if (el) {
+    var v = S.P.last ? videoById(data, S.P.last) : null, pos = v ? +S.P.pos[v.id] || 0 : 0;
+    el.innerHTML = v && isLive(v) && pos > 5 && !seen[v.id]
+      ? '<div class="wrap"><a class="resume" href="' + epHref(v) + '">' + ICON.play + '<span><small>' + esc(L(data, 'resume')) + ' · ' + fmtTime(pos) + '</small>' + esc(v.title) + '</span>' + ICON.arrow + '</a></div>' : '';
+  }
+}
+
+/* ---------- player ---------- */
+function hideCover() {
+  var c = document.querySelector('.stage-cover');
+  if (c) c.hidden = true;
+}
+function markChapter(t) {
+  var list = $('chapters');
+  if (!list) return;
+  var items = list.querySelectorAll('button[data-t]'), cur = -1, i;
+  for (i = 0; i < items.length; i++) if (+items[i].getAttribute('data-t') <= t + 0.25) cur = i;
+  for (i = 0; i < items.length; i++) items[i].parentNode.classList.toggle('cur', i === cur);
+}
+function setupPlayer() {
+  var art = document.querySelector('[data-watch]'), p = $('player');
+  if (!art || !p) return;
+  var id = art.getAttribute('data-watch'), saved = +S.P.pos[id] || 0, lastSave = 0;
+  p.addEventListener('loadedmetadata', function () {
+    if (saved > 5 && isFinite(p.duration) && saved < p.duration - 8) { try { p.currentTime = saved; } catch (e) { /* stays at the start */ } }
+  });
+  p.addEventListener('play', function () { hideCover(); S.P.last = id; });
+  p.addEventListener('timeupdate', function () {
+    markChapter(p.currentTime);
+    if (Math.abs(p.currentTime - lastSave) >= 5) {
+      lastSave = p.currentTime;
+      S.P.pos[id] = Math.floor(p.currentTime);
+      S.P.last = id;
+      saveP();
+    }
+  });
+  p.addEventListener('ended', function () {
+    delete S.P.pos[id];
+    setSeen(id, true);
+    var n = $('nextup');
+    if (n) n.hidden = false;
+  });
+}
+function playerFail() {
+  var msg = $('stage-msg'), art = document.querySelector('[data-watch]');
+  if (!msg || !art) return;
+  var data = content(), v = videoById(data, art.getAttribute('data-watch')), yt = v ? safeUrl(v.links.youtube) : '';
+  msg.hidden = false;
+  msg.textContent = L(data, 'loadFail') + ' ';
+  if (yt) {
+    var a = document.createElement('a');
+    a.href = yt; a.target = '_blank'; a.rel = 'noopener'; a.textContent = L(data, 'onYouTube');
+    msg.appendChild(a);
+  }
+}
+/* On the own domain a YouTube video plays inside the page; it loads only when asked for. */
+function playYouTube(t) {
+  var box = $('yt-box'), id = box ? box.getAttribute('data-yt') : '';
+  if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return false;
+  var f = document.createElement('iframe');
+  f.id = 'yt-frame';
+  f.title = box.getAttribute('data-title') || 'Video';
+  f.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+  f.setAttribute('allowfullscreen', '');
+  f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+  f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1' + (t ? '&start=' + Math.floor(t) : '');
+  box.innerHTML = '';
+  box.appendChild(f);
+  var art = document.querySelector('[data-watch]');
+  if (art) { S.P.last = art.getAttribute('data-watch'); saveP(); }
+  markChapter(t || 0);
+  return true;
+}
+function playNow(t) {
+  var p = $('player');
+  if (!p) { playYouTube(t); return; }
+  hideCover();
+  try {
+    if (t != null) p.currentTime = t;
+    var r = p.play();
+    if (r && r.catch) r.catch(function () { /* the visitor can press play */ });
+  } catch (e) { /* the visitor can press play */ }
+}
+
+/* ---------- library and bench ---------- */
+function updateLib() {
+  var data = content(), all = libraryVideos(data);
+  S.lib.seen = S.P.seen;
+  var list = filterVideos(data, all, S.lib), g = $('lib-grid');
+  if (g) g.innerHTML = libGrid(data, list, S.lib);
+  setText('lib-count', libCount(data, list, all));
+  decorate();
+}
+function updateCurve() {
+  var b = S.bench, out = $('curve-out');
+  setText('bench-m-v', num(b.m, 1) + ' × GS');
+  setText('bench-tms-v', num(b.tms, 2));
+  setText('bench-err-v', tidy(b.err) + ' %');
+  setText('curve-name', CURVES[b.curve].name);
+  var segs = document.querySelectorAll('[data-act="bench-curve"]');
+  for (var i = 0; i < segs.length; i++) {
+    var on = segs[i].getAttribute('data-id') === b.curve;
+    segs[i].classList.toggle('on', on);
+    segs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  if (out) out.innerHTML = curveOut(b);
+}
+function updateClock() {
+  var out = $('clock-out'), chips = document.querySelectorAll('[data-act="bench-sym"]');
+  for (var i = 0; i < chips.length; i++) {
+    var on = chips[i].getAttribute('data-id') === S.bench.sym;
+    chips[i].classList.toggle('on', on);
+    chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  if (out) out.innerHTML = clockOut(S.bench);
+}
+
+/* ---------- the draft: saving, undo ---------- */
+function persistDraft() {
+  /* while a publish is on its way, the stored draft carries its marker and is left alone */
+  if (S.st.publishing) return;
+  S.dirty = !!S.draft && JSON.stringify(S.draft) !== S.dataJson;
+  if (S.draft && S.dirty) lsSet(LS.draft, { base: S.data.rev, data: S.draft, at: Date.now() });
+  else lsSet(LS.draft, null);
+}
+function touch() {
+  clearTimeout(S.timers.touch);
+  S.timers.touch = setTimeout(function () {
+    persistDraft();
+    if (S.st.problems.length && S.draft) {
+      S.st.problems = validate(normalize(clone(S.draft)));
+      var box = document.querySelector('.st-problems');
+      if (box && !S.st.problems.length && box.parentNode) box.parentNode.removeChild(box);
+    }
+    renderPubbar();
+  }, 250);
+}
+function touchNow() { clearTimeout(S.timers.touch); persistDraft(); }
+/* Remember the draft as it is now, so the next change can be undone. */
+function snap() {
+  if (!S.draft) return;
+  var j = JSON.stringify(S.draft);
+  if (S.undo[S.undo.length - 1] === j) return;
+  S.undo.push(j);
+  if (S.undo.length > 40) S.undo.shift();
+}
+function undo() {
+  if (!S.undo.length) return;
+  var now = JSON.stringify(S.draft), j = S.undo.pop();
+  while (j === now && S.undo.length) j = S.undo.pop();
+  S.draft = JSON.parse(j);
+  touchNow();
+  refresh();
+}
+/* Redraw everything after a change of structure. */
+function refresh() {
+  touchNow();
+  renderAll(true);
+  renderDrawer();
+  renderModal();
+}
+function restoreDraft() {
+  var d = lsGet(LS.draft);
+  if (!d || !d.data) return;
+  if (d.publishing && d.publishing === S.data.rev) {
+    lsSet(LS.draft, null);
+    toast('Published. The site is updated.', 'good');
+    return;
+  }
+  if (d.base !== S.data.rev) { S.st.stale = d; return; }
+  S.draft = normalize(d.data);
+  S.dirty = JSON.stringify(S.draft) !== S.dataJson;
+  if (!S.dirty) { S.draft = null; lsSet(LS.draft, null); }
+}
+
+/* ---------- addresses into the content ---------- */
+function locate(bind) {
+  var p = str(bind).split(':'), d = S.draft, hit;
+  if (!d) return null;
+  if (p[0] === 'site') return { o: d.site, path: p[1], kind: 'site' };
+  if (p[0] === 'label') return { o: d.site.labels, path: p[1], kind: 'label' };
+  if (p[0] === 'video') { hit = videoById(d, p[1]); return hit ? { o: hit, path: p[2], kind: 'video' } : null; }
+  if (p[0] === 'block') { hit = findBlock(d, p[1]); return hit ? { o: hit.block, path: p[2], kind: 'block' } : null; }
+  if (p[0] === 'page') { hit = pageById(d, p[1]); return hit ? { o: hit, path: p[2], kind: 'page' } : null; }
+  if (p[0] === 'area') { hit = d.areas[+p[1]]; return hit ? { o: hit, path: p[2], kind: 'area' } : null; }
+  return null;
+}
+function getAt(o, path) {
+  var ks = str(path).split('.');
+  for (var i = 0; i < ks.length; i++) { if (o == null) return undefined; o = o[ks[i]]; }
+  return o;
+}
+function setAt(o, path, val) {
+  var ks = str(path).split('.');
+  for (var i = 0; i < ks.length - 1; i++) { if (o[ks[i]] == null || typeof o[ks[i]] !== 'object') o[ks[i]] = {}; o = o[ks[i]]; }
+  o[ks[ks.length - 1]] = val;
+}
+function arrayAt(bind) {
+  var loc = locate(bind), a = loc ? getAt(loc.o, loc.path) : null;
+  return Array.isArray(a) ? a : null;
+}
+function uniqueSlug(base, list, selfId) {
+  var slug = base, n = 2;
+  function taken(s) { return list.some(function (x) { return x.id !== selfId && x.slug === s; }); }
+  while (taken(slug)) slug = base + '-' + (n++);
+  return slug;
+}
+function readField(el) {
+  var kind = el.getAttribute('data-kind') || 'text', raw = str(el.value);
+  if (kind === 'bool') return !!el.checked;
+  if (kind === 'lines') return raw.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+  if (kind === 'tags') return raw.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+  if (kind === 'chapters') return parseChapters(raw);
+  if (kind === 'num') return raw.trim() === '' || isNaN(+raw) ? null : Math.max(0, Math.round(+raw));
+  return raw;
+}
+function syncSlugUi(prefix, slug) {
+  var code = $('st-slug'), view = $('st-view');
+  if (code) code.textContent = prefix + slug;
+  if (view) view.setAttribute('href', prefix + slug);
+}
+function inDrawer(el) { return !!(el.closest && el.closest('#drawer')); }
+function previewSoon() {
+  clearTimeout(S.timers.preview);
+  S.timers.preview = setTimeout(function () { renderAll(true); }, 180);
+}
+/* A form field changed: write it into the draft. */
+function applyBind(el, final) {
+  var d = S.draft, bind = el.getAttribute('data-bind'), loc = locate(bind);
+  if (!d || !loc) return;
+  var kind = el.getAttribute('data-kind') || 'text', val = readField(el), t, f;
+  if (kind === 'slug') {
+    if (!final) return;
+    val = loc.kind === 'page' ? safeSlug(val) : slugify(val);
+  }
+  if (kind === 'time') {
+    if (!final) return;
+    t = parseTime(val);
+    val = t == null ? '' : fmtTime(t);
+    el.value = val;
+  }
+  if (kind === 'date' && val && !/^\d{4}-\d{2}-\d{2}$/.test(val)) return;
+  if (kind === 'color') {
+    if (!/^#[0-9a-fA-F]{6}$/.test(val)) return;
+    val = val.toUpperCase() === '#FFC400' ? '' : val.toUpperCase();
+  }
+  if (kind === 'target' && val === 'url') val = 'https://';
+  if (kind === 'num' && val == null && loc.kind === 'block') val = 0;
+  if (loc.path === 'slug' && loc.kind === 'video') {
+    val = uniqueSlug(val || loc.o.id, d.videos, loc.o.id);
+    el.value = val; loc.o.slug = val; delete S.auto[loc.o.id]; syncSlugUi('#v-', val);
+  } else if (loc.path === 'slug' && loc.kind === 'page') {
+    val = uniqueSlug(val || loc.o.id, realPages(d), loc.o.id);
+    el.value = val; loc.o.slug = val; delete S.auto[loc.o.id]; setText('pg-slug', '#' + val);
+    fixAddress();
+  } else {
+    var was = getAt(loc.o, loc.path);
+    setAt(loc.o, loc.path, val);
+    /* a new page's title follows its name until the title is written by hand */
+    if (loc.kind === 'page' && loc.path === 'label' && S.auto[loc.o.id] && loc.o.blocks[0] && loc.o.blocks[0].type === 'head' && loc.o.blocks[0].title === was) loc.o.blocks[0].title = val;
+    if (loc.kind === 'video' && loc.path === 'title') {
+      setText('st-h', val || 'New video');
+      if (S.auto[loc.o.id]) {
+        loc.o.slug = uniqueSlug(slugify(val) || loc.o.id, d.videos, loc.o.id);
+        f = $(fid('video:' + loc.o.id + ':slug'));
+        if (f) f.value = loc.o.slug;
+        syncSlugUi('#v-', loc.o.slug);
+      }
+    }
+    if (loc.kind === 'page' && loc.path === 'label' && S.auto[loc.o.id] && loc.o.kind === 'page') {
+      loc.o.slug = uniqueSlug(safeSlug(val) || loc.o.id, realPages(d), loc.o.id);
+      f = $(fid('page:' + loc.o.id + ':slug'));
+      if (f) f.value = loc.o.slug;
+      setText('pg-slug', '#' + loc.o.slug);
+      fixAddress();
+    }
+  }
+  touch();
+  if (inDrawer(el)) {
+    if (final && (kind === 'target' || kind === 'redraw' || kind === 'bool' || kind === 'color' || el.tagName === 'SELECT')) { touchNow(); renderAll(true); renderDrawer(); }
+    else previewSoon();
+  } else if (kind === 'color') { applyAccent(d); }
+  else if (bind.indexOf('site:brand.') === 0) {
+    var br = document.querySelector('.top .brand');
+    if (br) br.innerHTML = brandHtml(d);
+  }
+}
+/* The address bar follows a page whose link name was changed while it is open. */
+function fixAddress() {
+  if (S.route.name !== 'page' || !S.draft) return;
+  var p = pageById(S.draft, S.route.page);
+  if (!p) return;
+  var want = '#' + p.slug + (S.route.area ? '-' + S.route.area : '');
+  if (window.location.hash !== want) { try { window.history.replaceState(null, '', want); } catch (e) { /* the address stays as it was */ } }
+}
+
+/* ---------- typing on the page ---------- */
+var NBSP = String.fromCharCode(160);
+function edValue(el) {
+  var multi = el.getAttribute('data-multi'), t = multi ? str(el.innerText) : str(el.textContent);
+  t = t.replace(/\r/g, '').split(NBSP).join(' ');
+  return multi ? t.replace(/\n{3,}/g, '\n\n').replace(/\n+$/, '') : t.replace(/\s*\n\s*/g, ' ');
+}
+function onEdInput(el) {
+  var loc = locate(el.getAttribute('data-ed')), v = edValue(el);
+  if (!loc) return;
+  /* a browser can leave a line break behind in an emptied text: clear it so the grey hint shows again */
+  if (v === '' && el.childNodes.length) el.textContent = '';
+  setAt(loc.o, loc.path, v);
+  touch();
+  if (S.drawer) { clearTimeout(S.timers.drawer); S.timers.drawer = setTimeout(renderDrawer, 400); }
+}
+function focusEd(bind, atEnd) {
+  var el = document.querySelector('[data-ed="' + bind + '"]');
+  if (!el) return;
+  el.focus();
+  try {
+    var r = document.createRange(), sel = window.getSelection();
+    r.selectNodeContents(el);
+    r.collapse(!atEnd);
+    sel.removeAllRanges();
+    sel.addRange(r);
+  } catch (e) { /* the caret stays where the browser put it */ }
+}
+function onEdKey(e, el) {
+  var listBind = el.getAttribute('data-li'), bind = el.getAttribute('data-ed'), list, i;
+  if (e.key === 'Escape') { el.blur(); return; }
+  if (e.key === 'Enter' && !el.getAttribute('data-multi')) {
+    e.preventDefault();
+    if (!listBind) { el.blur(); return; }
+    list = arrayAt(listBind); i = +bind.slice(bind.lastIndexOf('.') + 1);
+    if (!list) return;
+    snap();
+    list[i] = edValue(el);
+    list.splice(i + 1, 0, '');
+    refresh();
+    focusEd(listBind + '.' + (i + 1), false);
+    return;
+  }
+  if (e.key === 'Backspace' && listBind && edValue(el) === '') {
+    e.preventDefault();
+    list = arrayAt(listBind); i = +bind.slice(bind.lastIndexOf('.') + 1);
+    if (!list) return;
+    snap();
+    list.splice(i, 1);
+    refresh();
+    if (list.length) focusEd(listBind + '.' + Math.max(0, i - 1), true);
+  }
+}
+function onPaste(e) {
+  var el = e.target && e.target.closest ? e.target.closest('[data-ed]') : null;
+  if (!el || S.plainOk) return;
+  e.preventDefault();
+  var text = (e.clipboardData || window.clipboardData).getData('text');
+  try { document.execCommand('insertText', false, text); } catch (err) { /* nothing pasted */ }
+}
+
+/* ---------- uploads ---------- */
+var MIME = { mp4: 'video/mp4', webm: 'video/webm', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', pdf: 'application/pdf' };
+var IMG_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+var UP_OK = { video: ['video/mp4', 'video/webm'], poster: IMG_TYPES, portrait: IMG_TYPES, blockimg: IMG_TYPES, vfile: ['application/pdf', 'image/png', 'image/jpeg'] };
+var MAX_UPLOAD = 20 * 1048576;
+function upStatus(kind, msg, bad) {
+  S.st.uploading[kind] = msg;
+  var el = $('st-up-' + kind);
+  if (el) { el.textContent = msg; el.classList.toggle('bad', !!bad); }
+  else toast(msg, bad ? 'bad' : '');
+}
+function uploadError(e) {
+  var code = e && e.code;
+  if (code === 'too_large') return 'That file is over the 20 MB limit.';
+  if (code === 'unsupported_type') return 'That file type cannot be stored. Use MP4 or WebM for video, PNG or JPEG for images, PDF for documents.';
+  if (code === 'quota_or_state') return 'The site storage is full, or the site is not ready for uploads. Delete unused files under Files, then try again.';
+  if (code === 'rate_limited') return 'Too many uploads in a short time. Wait a minute and try again.';
+  if (code === 'not_granted' || code === 'capability_disabled' || code === 'capability_removed' || code === 'upstream_auth') return 'Uploading is not available in this view. Reload the page and try again.';
+  return 'The upload did not finish. Check your connection and try again.';
+}
+function probeVideo(file) {
+  return new Promise(function (resolve) {
+    var url, done = false, v = document.createElement('video');
+    function fin(meta) {
+      if (done) return;
+      done = true;
+      try { URL.revokeObjectURL(url); } catch (e) { /* nothing to release */ }
+      resolve(meta);
+    }
+    try { url = URL.createObjectURL(file); } catch (e) { resolve(null); return; }
+    v.preload = 'metadata';
+    v.muted = true;
+    v.onloadedmetadata = function () { fin({ duration: v.duration, w: v.videoWidth, h: v.videoHeight }); };
+    v.onerror = function () { fin(null); };
+    setTimeout(function () { fin(null); }, 8000);
+    v.src = url;
+  });
+}
+function nearestAspect(w, h) {
+  if (!w || !h) return '';
+  var r = w / h, best = '', gap = 9, opts = { '1:1': 1, '16:9': 16 / 9, '9:16': 9 / 16, '4:5': 0.8, '4:3': 4 / 3 };
+  Object.keys(opts).forEach(function (k) { var g = Math.abs(opts[k] - r); if (g < gap) { gap = g; best = k; } });
+  return best;
+}
+function doUpload(kind, blob, type, id, name) {
+  var probe = kind === 'video' ? probeVideo(blob) : Promise.resolve(null);
+  upStatus(kind, 'Uploading' + (name ? ' ' + name : '') + ' (' + fmtBytes(blob.size) + '). Keep this page open.');
+  return probe.then(function (meta) {
+    return S.caps.assets.upload(blob, { type: type }).then(function (res) { return { res: res, meta: meta }; });
+  }).then(function (r) {
+    /* the draft may have been undone or discarded while the file was on its way */
+    if (!S.draft) S.draft = clone(S.data);
+    var d = S.draft, res = r.res, meta = r.meta, v = id ? videoById(d, id) : null, hit = id ? findBlock(d, id) : null;
+    var title = str(name).replace(/\.[a-z0-9]+$/i, '').replace(/[_-]+/g, ' ').trim();
+    snap();
+    if (kind === 'video' && v) {
+      v.media.file = res.id; v.media.size = res.sizeBytes || blob.size;
+      if (meta && isFinite(meta.duration) && meta.duration > 0) v.duration = fmtTime(meta.duration);
+      if (meta && nearestAspect(meta.w, meta.h)) v.media.aspect = nearestAspect(meta.w, meta.h);
+    } else if (kind === 'poster' && v) v.media.poster = res.id;
+    else if (kind === 'portrait') d.site.presenter.portrait = res.id;
+    else if (kind === 'blockimg' && hit) hit.block.file = res.id;
+    else if (kind === 'vfile' && v) v.files.push({ title: title || 'Download', file: res.id });
+    S.st.uploading[kind] = 'Uploaded. It goes live when you publish.';
+    S.st.assets = {};
+    if (!$('st-up-' + kind)) toast('Uploaded. It goes live when you publish.', 'good');
+    refresh();
+  }).catch(function (e) {
+    upStatus(kind, uploadError(e), true);
+  });
+}
+function onUpload(input) {
+  var kind = input.getAttribute('data-upload'), file = input.files && input.files[0], id = input.getAttribute('data-id') || '';
+  input.value = '';
+  if (!file) return;
+  if (kind === 'backup') { loadBackupFile(file); return; }
+  if (!S.caps.assets) { upStatus(kind, 'Uploading is not available in this view.', true); return; }
+  var ext = (file.name.match(/\.([a-z0-9]+)$/i) || ['', ''])[1].toLowerCase(), type = MIME[ext] || '';
+  if (!type || (UP_OK[kind] || []).indexOf(type) < 0) {
+    upStatus(kind, kind === 'video' ? 'Choose an MP4 or WebM file.' : kind === 'vfile' ? 'Choose a PDF, PNG or JPEG file.' : 'Choose a PNG, JPEG or WebP image.', true);
+    return;
+  }
+  if (file.size > MAX_UPLOAD) {
+    upStatus(kind, 'This file is ' + fmtBytes(file.size) + '. The site takes files up to 20 MB. ' +
+      (kind === 'video' ? 'Paste the YouTube link instead, or send the file to Claude in the chat and ask for a smaller copy.' : 'Choose a smaller file.'), true);
+    return;
+  }
+  doUpload(kind, file, type, id, file.name);
+}
+function captureFrame(id) {
+  var vid = $('st-preview');
+  if (!S.caps.assets) { upStatus('poster', 'Uploading is not available in this view.', true); return; }
+  if (!vid || !vid.videoWidth) { upStatus('poster', 'Start the player and stop on the frame you want, then press the button again.', true); return; }
+  var w = Math.min(1280, vid.videoWidth), h = Math.round(w * vid.videoHeight / vid.videoWidth), c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  try {
+    c.getContext('2d').drawImage(vid, 0, 0, w, h);
+    c.toBlob(function (blob) {
+      if (!blob) { upStatus('poster', 'The frame could not be read. Upload an image instead.', true); return; }
+      doUpload('poster', blob, 'image/jpeg', id, 'frame.jpg');
+    }, 'image/jpeg', 0.86);
+  } catch (e) {
+    upStatus('poster', 'The frame could not be read. Upload an image instead.', true);
+  }
+}
+function loadAssets() {
+  if (!S.caps.assets) return;
+  S.st.assets = { loading: true };
+  S.caps.assets.list().then(function (r) {
+    S.st.assets = { list: (r && r.assets) || [], usage: (r && r.usage) || {} };
+  }).catch(function (e) {
+    S.st.assets = { error: uploadError(e) };
+  }).then(function () {
+    if (S.route.name === 'studio' && S.route.tab === 'files') renderAll(true);
+  });
+}
+
+/* ---------- backup and publish ---------- */
+function adoptDraft(parsed, msg) {
+  if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.videos) || !parsed.site) {
+    toast('That does not look like a backup of this site.', 'bad');
+    return;
+  }
+  snap();
+  var next = normalize(parsed);
+  next.rev = S.data.rev;
+  S.draft = next;
+  S.auto = {};
+  refresh();
+  toast(msg || 'Backup loaded as a draft. Review it, then publish.', 'good');
+}
+function loadBackupFile(file) {
+  var fr = new FileReader();
+  fr.onload = function () {
+    try { adoptDraft(JSON.parse(str(fr.result))); } catch (e) { toast('That file could not be read as a backup.', 'bad'); }
+  };
+  fr.onerror = function () { toast('That file could not be read.', 'bad'); };
+  fr.readAsText(file);
+}
+function ownSource(id) {
+  var el = $(id);
+  if (!el) return null;
+  var t = el.textContent || '';
+  return fnv(t) === el.getAttribute('data-h') ? t : null;
+}
+function publishError(code) {
+  if (code === 'conflict') return 'The site was updated while you were editing. The page is reloading to the newer version. Your draft is kept: press Publish again after it reloads.';
+  if (code === 'rate_limited') return 'Too many publishes in a short time. Wait a minute, then publish once.';
+  if (code === 'too_large') return 'The page has grown too large to save. Tell Claude in the chat.';
+  if (code === 'not_writer' || code === 'not_granted' || code === 'not_declared' || code === 'consent_required' || code === 'capability_disabled' || code === 'capability_removed') {
+    return 'You cannot publish from this view. Open Studio, Backup, press "Copy the content" and send it to Claude in the chat to publish it.';
+  }
+  if (code === 'invalid_content' || code === 'transform_error') return 'The page could not be saved. Open Studio, Backup, press "Copy the content" and send it to Claude in the chat.';
+  return 'Publishing did not go through. Check your connection and try again.';
+}
+function publish() {
+  if (S.st.publishing || !S.draft) return;
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  touchNow();
+  if (!S.caps.artifact) { toast(publishError('not_granted'), 'bad'); return; }
+  var data = normalize(clone(S.draft)), problems = validate(data);
+  S.st.problems = problems;
+  if (problems.length) {
+    toast('Some details need fixing before publishing.', 'bad');
+    if (S.route.name === 'studio') { renderAll(false); window.scrollTo(0, 0); } else window.location.hash = '#studio';
+    return;
+  }
+  var css = ownSource('site-css'), js = ownSource('site-app');
+  if (css == null || js == null) { toast(publishError('invalid_content'), 'bad'); return; }
+  data.rev = (S.data.rev || 0) + 1;
+  data.updated = todayIso();
+  var html = buildDocument(data, css, js);
+  lsSet(LS.prev, S.data);
+  lsSet(LS.draft, { base: S.data.rev, publishing: data.rev, data: S.draft, at: Date.now() });
+  S.st.publishing = true;
+  renderPubbar();
+  function attempt(n) {
+    S.caps.artifact.publish(html).then(function () {
+      lsSet(LS.draft, null);
+      try { window.sessionStorage.setItem('ehv.flash', 'Published. The site is updated.'); } catch (e) { /* no flash message */ }
+      /* The viewer normally reloads the page now. If it does not, carry on with the new content. */
+      setTimeout(function () {
+        try { window.sessionStorage.removeItem('ehv.flash'); } catch (e) { /* nothing stored */ }
+        S.data = data; S.dataJson = JSON.stringify(data); S.draft = null; S.dirty = false; S.st.publishing = false; S.auto = {}; S.undo = [];
+        S.drawer = null; S.palette = null;
+        renderAll(true); renderDrawer(); renderModal();
+        toast('Published. The site is updated.', 'good');
+      }, 3000);
+    }).catch(function (e) {
+      var code = e && e.code;
+      if ((!code || code === 'upstream_error') && n === 0) { setTimeout(function () { attempt(1); }, 1200 + Math.random() * 1500); return; }
+      S.st.publishing = false;
+      touchNow();
+      renderPubbar();
+      toast(publishError(code), 'bad');
+    });
+  }
+  attempt(0);
+}
+function discardDraft() {
+  S.draft = null;
+  S.dirty = false; S.auto = {}; S.undo = []; S.st.problems = []; S.drawer = null; S.palette = null;
+  lsSet(LS.draft, null);
+  renderAll(true); renderDrawer(); renderModal();
+  toast('Draft discarded. The site is as published.');
+}
+
+/* ---------- actions on sections, pages and lists ---------- */
+function move(list, i, dir) {
+  var j = i + dir;
+  if (i < 0 || j < 0 || j >= list.length) return;
+  var x = list[i]; list[i] = list[j]; list[j] = x;
+}
+function goTo(hash) {
+  if (MODE.path) { window.location.assign(hash); return; }
+  if (window.location.hash === hash) { S.lastKey = ''; onRoute(); } else window.location.hash = hash;
+}
+function flashBlock(id) {
+  var el = document.querySelector('[data-blk="' + id + '"]');
+  if (!el) return;
+  try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { el.scrollIntoView(); }
+  el.classList.add('flash');
+  setTimeout(function () { el.classList.remove('flash'); }, 1600);
+}
+function editAct(act, el, e) {
+  var d = S.draft, id = el.getAttribute('data-id') || '', dir = +el.getAttribute('data-dir'), hit, pg, i, list, nb, path = el.getAttribute('data-path');
+  if (!S.caps.canEdit) return false;
+  if (act === 'edit-toggle') {
+    S.edit = !S.edit;
+    if (!S.edit) { S.drawer = null; S.palette = null; }
+    renderAll(true); renderDrawer(); renderModal();
+    return true;
+  }
+  if (!d) return false;
+  switch (act) {
+    case 'undo': undo(); return true;
+    case 'drawer-close': S.drawer = null; renderDrawer(); return true;
+    case 'pal-close':
+      if (el.classList.contains('modal') && e.target.closest('.modal-in')) return true;
+      S.palette = null; renderModal(); return true;
+    case 'blk-opt': S.drawer = { kind: 'block', id: id }; renderDrawer(); return true;
+    case 'page-opt': S.drawer = { kind: 'page', id: id }; renderDrawer(); return true;
+    case 'vid-chapters': S.drawer = { kind: 'chapters', id: id }; renderDrawer(); return true;
+    case 'blk-add': S.palette = { page: el.getAttribute('data-page'), after: el.getAttribute('data-after') || '' }; renderModal(); return true;
+    case 'blk-new':
+      pg = S.palette ? pageById(d, S.palette.page) : null;
+      if (!pg) return true;
+      snap();
+      nb = newBlock(el.getAttribute('data-type'));
+      if (nb.type === 'cta' && nb.buttons[0] && libraryPage(d)) nb.buttons[0].to = 'page:' + libraryPage(d).id;
+      i = -1;
+      pg.blocks.forEach(function (b, k) { if (b.id === S.palette.after) i = k; });
+      pg.blocks.splice(i + 1, 0, nb);
+      S.palette = null;
+      refresh();
+      flashBlock(nb.id);
+      return true;
+    case 'blk-move': hit = findBlock(d, id); if (hit) { snap(); move(hit.page.blocks, hit.index, dir); refresh(); flashBlock(id); } return true;
+    case 'blk-hide': hit = findBlock(d, id); if (hit) { snap(); hit.block.hidden = !hit.block.hidden; refresh(); } return true;
+    case 'blk-dup':
+      hit = findBlock(d, id);
+      if (!hit) return true;
+      if (BLOCKS[hit.block.type].once) { toast('A page can hold this kind of section once.', 'bad'); return true; }
+      snap();
+      nb = clone(hit.block); nb.id = uid('b');
+      hit.page.blocks.splice(hit.index + 1, 0, nb);
+      refresh(); flashBlock(nb.id);
+      return true;
+    case 'blk-del':
+      hit = findBlock(d, id);
+      if (hit) { snap(); hit.page.blocks.splice(hit.index, 1); if (S.drawer && S.drawer.id === id) S.drawer = null; refresh(); toast('Section deleted. Undo brings it back.'); }
+      return true;
+    case 'page-edit':
+      pg = pageById(d, id);
+      if (e && e.preventDefault) e.preventDefault();
+      if (pg) { S.edit = true; goTo(pageHref(d, pg)); }
+      return true;
+    case 'page-new':
+      snap();
+      pg = normPage({ id: uid('p'), label: 'New page', nav: true, blocks: [{ type: 'head', title: 'New page', text: 'A short introduction to this page.' }, { type: 'text', title: '', text: 'Write your text here. Leave an empty line between paragraphs.' }] });
+      pg.slug = uniqueSlug('new-page', realPages(d), pg.id);
+      S.auto[pg.id] = true;
+      d.pages.push(pg);
+      touchNow();
+      S.edit = true;
+      S.drawer = { kind: 'page', id: pg.id };
+      goTo(pageHref(d, pg));
+      renderDrawer();
+      return true;
+    case 'page-newlink':
+      snap();
+      pg = normPage({ id: uid('p'), kind: 'link', label: 'New link', href: 'https://', nav: true });
+      d.pages.push(pg);
+      S.drawer = { kind: 'page', id: pg.id };
+      refresh();
+      return true;
+    case 'page-move':
+      for (i = 0; i < d.pages.length; i++) if (d.pages[i].id === id) { snap(); move(d.pages, i, dir); break; }
+      refresh();
+      return true;
+    case 'page-start':
+      for (i = 0; i < d.pages.length; i++) if (d.pages[i].id === id) { snap(); pg = d.pages.splice(i, 1)[0]; d.pages.unshift(pg); break; }
+      refresh();
+      toast('This is now the start page.');
+      return true;
+    case 'page-del':
+      pg = pageById(d, id);
+      if (!pg) return true;
+      if (pg.kind === 'page' && realPages(d).length < 2) { toast('The site needs at least one page.', 'bad'); return true; }
+      snap();
+      d.pages = d.pages.filter(function (x) { return x.id !== id; });
+      if (S.drawer && S.drawer.id === id) S.drawer = null;
+      touchNow();
+      if (S.route.name === 'page' && S.route.page === id) goTo('#studio-pages'); else refresh();
+      renderDrawer();
+      toast('Deleted. Undo brings it back.');
+      return true;
+    case 'arr-add':
+      list = arrayAt(path);
+      if (!list) return true;
+      snap();
+      list.push({ button: { label: 'New button', to: '', pri: false }, stat: { kind: 'custom', value: '', label: '' }, item: { title: 'New card', text: '' } }[el.getAttribute('data-kind')] || '');
+      refresh();
+      return true;
+    case 'arr-del': list = arrayAt(path); if (list) { snap(); list.splice(+el.getAttribute('data-i'), 1); refresh(); } return true;
+    case 'arr-move': list = arrayAt(path); if (list) { snap(); move(list, +el.getAttribute('data-i'), dir); refresh(); } return true;
+    case 'li-add':
+      list = arrayAt(path);
+      if (!list) return true;
+      snap();
+      list.push('');
+      refresh();
+      focusEd(path + '.' + (list.length - 1), false);
+      return true;
+    case 'accent':
+      snap();
+      d.site.accent = el.getAttribute('data-v') || '';
+      refresh();
+      return true;
+    default: return false;
+  }
+}
+function studioAct(act, el) {
+  var d = S.draft, id = el.getAttribute('data-id') || '', v, i;
+  if (!S.caps.canEdit) return false;
+  if (!d && act === 'st-new-video') { S.draft = clone(S.data); d = S.draft; }
+  if (!d) return false;
+  switch (act) {
+    case 'st-new-video':
+      snap();
+      var maxNo = 0;
+      d.videos.forEach(function (x) { if (x.no != null && x.no > maxNo) maxNo = x.no; });
+      v = normVideo({ id: uid('v'), title: '', no: maxNo + 1, area: d.areas.length ? d.areas[0].id : '', date: todayIso() });
+      v.slug = v.id;
+      S.auto[v.id] = true;
+      d.videos.push(v);
+      touchNow();
+      goTo('#studio-v-' + v.id);
+      return true;
+    case 'st-del-video':
+      snap();
+      d.videos = d.videos.filter(function (x) { return x.id !== id; });
+      d.pages.forEach(function (p) { p.blocks.forEach(function (b) { if (b.ids) b.ids = b.ids.filter(function (x) { return x !== id; }); }); });
+      touchNow();
+      if (S.route.name === 'watch') goTo(libraryPage(d) ? pageHref(d, libraryPage(d)) : pageHref(d, startPage(d)));
+      else if (S.route.tab === 'video') goTo('#studio-videos');
+      else refresh();
+      toast('Video deleted. Undo brings it back.');
+      return true;
+    case 'st-clear-media':
+      v = videoById(d, id);
+      snap();
+      if (v) { v.media[el.getAttribute('data-field') === 'poster' ? 'poster' : 'file'] = ''; if (el.getAttribute('data-field') !== 'poster') v.media.size = 0; }
+      S.st.uploading = {};
+      break;
+    case 'st-frame': captureFrame(id); return true;
+    case 'st-add-area':
+      snap();
+      d.areas.push({ id: uid('a'), name: 'New area', blurb: '', color: 'yellow' });
+      break;
+    case 'st-del-area':
+      i = +el.getAttribute('data-i');
+      if (d.areas[i] && !d.videos.some(function (x) { return x.area === d.areas[i].id; })) { snap(); d.areas.splice(i, 1); }
+      break;
+    case 'st-clear-portrait': snap(); d.site.presenter.portrait = ''; break;
+    case 'st-files-reload': loadAssets(); renderAll(true); return true;
+    case 'st-del-asset':
+      if (!S.caps.assets) return true;
+      if (assetUses(d, id).length || assetUses(S.data, id).length) { toast('That file is still used on the site.', 'bad'); return true; }
+      S.caps.assets.delete(id).then(function () { toast('File deleted.'); loadAssets(); }).catch(function (err) {
+        toast(err && err.code === 'not_uploader' ? 'Only the person who uploaded that file can delete it.' : 'The file could not be deleted. Try again.', 'bad');
+      });
+      return true;
+    case 'st-backup-save':
+      if (!S.caps.downloads) return true;
+      S.caps.downloads.save({ filename: 'ehv-academy-content-' + todayIso() + '.json', data: JSON.stringify(d, null, 2) }).then(function () {
+        toast('Backup saved.', 'good');
+      }).catch(function (err) {
+        if (!err || err.code !== 'declined') toast('The backup could not be saved here. Use "Copy the content" instead.', 'bad');
+      });
+      return true;
+    case 'st-backup-copy':
+      var json = JSON.stringify(d), box = $('st-paste');
+      var fallback = function () {
+        if (box) { box.value = json; box.focus(); box.select(); }
+        toast('Copying is blocked here. The content is in the box below: select it all and copy.', 'bad');
+      };
+      try {
+        navigator.clipboard.writeText(json).then(function () { toast('Content copied.', 'good'); }, fallback);
+      } catch (err) { fallback(); }
+      return true;
+    case 'st-backup-prev':
+      adoptDraft(lsGet(LS.prev), 'The earlier content is loaded as a draft. Publish to make it live.');
+      return true;
+    case 'st-backup-paste':
+      var raw = $('st-paste') ? $('st-paste').value.trim() : '';
+      if (!raw) { toast('Paste the copied content into the box first.', 'bad'); return true; }
+      try { adoptDraft(JSON.parse(raw)); } catch (err) { toast('That text could not be read as a backup.', 'bad'); }
+      return true;
+    default: return false;
+  }
+  refresh();
+  return true;
+}
+
+/* ---------- events ---------- */
+function arm(el) {
+  var label = el.querySelector('span') || el, old = label.textContent;
+  el.classList.add('armed');
+  label.textContent = 'Press again to confirm';
+  setTimeout(function () {
+    if (!el.classList.contains('armed')) return;
+    el.classList.remove('armed');
+    label.textContent = old;
+  }, 4000);
+}
+function onClick(e) {
+  var t = e.target;
+  if (!t || !t.closest) return;
+  if (t.closest('a.skip')) {
+    e.preventDefault();
+    var m = $('main');
+    if (m) m.focus();
+    return;
+  }
+  /* While typing into a text that sits inside a link, the link must not open. */
+  if (editing() && t.closest('[data-ed]') && t.closest('a')) e.preventDefault();
+  var el = t.closest('[data-act]');
+  if (!el || el.disabled) return;
+  var act = el.getAttribute('data-act'), id = el.getAttribute('data-id') || '';
+  if (el.getAttribute('data-confirm') && !el.classList.contains('armed')) { arm(el); return; }
+  switch (act) {
+    case 'play': playNow(null); break;
+    case 'yt-play': playYouTube(0); break;
+    case 'seek': playNow(+el.getAttribute('data-t') || 0); break;
+    case 'toggle-seen': setSeen(id, !S.P.seen[id]); break;
+    case 'lib-clear':
+      S.lib.q = ''; S.lib.unseen = false;
+      if (S.route.area) goTo(pageHref(content(), pageById(content(), S.route.page))); else renderAll(true);
+      break;
+    case 'bench-curve': if (CURVES[id]) { S.bench.curve = id; updateCurve(); } break;
+    case 'bench-sym': if (parseSymbol(id)) { S.bench.sym = id; updateClock(); } break;
+    case 'bench-reset':
+      var keep = S.bench.sym;
+      S.bench = benchDefaults();
+      S.bench.sym = keep;
+      renderAll(true);
+      break;
+    case 'publish': publish(); break;
+    case 'discard': discardDraft(); break;
+    case 'stale-load':
+      S.draft = normalize(S.st.stale.data);
+      S.draft.rev = S.data.rev;
+      S.st.stale = null;
+      refresh();
+      toast('Older draft loaded. Check it before you publish: it replaces what is on the site now.');
+      break;
+    case 'stale-drop':
+      S.st.stale = null;
+      lsSet(LS.draft, null);
+      renderPubbar();
+      break;
+    default:
+      if (!editAct(act, el, e)) studioAct(act, el);
+  }
+}
+function onInput(e) {
+  var t = e.target;
+  if (!t || !t.getAttribute) return;
+  if (t.getAttribute('data-ed')) { onEdInput(t); return; }
+  if (t.id === 'lib-q') { S.lib.q = t.value; updateLib(); return; }
+  var bk = t.getAttribute('data-bench');
+  if (bk) {
+    var val = +t.value;
+    if (bk === 'bench-m') S.bench.m = Math.min(20, Math.max(2, val));
+    else if (bk === 'bench-tms') S.bench.tms = Math.min(1.5, Math.max(0.05, val));
+    else if (bk === 'bench-err') S.bench.err = Math.min(10, Math.max(1, val));
+    updateCurve();
+    return;
+  }
+  if (t.getAttribute('data-bind')) applyBind(t, false);
+}
+function onChange(e) {
+  var t = e.target;
+  if (!t || !t.getAttribute) return;
+  if (t.id === 'lib-sort') { S.lib.sort = t.value === 'old' ? 'old' : 'new'; updateLib(); return; }
+  if (t.id === 'lib-unseen') { S.lib.unseen = !!t.checked; updateLib(); return; }
+  if (t.getAttribute('data-upload')) { onUpload(t); return; }
+  var pick = t.getAttribute('data-pick');
+  if (pick) {
+    var list = arrayAt(pick);
+    if (list && t.value) { snap(); list.push(t.value); refresh(); }
+    return;
+  }
+  if (t.getAttribute('data-bind')) {
+    applyBind(t, true);
+    var kind = t.getAttribute('data-kind'), bind = t.getAttribute('data-bind');
+    /* fields that change how the Studio page itself looks */
+    if (!inDrawer(t) && (/^area:\d+:color$/.test(bind) || /:status$/.test(bind) || kind === 'bool')) { touchNow(); renderAll(true); }
+  }
+}
+function onFocusIn(e) {
+  var t = e.target;
+  if (!t || !t.getAttribute || S.rendering) return;
+  if (t.getAttribute('data-ed') || t.getAttribute('data-bind')) snap();
+}
+function onFocusOut(e) {
+  var t = e.target;
+  if (!t || !t.getAttribute || S.rendering || !t.getAttribute('data-ed')) return;
+  var loc = locate(t.getAttribute('data-ed'));
+  if (!loc) return;
+  var v = getAt(loc.o, loc.path);
+  if (typeof v === 'string' && v !== v.trim()) { setAt(loc.o, loc.path, v.trim()); touch(); }
+}
+function onKeyDown(e) {
+  var t = e.target;
+  if (t && t.getAttribute && t.getAttribute('data-ed')) { onEdKey(e, t); return; }
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'z' || e.key === 'Z')) {
+    var tag = t && t.tagName;
+    if (S.caps.canEdit && S.draft && S.undo.length && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && !(t && t.isContentEditable)) { e.preventDefault(); undo(); }
+    return;
+  }
+  if (e.key === 'Escape') {
+    if (S.palette) { S.palette = null; renderModal(); }
+    else if (S.drawer) { S.drawer = null; renderDrawer(); }
+  }
+}
+function onMediaError(e) {
+  var t = e.target;
+  if (!t || !t.tagName) return;
+  if (t.tagName === 'IMG' && t.classList.contains('poster-img') && t.parentNode) t.parentNode.removeChild(t);
+  else if (t.tagName === 'IMG' && t.parentNode && t.parentNode.classList.contains('portrait')) t.parentNode.innerHTML = bayGlyph('portrait-mark');
+  else if (t.id === 'player') playerFail();
+}
+function onRoute() {
+  var r = currentRoute(content()), key = routeKey(r), prev = S.route;
+  if (key === S.lastKey) return;
+  var keep = prev.name === 'page' && r.name === 'page' && prev.page === r.page;
+  S.route = r;
+  S.lastKey = key;
+  if (r.name !== 'studio') S.st.problems = [];
+  S.st.uploading = {};
+  if (S.drawer && !(S.drawer.kind === 'page' && r.name === 'page' && S.drawer.id === r.page)) S.drawer = null;
+  S.palette = null;
+  renderAll(keep);
+  renderDrawer();
+  renderModal();
+  if (!keep) {
+    window.scrollTo(0, 0);
+    var m = $('main');
+    if (m) { try { m.focus({ preventScroll: true }); } catch (e) { /* older browsers scroll, which is fine here */ } }
+  }
+}
+
+/* ---------- start ---------- */
+function initCaps() {
+  var c = window.claude;
+  function done(can) {
+    S.caps.canEdit = !!can;
+    S.caps.ready = true;
+    if (S.caps.canEdit) restoreDraft();
+    /* a page that exists only in the draft is known from here on */
+    var r = currentRoute(content()), moved = routeKey(r) !== S.lastKey;
+    S.route = r;
+    S.lastKey = routeKey(r);
+    if (moved || r.name === 'studio' || (S.caps.canEdit && S.dirty)) renderAll(true);
+    else updateChrome();
+  }
+  if (!c || typeof c.use !== 'function') { done(false); return; }
+  function get(name) {
+    try { return Promise.resolve(c.use(name)).catch(function () { return null; }); } catch (e) { return Promise.resolve(null); }
+  }
+  Promise.all([get('user'), get('artifact'), get('assets'), get('downloads')]).then(function (r) {
+    S.caps.user = r[0]; S.caps.artifact = r[1]; S.caps.assets = r[2]; S.caps.downloads = r[3];
+    if (!r[0] || typeof r[0].canEdit !== 'function') return !!r[2];
+    return Promise.resolve(r[0].canEdit()).catch(function () { return false; });
+  }).then(done, function () { done(false); });
+}
+function start(hot) {
+  var el = $('site-data'), mode = $('site-mode'), parsed = {};
+  if (mode) { try { setMode(JSON.parse(mode.textContent)); } catch (e) { /* stays the one-document page */ } }
+  try { parsed = window.__EHV_DATA__ || JSON.parse(el.textContent); } catch (e) { parsed = {}; }
+  S.data = normalize(parsed);
+  S.dataJson = JSON.stringify(S.data);
+  var p = lsGet(LS.progress);
+  if (p && typeof p === 'object') S.P = { seen: obj(p.seen), pos: obj(p.pos), last: str(p.last) };
+  hot = obj(hot);
+  if (hot.lib) { S.lib.q = str(hot.lib.q); S.lib.sort = hot.lib.sort === 'old' ? 'old' : 'new'; S.lib.unseen = !!hot.lib.unseen; }
+  if (hot.bench && CURVES[hot.bench.curve]) {
+    S.bench = {
+      curve: hot.bench.curve, tms: Math.min(1.5, Math.max(0.05, +hot.bench.tms || 1)), m: Math.min(20, Math.max(2, +hot.bench.m || 10)),
+      err: Math.min(10, Math.max(1, +hot.bench.err || 5)), sym: parseSymbol(hot.bench.sym) ? hot.bench.sym : 'Dyn11'
+    };
+  }
+  try {
+    var probe = document.createElement('div');
+    probe.contentEditable = 'plaintext-only';
+    S.plainOk = probe.contentEditable === 'plaintext-only';
+  } catch (e) { S.plainOk = false; }
+  S.route = currentRoute(S.data);
+  S.lastKey = routeKey(S.route);
+  document.addEventListener('click', onClick);
+  document.addEventListener('input', onInput);
+  document.addEventListener('change', onChange);
+  document.addEventListener('focusin', onFocusIn);
+  document.addEventListener('focusout', onFocusOut);
+  document.addEventListener('keydown', onKeyDown);
+  document.addEventListener('paste', onPaste);
+  document.addEventListener('error', onMediaError, true);
+  if (!MODE.path) window.addEventListener('hashchange', onRoute);
+  /* the last keystrokes are saved before the page goes away */
+  window.addEventListener('pagehide', function () { if (S.caps.canEdit && S.draft) touchNow(); });
+  /* The start page arrives complete in the document, so it is kept as delivered.
+     On the own domain every page arrives complete; only a filtered library is drawn again. */
+  if (MODE.path ? !S.route.area : (S.route.name === 'page' && S.route.page === startPage(S.data).id && !S.route.area)) afterRender(); else renderAll(false);
+  initCaps();
+  try {
+    var flash = window.sessionStorage.getItem('ehv.flash');
+    if (flash) { window.sessionStorage.removeItem('ehv.flash'); toast(flash, 'good'); }
+  } catch (e) { /* no flash message */ }
+}
+if (IS_BROWSER) {
+  var HOT = window.claude && window.claude.hot;
+  if (HOT && typeof HOT.snapshot === 'function') {
+    try {
+      HOT.snapshot(function () { return { lib: { q: S.lib.q, sort: S.lib.sort, unseen: S.lib.unseen }, bench: S.bench }; });
+    } catch (e) { /* the page still works without it */ }
+  }
+  if (HOT && typeof HOT.ready === 'function') HOT.ready(start); else start((HOT && HOT.data) || {});
+}
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    buildDocument: buildDocument, normalize: normalize, validate: validate, fnv: fnv, parseRoute: parseRoute, renderShell: renderShell,
+    parseRef: parseRef, refIndex: refIndex, parseChapters: parseChapters, chaptersText: chaptersText, opTime: opTime, tolMult: tolMult,
+    parseSymbol: parseSymbol, parseTime: parseTime, fmtTime: fmtTime, slugify: slugify, siteStats: siteStats, filterVideos: filterVideos,
+    libraryVideos: libraryVideos, newBlock: newBlock, BLOCKS: BLOCKS, fill: fill, hrefOf: hrefOf, accentVars: accentVars,
+    /* for the build of the own-domain site */
+    setMode: setMode, MODE: MODE, parsePath: parsePath, pageHref: pageHref, epHref: epHref, realPages: realPages, startPage: startPage,
+    pageById: pageById, libraryPage: libraryPage, isLive: isLive, secondsOf: secondsOf, firstRef: firstRef, areaOf: areaOf, areaColor: areaColor,
+    motifArt: motifArt, heroSld: heroSld, brandName: brandName, epNo: epNo, esc: esc, blobUrl: blobUrl, safeUrl: safeUrl, ytId: ytId, L: L,
+    hasBlock: hasBlock, FONT_LINK: FONT_LINK, poster: poster, brandHtml: brandHtml, taglineHtml: taglineHtml, areaName: areaName
+  };
+}
+
+})();
