@@ -366,7 +366,7 @@ function normalize(data) {
       tagline: str(s.tagline), series: str(s.series),
       announcement: { text: str(a.text), href: str(a.href).trim() },
       presenter: { name: str(p.name), credit: str(p.credit), lines: lines(p.lines), portrait: str(p.portrait) },
-      links: { youtube: str(l.youtube).trim(), linkedin: str(l.linkedin).trim(), facebook: str(l.facebook).trim(), tiktok: str(l.tiktok).trim(), email: str(l.email).trim() },
+      links: { youtube: str(l.youtube).trim(), linkedin: str(l.linkedin).trim(), facebook: str(l.facebook).trim(), instagram: str(l.instagram).trim(), tiktok: str(l.tiktok).trim(), email: str(l.email).trim() },
       footerNote: str(s.footerNote),
       legal: s.legal == null ? '© {year} The EHV Engineer Academy' + (p.name ? ' · ' + str(p.name) : '') : str(s.legal),
       labels: labels
@@ -575,7 +575,7 @@ function validate(data) {
     });
   });
   var K = data.site.links;
-  ['youtube', 'linkedin', 'facebook', 'tiktok'].forEach(function (k) {
+  ['youtube', 'linkedin', 'facebook', 'instagram', 'tiktok'].forEach(function (k) {
     if (K[k] && !safeUrl(K[k])) problems.push('Site links: the ' + k + ' link must start with https://');
   });
   if (data.site.announcement.href && !safeUrl(data.site.announcement.href)) problems.push('The announcement link must start with https://');
@@ -833,7 +833,7 @@ function epRow(data, v) {
     '<span class="row-seen" aria-hidden="true">' + ICON.check + '</span></a>';
 }
 function socialLinks(K, cls) {
-  var items = [['youtube', 'YouTube'], ['linkedin', 'LinkedIn'], ['facebook', 'Facebook'], ['tiktok', 'TikTok']], out = '';
+  var items = [['youtube', 'YouTube'], ['linkedin', 'LinkedIn'], ['facebook', 'Facebook'], ['instagram', 'Instagram'], ['tiktok', 'TikTok']], out = '';
   items.forEach(function (it) {
     var u = safeUrl(K[it[0]]);
     if (u) out += '<a class="' + (cls || 'btn sm') + '" href="' + esc(u) + '" target="_blank" rel="noopener">' + it[1] + ICON.ext + '</a>';
@@ -1665,6 +1665,7 @@ function stSite(data) {
     fText('YouTube channel', 'site:links.youtube', s.links.youtube, { type: 'url', ph: 'https://www.youtube.com/@…' }) +
     fText('LinkedIn profile', 'site:links.linkedin', s.links.linkedin, { type: 'url', ph: 'https://www.linkedin.com/in/…' }) +
     fText('Facebook page', 'site:links.facebook', s.links.facebook, { type: 'url', ph: 'https://www.facebook.com/…' }) +
+    fText('Instagram', 'site:links.instagram', s.links.instagram, { type: 'url', ph: 'https://www.instagram.com/…' }) +
     fText('TikTok', 'site:links.tiktok', s.links.tiktok, { type: 'url', ph: 'https://www.tiktok.com/@…' }) +
     fText('Contact email', 'site:links.email', s.links.email, { type: 'email', hint: 'Shown as text in the footer and in "Follow and contact" sections.' }) +
     '</div><p class="st-hint">A link that is left empty is not shown on the site.</p></fieldset>';
