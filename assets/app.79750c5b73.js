@@ -8,7 +8,7 @@
 
 var IS_BROWSER = typeof window !== 'undefined' && typeof document !== 'undefined';
 var TITLE = 'The EHV Engineer Academy';
-var LS = { progress: 'ehv.progress.v1', draft: 'ehv.draft.v1', prev: 'ehv.prev.v1' };
+var LS = { progress: 'ehv.progress.v1', draft: 'ehv.draft.v1', prev: 'ehv.prev.v1', count: 'ehv.count.v1' };
 
 /* ---------- small helpers ---------- */
 var ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -37,12 +37,14 @@ function safeUrl(u) {
 }
 /* Where the page runs. On the Claude page everything is one document and addresses are #names.
    On the owner's own domain every page has a real address, and uploaded files are copied to /media. */
-var MODE = { path: false, base: '/', media: {} };
+var MODE = { path: false, base: '/', media: {}, counter: '' };
 function setMode(m) {
   m = m && typeof m === 'object' ? m : {};
   MODE.path = !!m.path;
   MODE.base = /^\/([A-Za-z0-9._-]+\/)*$/.test(str(m.base)) ? m.base : '/';
   MODE.media = m.media && typeof m.media === 'object' ? m.media : {};
+  /* the site's name at the counting service (public website only); empty means no counters */
+  MODE.counter = MODE.path && /^[A-Za-z0-9_.-]{3,64}$/.test(str(m.counter)) ? m.counter : '';
 }
 /* An uploaded file is stored by id and served from /_blob/<id> (on the own domain: /media/<file>). */
 function blobUrl(id) {
@@ -168,6 +170,7 @@ var LABELS = {
   noVideo: 'The video for this episode has not been added to the site yet.', onYouTube: 'Watch on YouTube',
   ytNote: 'This episode plays on YouTube, in a new tab.', loadFail: 'The video could not be loaded here.',
   ytStart: 'Press play: the video starts at {time}.',
+  views: '{n} views', viewsOne: '1 view', visitors: '{n} visitors', visitorsOne: '1 visitor',
   resume: 'Continue watching', updated: 'Updated', episodeWord: 'Episode',
   missing: 'That page is not here', missingText: 'It may have been renamed or removed.', goHome: 'Go to the start page'
 };
@@ -815,12 +818,18 @@ function poster(data, v, opts) {
     '<span class="poster-seen">' + ICON.check + esc(L(data, 'seen')) + '</span>' +
     '</span>';
 }
+/* A place for a number from the counting service (public website only). It stays hidden until the number arrives.
+   key: 'visitors' for the whole site, 'video-<id>' for an episode. own: this page is the one that counts for the key. */
+function countSlot(key, kind, own) {
+  if (!MODE.path || !MODE.counter || !/^[A-Za-z0-9_.-]{3,64}$/.test(key)) return '';
+  return '<span class="cnt" data-count="' + key + '" data-kind="' + kind + '"' + (own ? ' data-hit="1"' : '') + ' hidden></span>';
+}
 function epCard(data, v) {
   var ref = firstRef(v);
   return '<a class="ep" href="' + epHref(v) + '" data-vid="' + esc(v.id) + '">' +
     poster(data, v, { play: true }) +
     '<span class="ep-body">' +
-    '<span class="meta">' + areaSq(data, v.area) + '<span>' + esc(areaName(data, v.area)) + '</span>' + (v.date ? '<i>·</i><span>' + fmtDate(v.date) + '</span>' : '') + '</span>' +
+    '<span class="meta">' + areaSq(data, v.area) + '<span>' + esc(areaName(data, v.area)) + '</span>' + (v.date ? '<i>·</i><span>' + fmtDate(v.date) + '</span>' : '') + countSlot('video-' + v.id, 'views', false) + '</span>' +
     '<span class="ep-title">' + esc(v.title) + '</span>' +
     (ref ? '<span class="ep-ref">' + esc(ref) + '</span>' : '') +
     '</span></a>';
@@ -901,7 +910,7 @@ function renderFoot(data, ctx) {
     '<div class="foot-links">' + socialLinks(s.links, 'foot-a') + (mail ? '<span class="foot-mail">' + esc(mail) + '</span>' : '') + '</div>' +
     tx(ctx, 'p', 'foot-note', 'site:footerNote', s.footerNote, { ph: 'A note at the foot of every page' }) +
     '<p class="foot-legal">' + (ctx.edit ? '<span class="ed-line"' + edAttr('site:legal', 'Copyright line') + '>' + esc(s.legal) + '</span>' : esc(fill(s.legal, data))) +
-    (data.updated ? ' · ' + esc(L(data, 'updated')) + ' ' + fmtDate(data.updated) : '') + '</p>' +
+    (data.updated ? ' · ' + esc(L(data, 'updated')) + ' ' + fmtDate(data.updated) : '') + countSlot('visitors', 'visitors', true) + '</p>' +
     (ctx.edit ? '<p class="ed-tools"><a class="ed-b" href="#studio-site">' + ICON.edit + 'Site name, colour, links and areas</a><a class="ed-b" href="#studio-pages">' + ICON.edit + 'Pages and menu</a><span>The header and footer are the same on every page.</span></p>' : '') +
     '</div></footer>';
 }
@@ -1198,7 +1207,7 @@ function viewWatch(data, v, ctx) {
   o += '<nav class="crumbs" aria-label="Breadcrumb">' + (lp ? '<a href="' + pageHref(data, lp) + '">' + esc(lp.label) + '</a><i>/</i>' : '') + '<span>' + (epNo(v) || esc(L(data, 'episodeWord'))) + '</span></nav>';
   o += '<div class="watch-grid"><div class="watch-main">' + stage(data, v);
   o += '<header class="watch-head"><p class="meta">' + areaSq(data, v.area) + '<span>' + (epNo(v) ? (data.site.series ? esc(data.site.series) + ' ' : esc(L(data, 'episodeWord')) + ' ') + epNo(v) : esc(L(data, 'episodeWord'))) + '</span>' +
-    (a ? '<i>·</i><span>' + esc(a.name) + '</span>' : '') + (v.date ? '<i>·</i><span>' + fmtDate(v.date) + '</span>' : '') + (v.duration ? '<i>·</i><span>' + esc(v.duration) + '</span>' : '') + '</p>' +
+    (a ? '<i>·</i><span>' + esc(a.name) + '</span>' : '') + (v.date ? '<i>·</i><span>' + fmtDate(v.date) + '</span>' : '') + (v.duration ? '<i>·</i><span>' + esc(v.duration) + '</span>' : '') + countSlot('video-' + v.id, 'views', true) + '</p>' +
     tx(ctx, 'h1', '', V + 'title', v.title, { ph: 'Video title' }) + tx(ctx, 'p', 'lead', V + 'summary', v.summary, { ph: 'One or two sentences about this video' }) +
     '<div class="btns"><button class="btn seen-btn" type="button" data-act="toggle-seen" data-id="' + esc(v.id) + '" aria-pressed="false">' + ICON.check + '<span>' + esc(L(data, 'markSeen')) + '</span></button>' + watchLinks(v) + '</div>' +
     (v.tags.length ? '<p class="tags">' + v.tags.map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('') + '</p>' : '') + '</header>';
@@ -2053,6 +2062,7 @@ function renderModal() {
 function afterRender() {
   updateChrome();
   decorate();
+  initCounters();
   var n = S.route.name;
   if (n === 'watch') setupPlayer();
   if (n === 'studio' && S.route.tab === 'files' && S.caps.assets && !S.st.assets.list && !S.st.assets.loading && !S.st.assets.error) loadAssets();
@@ -3058,6 +3068,101 @@ function initCaps() {
     if (!r[0] || typeof r[0].canEdit !== 'function') return !!r[2];
     return Promise.resolve(r[0].canEdit()).catch(function () { return false; });
   }).then(done, function () { done(false); });
+}
+/* ---------- counters (public website only) ----------
+   The site has no server of its own, so the numbers are kept by a free counting service (Abacus).
+   - 'visitors': a browser is counted once, on its first page.
+   - 'video-<id>': counted when the episode's own page is opened, at most once in 12 hours per browser.
+   Every other place only reads the number. Requests go out one at a time, so the service's limit is never reached,
+   and search-engine robots are not counted. Nothing is shown when the service does not answer. */
+var COUNT = { base: 'https://abacus.jasoncameron.dev', gap: 400, ttlView: 12 * 3600 * 1000, ttlCache: 5 * 60 * 1000, cacheKey: 'ehv.count.cache.v1', queue: [], busy: false, dead: false, io: null };
+function countBot() { return /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|monitor|facebookexternalhit|whatsapp/i.test(str(window.navigator && window.navigator.userAgent)); }
+function countText(kind, n) {
+  var d = content(), num = n.toLocaleString('en-GB');
+  if (kind === 'visitors') return n === 1 ? L(d, 'visitorsOne') : L(d, 'visitors').replace('{n}', num);
+  return n === 1 ? L(d, 'viewsOne') : L(d, 'views').replace('{n}', num);
+}
+function countShow(key, n) {
+  var els = document.querySelectorAll('[data-count="' + key + '"]');
+  for (var i = 0; i < els.length; i++) {
+    els[i].innerHTML = '<i>·</i><span>' + esc(countText(els[i].getAttribute('data-kind'), n)) + '</span>';
+    els[i].hidden = false;
+  }
+}
+function countCache() { try { return obj(JSON.parse(window.sessionStorage.getItem(COUNT.cacheKey))); } catch (e) { return {}; } }
+function countRemember(key, n) {
+  try { var c = countCache(); c[key] = [n, Date.now()]; window.sessionStorage.setItem(COUNT.cacheKey, JSON.stringify(c)); } catch (e) { /* no storage: nothing is remembered */ }
+}
+/* May this browser be counted for this key now? */
+function countDue(key) {
+  var t = +obj(lsGet(LS.count))[key] || 0;
+  return key === 'visitors' ? !t : Date.now() - t > COUNT.ttlView;
+}
+function countMark(key) {
+  var m = obj(lsGet(LS.count)), now = Date.now(), k;
+  for (k in m) if (k !== 'visitors' && now - (+m[k] || 0) > COUNT.ttlView) delete m[k];
+  m[key] = now;
+  lsSet(LS.count, m);
+}
+function countCall(op, key, done) {
+  if (COUNT.dead) return done(null);
+  window.fetch(COUNT.base + '/' + op + '/' + MODE.counter + '/' + key, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' }).then(function (r) {
+    if (r.status === 429) COUNT.dead = true;
+    return r.ok ? r.json() : null;
+  }).then(function (j) {
+    done(j && typeof j.value === 'number' && isFinite(j.value) && j.value >= 0 ? Math.floor(j.value) : null);
+  }, function () { done(null); });
+}
+function countNext() {
+  if (COUNT.busy) return;
+  var job = COUNT.queue.shift();
+  if (!job) return;
+  COUNT.busy = true;
+  countCall(job.op, job.key, function (n) {
+    if (n != null) {
+      countRemember(job.key, n);
+      countShow(job.key, n);
+      if (job.op === 'hit') countMark(job.key);
+    }
+    setTimeout(function () { COUNT.busy = false; countNext(); }, COUNT.gap);
+  });
+}
+function countAsk(op, key, first) {
+  for (var i = 0; i < COUNT.queue.length; i++) if (COUNT.queue[i].key === key) { if (op === 'hit') COUNT.queue[i].op = 'hit'; return; }
+  if (first) COUNT.queue.unshift({ op: op, key: key }); else COUNT.queue.push({ op: op, key: key });
+  countNext();
+}
+function initCounters() {
+  if (!MODE.path || !MODE.counter || !IS_BROWSER || typeof window.fetch !== 'function' || countBot()) return;
+  var slots = document.querySelectorAll('[data-count]'), cache = countCache(), now = Date.now(), seen = {}, later = [], i, el, key, own, c;
+  if (COUNT.io) { COUNT.io.disconnect(); COUNT.io = null; }
+  for (i = 0; i < slots.length; i++) {
+    el = slots[i]; key = el.getAttribute('data-count'); own = el.hasAttribute('data-hit');
+    if (!/^[A-Za-z0-9_.-]{3,64}$/.test(key)) continue;
+    c = cache[key];
+    if (c && typeof c[0] === 'number' && now - c[1] < COUNT.ttlCache) countShow(key, c[0]);
+    if (own && !seen[key + '!']) {
+      seen[key + '!'] = seen[key] = 1;
+      if (countDue(key)) countAsk('hit', key, key !== 'visitors');
+      else if (!el.firstChild) countAsk('get', key, key !== 'visitors');
+    } else if (!seen[key] && !el.firstChild) { seen[key] = 1; later.push(el); }
+  }
+  if (!later.length) return;
+  /* numbers on cards are fetched when the card comes into view */
+  if (typeof window.IntersectionObserver !== 'function') { later.forEach(function (x) { countAsk('get', x.getAttribute('data-count')); }); return; }
+  /* a hidden place has no box to watch, so the card around it is watched instead */
+  COUNT.io = new window.IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      COUNT.io.unobserve(en.target);
+      var slot = en.target.querySelector('[data-count]');
+      if (slot && !slot.firstChild) countAsk('get', slot.getAttribute('data-count'));
+    });
+  }, { rootMargin: '120px' });
+  later.forEach(function (x) {
+    var box = x.closest ? x.closest('a') : null;
+    if (box) COUNT.io.observe(box); else countAsk('get', x.getAttribute('data-count'));
+  });
 }
 function start(hot) {
   var el = $('site-data'), mode = $('site-mode'), parsed = {};
