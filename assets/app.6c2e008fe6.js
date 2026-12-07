@@ -254,14 +254,17 @@ var BLOCKS = {
   clock: { name: 'Tool: clock number', about: 'The interactive connection symbol of IEC 60076-1.', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   charge: { name: 'Tool: cable charging current', about: 'The charging current of a cable and the shunt reactor that compensates it (IEC 60287-1-1 and IEC 60076-6).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   pd: { name: 'Tool: apparent charge', about: 'What a partial discharge reading in picocoulombs measures (IEC 60270).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  plate: { name: 'Tool: CT nameplate', about: 'What a protection CT nameplate promises, and the effective accuracy limit factor with the burden you connect (IEC 61869-2).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  sheath: { name: 'Tool: sheath standing voltage', about: 'The standing voltage of a single-point-bonded cable sheath (IEC 60287-1-1).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  polar: { name: 'Tool: CT polarity', about: 'One reversed current transformer in a differential zone (IEC 61869-2).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   tools: { name: 'Bench index', about: 'One card for every interactive tool on the site, with a link to its page.', f: { eyebrow: 's', title: 's' } },
   standards: { name: 'Standards index', about: 'Every document the videos cite, with the episodes that cite it.', f: { note: 's' } }
 };
-var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'tools'];
+var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'plate', 'sheath', 'polar', 'tools'];
 /* The interactive tools. Each one is a kind of section. The episode it belongs to and the drawing on its card are fixed here. */
-var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd'];
-var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19 };
-var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd' };
+var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'plate', 'sheath', 'polar'];
+var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, plate: 11, sheath: 12, polar: 14 };
+var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', plate: 'plate', sheath: 'ramp', polar: 'polarity' };
 function normButtons(x, strict) {
   var out = arr(x).map(function (b) { b = obj(b); return { label: str(b.label), to: str(b.to).trim(), pri: !!b.pri }; });
   return strict ? out.filter(function (b) { return b.label.trim(); }) : out;
@@ -336,6 +339,9 @@ function newBlock(type) {
     clock: clone(BENCH_TEXT.clock),
     charge: clone(BENCH_TEXT.charge),
     pd: clone(BENCH_TEXT.pd),
+    plate: clone(BENCH_TEXT.plate),
+    sheath: clone(BENCH_TEXT.sheath),
+    polar: clone(BENCH_TEXT.polar),
     tools: { eyebrow: '', title: '' },
     standards: { note: '' }
   }[type] || {};
@@ -1235,6 +1241,8 @@ var RENDER = {
   cards: bCards, image: bImage, presenter: bPresenter, areas: bAreas, links: bLinks, standards: bStandards,
   curve: function (data, b, ctx, page) { return bCurve(data, b, ctx, page); }, clock: function (data, b, ctx, page) { return bClock(data, b, ctx, page); },
   charge: function (data, b, ctx, page) { return bCharge(data, b, ctx, page); }, pd: function (data, b, ctx, page) { return bPd(data, b, ctx, page); },
+  plate: function (data, b, ctx, page) { return bPlate(data, b, ctx, page); }, sheath: function (data, b, ctx, page) { return bSheath(data, b, ctx, page); },
+  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); },
   tools: function (data, b, ctx, page) { return bTools(data, b, ctx, page); }
 };
 /* The bar the owner sees on each section in edit mode. */
@@ -1405,8 +1413,11 @@ function fmtSec(t) {
 }
 function tidy(x) { return String(parseFloat((+x).toFixed(2))); }
 /* The starting values of every tool: the examples of the episodes. The numbers are listed in BENCH_NUM. */
+/* The starting choice of every setting that is not a number. The later tool files add theirs. */
+var BENCH_START = { curve: 'A', sym: 'Dyn11', cf: '50', cp: 'supply', pf: '50' };
 function benchDefaults() {
-  var b = { curve: 'A', sym: 'Dyn11', cf: '50', cp: 'supply', pf: '50' };
+  var b = {};
+  Object.keys(BENCH_START).forEach(function (k) { b[k] = BENCH_START[k]; });
   Object.keys(BENCH_NUM).forEach(function (k) { b[k] = BENCH_NUM[k][3]; });
   return b;
 }
@@ -1636,9 +1647,18 @@ function benchValue(key, val) {
 function benchMerge(into, from) {
   from = obj(from);
   Object.keys(from).forEach(function (k) { var v = benchValue(k, from[k]); if (v !== null) into[k] = v; });
-  if (into.pt > pdPeriod(into)) into.pt = Math.floor(pdPeriod(into) * 10) / 10;
-  return into;
+  return benchFix(into);
 }
+/* Settings that limit one another: a time within one period, a sheath no wider than the spacing of the cables. */
+function benchFix(b) {
+  if (b.pt > pdPeriod(b)) b.pt = Math.floor(pdPeriod(b) * 10) / 10;
+  if (b.sd > b.ss) b.sd = b.ss;
+  return b;
+}
+/* A choice that changes which sliders a tool shows: the tool is drawn again when it changes. */
+var BENCH_REDRAW = { pf: 1 };
+/* After the results of a tool are refreshed: anything else that has to follow the settings. */
+var BENCH_AFTER = {};
 /* The settings of one tool that differ from the starting values, as the end of a link: "cl=35&ck=50". */
 function benchQuery(kind, b) {
   var d = benchDefaults(), out = [];
@@ -1678,7 +1698,7 @@ function benchPick(b, key, items, cls) {
     return '<button type="button" class="seg-b' + (on ? ' on' : '') + '" data-act="bench-pick" data-key="' + key + '" data-id="' + it[0] + '" aria-pressed="' + on + '">' + it[1] + '</button>';
   }).join('') + '</div>';
 }
-function benchReset(kind) { return '<div class="btns"><button type="button" class="btn sm" data-act="bench-reset" data-id="' + kind + '">Reset to the episode\'s example</button></div>'; }
+function benchReset(kind, label) { return '<div class="btns"><button type="button" class="btn sm" data-act="bench-reset" data-id="' + kind + '">' + (label || 'Reset to the episode\'s example') + '</button></div>'; }
 function kvRows(rows) {
   return rows.map(function (r) { return '<tr><th scope="row">' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join('');
 }
@@ -1864,6 +1884,9 @@ function bPd(data, b, ctx, page) {
     listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
 }
 
+/* Where each tool shows its results, and what draws them. The later tool files add theirs. */
+var BENCH_OUTS = { charge: [['charge-out', chargeOut]], pd: [['pd-out-a', pdOutA], ['pd-out-b', pdOutB], ['pd-out-c', pdOutC]] };
+
 /* The starting texts of the two tools. They are content, so the owner can change them. */
 BENCH_TEXT.charge = {
   eyebrow: 'IEC 60287-1-1:2023 · 3.2, 5.2 · IEC 60076-6:2007 · 3.1.1, 7.3.3, 7.9.2',
@@ -1915,6 +1938,352 @@ function toolCrumbs(data, b, page) {
   if (!page || !idx || idx === page) return '';
   return '<nav class="crumbs" aria-label="Breadcrumb"><a href="' + pageHref(data, idx) + '">' + esc(idx.label) + '</a><i>/</i><span>' + esc(b.title) + '</span></nav>';
 }
+
+/* ---------- the bench, third part: the tools for episodes 11, 12 and 14 ----------
+   Sheath voltage (episode 12): IEC 60287-1-1:2023, 3.2 (X, s, d, I) and the title of 5.3.2; the formula X = 2ω 10^-7 ln(2s/d) as printed in the
+   2006 edition under the same clause title. The voltage I × X × length is circuit theory for balanced currents in trefoil.
+   Nameplate (episode 11): IEC 61869-2:2012, 5.202, 5.5.201, 5.6.202.2, Table 205, 3.4.202 and 3.4.207 to 3.4.209. The effective factor is
+   arithmetic on 3.4.209 and an engineering approximation.
+   Polarity (episode 14): IEC 61869-2:2012, 6.13.201.1, 6.13.201.4 and Table 208. The currents are Kirchhoff's current law.
+   Each statement was read in the text of its standard on 7 December 2026. A new tool follows the same rule. */
+
+BENCH_NUM.si = [100, 4000, 10, 1000]; BENCH_NUM.ss = [60, 500, 1, 150]; BENCH_NUM.sd = [40, 200, 1, 120]; BENCH_NUM.sl = [50, 3000, 10, 1000];
+BENCH_NUM.sk = [5, 63, 0.5, 40]; BENCH_NUM.sv = [20, 400, 5, 100];
+BENCH_NUM.np = [100, 4000, 50, 2000]; BENCH_NUM.nr = [0.1, 20, 0.1, 5]; BENCH_NUM.nl = [0, 40, 0.1, 27.8]; BENCH_NUM.nb = [0, 30, 0.1, 0.2]; BENCH_NUM.nk = [1, 80, 0.5, 30];
+BENCH_NUM.dr = [100, 4000, 50, 2000]; BENCH_NUM.dp = [0, 20, 0.1, 1]; BENCH_NUM.dq = [0, 20, 0.1, 1]; BENCH_NUM.dt = [5, 200, 5, 20];
+BENCH_PICK.sf = ['50', '60']; BENCH_PICK.sb = ['end', 'mid'];
+BENCH_PICK.ns = ['1', '5']; BENCH_PICK.nv = ['2.5', '5', '10', '15', '30']; BENCH_PICK.nc = ['5P', '10P']; BENCH_PICK.na = ['5', '10', '15', '20', '30'];
+BENCH_PICK.ds = ['1', '5']; BENCH_PICK.dm = ['through', 'inside']; BENCH_PICK.da = ['ok', 'rev']; BENCH_PICK.db = ['ok', 'rev'];
+BENCH_START.sf = '50'; BENCH_START.sb = 'end';
+BENCH_START.ns = '1'; BENCH_START.nv = '15'; BENCH_START.nc = '5P'; BENCH_START.na = '20';
+BENCH_START.ds = '1'; BENCH_START.dm = 'through'; BENCH_START.da = 'ok'; BENCH_START.db = 'rev';
+TOOL_KEYS.sheath = ['si', 'sf', 'ss', 'sd', 'sl', 'sb', 'sk', 'sv'];
+TOOL_KEYS.plate = ['np', 'ns', 'nv', 'nc', 'na', 'nr', 'nl', 'nb', 'nk'];
+TOOL_KEYS.polar = ['dr', 'ds', 'dm', 'dp', 'dq', 'da', 'db', 'dt'];
+/* choosing another kind of current shows or hides a slider, so the tool is drawn again */
+BENCH_REDRAW.dm = 1;
+
+function fVolt(v) { if (!isFinite(v)) return '–'; var a = Math.abs(v); return a >= 1000 ? fSig(a / 1000) + ' kV' : fSig(a) + ' V'; }
+function fLen(m) { return m >= 1000 ? tidy(m / 1000) + ' km' : tidy(m) + ' m'; }
+/* a number with its unit, for the large figure of a tool */
+function bigRead(label, value, unit, sub) {
+  return '<div class="read-main"><span class="read-l">' + label + '</span><span class="read-v">' + value + '<small> ' + unit + '</small></span><span class="read-s">' + sub + '</span></div>';
+}
+BENCH_SHOW.si = function (b) { return b.si + ' A'; }; BENCH_SHOW.ss = function (b) { return b.ss + ' mm'; }; BENCH_SHOW.sd = function (b) { return b.sd + ' mm'; };
+BENCH_SHOW.sl = function (b) { return fLen(b.sl); }; BENCH_SHOW.sk = function (b) { return tidy(b.sk) + ' kA'; }; BENCH_SHOW.sv = function (b) { return b.sv + ' V'; };
+BENCH_SHOW.np = function (b) { return b.np + ' A'; }; BENCH_SHOW.nr = function (b) { return num(b.nr, 1) + ' Ω'; }; BENCH_SHOW.nl = function (b) { return num(b.nl, 1) + ' Ω'; };
+BENCH_SHOW.nb = function (b) { return num(b.nb, 1) + ' VA'; }; BENCH_SHOW.nk = function (b) { return tidy(b.nk) + ' kA'; };
+BENCH_SHOW.dr = function (b) { return b.dr + ' A'; }; BENCH_SHOW.dp = function (b) { return tidy(b.dp) + ' × rated = ' + Math.round(b.dp * b.dr) + ' A'; }; BENCH_SHOW.dq = function (b) { return tidy(b.dq) + ' × rated = ' + Math.round(b.dq * b.dr) + ' A'; };
+BENCH_SHOW.dt = function (b) { return b.dt + ' %'; };
+
+/* ---------- the standing voltage of a single-point-bonded sheath (episode 12) ---------- */
+function sheathCalc(b) {
+  var f = +b.sf, w = 2 * Math.PI * f, d = Math.min(b.sd, b.ss);
+  var X = 2 * w * 1e-7 * Math.log(2 * b.ss / d);      /* Ω/m: reactance of the sheath, cables in trefoil */
+  var open = b.sb === 'mid' ? b.sl / 2 : b.sl;         /* m: from the earthed point to an open end */
+  var perM = b.si * X;                                 /* V for each metre: circuit theory, balanced currents */
+  return {
+    f: f, d: d, ratio: 2 * b.ss / d, X: X, open: open, perKm: perM * 1000, E: perM * open, Ef: b.sk * 1000 * X * open,
+    reach: b.sv / perM, Imax: b.sv / (X * open), over: perM * open > b.sv
+  };
+}
+function sheathProfile(b, r) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 300 : 320, L = nar ? 58 : 70, R = nar ? 18 : 26, T = 28, B = 62, pw = W - L - R, ph = H - T - B;
+  var mid = b.sb === 'mid', top = Math.max(r.E, b.sv, 1e-9) * 1.28, base = H - B;
+  function X(x) { return L + x / b.sl * pw; }
+  function Y(v) { return T + (1 - v / top) * ph; }
+  var pts = mid ? [[0, r.E], [b.sl / 2, 0], [b.sl, r.E]] : [[0, 0], [b.sl, r.E]];
+  var line = pts.map(function (p) { return f1(X(p[0])) + ',' + f1(Y(p[1])); }).join(' ');
+  var earthX = X(mid ? b.sl / 2 : 0);
+  var o = '<svg class="bc cp' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Voltage between the sheath and earth along the section. It is zero at the earthed point and ' +
+    fVolt(r.E) + ' at the open end' + (mid ? 's' : '') + '. The limit you chose is ' + b.sv + ' volts.">';
+  [0, r.E / 2, r.E].forEach(function (v) {
+    o += '<path class="bc-grid" d="M' + L + ' ' + f1(Y(v)) + 'H' + (W - R) + '"/><text class="bc-ax" x="' + (L - 8) + '" y="' + f1(Y(v) + 4) + '" text-anchor="end">' + fVolt(v) + '</text>';
+  });
+  o += '<polygon class="bc-band" points="' + f1(X(0)) + ',' + f1(Y(0)) + ' ' + line + ' ' + f1(X(b.sl)) + ',' + f1(Y(0)) + '"/>';
+  o += '<path class="bc-other dash" d="M' + L + ' ' + f1(Y(b.sv)) + 'H' + (W - R) + '"/><text class="bc-ax dim" x="' + (mid ? L + pw / 2 : L + 8) + '" y="' + f1(Y(b.sv) - 6) + '"' + (mid ? ' text-anchor="middle"' : '') + '>' + (nar ? 'Limit ' : 'The limit you chose, ') + b.sv + ' V</text>';
+  o += '<polyline class="bc-sel" points="' + line + '"/>';
+  (mid ? [0, b.sl] : [b.sl]).forEach(function (x) {
+    o += '<circle class="bc-dot" cx="' + f1(X(x)) + '" cy="' + f1(Y(r.E)) + '" r="6"/><text class="cp-v" x="' + f1(X(x) + (x ? -12 : 12)) + '" y="' + f1(Math.max(T + 16, Y(r.E) - 14)) + '"' +
+      (x ? ' text-anchor="end"' : '') + '>' + fVolt(r.E) + '</text>';
+  });
+  o += '<rect class="bc-frame" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '"/>';
+  /* the earthed point, and the open ends */
+  o += '<path class="cp-coil" d="M' + f1(earthX) + ' ' + base + 'v14M' + f1(earthX - 9) + ' ' + (base + 14) + 'h18M' + f1(earthX - 6) + ' ' + (base + 19) + 'h12M' + f1(earthX - 3) + ' ' + (base + 24) + 'h6"/>';
+  o += '<text class="cp-r" x="' + f1(earthX + 14) + '" y="' + (base + 22) + '">Earthed here</text>';
+  if (mid) o += '<text class="bc-ax" x="' + (L + 4) + '" y="' + (base + 20) + '">Open end</text>';
+  o += '<text class="bc-ax" x="' + (W - R - 4) + '" y="' + (base + 20) + '" text-anchor="end">Open end</text>';
+  o += '<text class="bc-ax dim" x="' + (L + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + fLen(b.sl) + (nar ? '' : ' of cable') + '</text>';
+  return o + '</svg>';
+}
+function sheathOut(b) {
+  var r = sheathCalc(b), mid = b.sb === 'mid', big = r.E >= 1000 ? [fSig(r.E / 1000), 'kV'] : [fSig(r.E), 'V'];
+  var o = '<div class="bench-read">' + bigRead('Standing voltage at the open end' + (mid ? 's' : ''), big[0], big[1],
+    num(r.perKm, 1) + ' V per km × ' + fLen(r.open) + ' · ' + b.si + ' A · ' + b.sf + ' Hz') +
+    '<div class="read-side"><span class="read-l">Reactance of the sheath, ' + sy('X') + '</span><span class="read-t">' + num(r.X * 1e6, 1) + ' µΩ/m</span>' +
+    '<span class="read-l gap">During a three-phase fault of ' + tidy(b.sk) + ' kA</span><span class="read-t">' + fVolt(r.Ef) + '</span></div></div>';
+  o += '<p class="eq"><span>X = 2ω × 10<sup>−7</sup> × ln(2s ÷ d)</span><span>E = I × X × length</span><span class="eq-k">ω = 2πf · length from the earthed point</span></p>';
+  o += '<div class="bench-chart">' + sheathProfile(b, r) + '</div><p class="chart-key"><span class="key-sel"></span>Voltage between sheath and earth at ' + b.si + ' A<span class="key-other"></span>The limit you chose</p>';
+  o += '<div class="tbl kv"><table><caption>The sheath, each phase</caption><tbody>' + kvRows([
+    ['2s ÷ d', num(r.ratio, 2) + (b.sd >= b.ss ? ' <small>(d cannot be more than s)</small>' : '')],
+    ['Reactance of the sheath, X', num(r.X * 1e6, 1) + ' µΩ/m'],
+    ['Voltage for each kilometre at ' + b.si + ' A', num(r.perKm, 1) + ' V'],
+    ['From the earthed point to the open end', fLen(r.open) + (mid ? ' <small>(half of ' + fLen(b.sl) + ')</small>' : '')],
+    ['Voltage at the open end' + (mid ? 's' : ''), fVolt(r.E)]
+  ]) + '</tbody></table></div>';
+  o += '<div class="tbl kv"><table><caption>The limit you chose</caption><tbody>' + kvRows([
+    ['Limit', b.sv + ' V'],
+    ['At ' + b.si + ' A the open end', r.over ? 'is ' + fVolt(r.E - b.sv) + ' above it' : 'stays ' + fVolt(b.sv - r.E) + ' below it'],
+    ['Longest reach from the earthed point at ' + b.si + ' A', fLen(Math.floor(r.reach)) + (mid ? ' <small>(a section of ' + fLen(2 * Math.floor(r.reach)) + ')</small>' : '')],
+    ['Largest current for this section', fAmp(r.Imax) + ' A']
+  ]) + '</tbody></table></div>';
+  o += '<div class="tbl kv"><table><caption>Three-phase fault, balanced currents</caption><tbody>' + kvRows([
+    ['Fault current', tidy(b.sk) + ' kA'],
+    ['Voltage at the open end' + (mid ? 's' : '') + ' while it flows', fVolt(r.Ef)]
+  ]) + '</tbody></table></div>';
+  return o;
+}
+function bSheath(data, b, ctx, page) {
+  var s = ctx.bench || benchDefaults();
+  return '<section class="sec tight"><div class="wrap">' + toolCrumbs(data, b, page) + '<div class="tool" id="tool-sheath">' + toolHead(data, b, ctx, 'IEC 60287-1-1', page) +
+    '<div class="tool-grid"><form class="controls" autocomplete="off">' +
+    '<fieldset class="grp"><legend>The load</legend>' + benchSlider(s, 'si', 'Current in each conductor, ' + sy('I')) +
+    '<div><span class="ctl-l">Frequency</span>' + benchPick(s, 'sf', [['50', '50 Hz'], ['60', '60 Hz']], 'n2 txt') + '</div></fieldset>' +
+    '<fieldset class="grp"><legend>Three cables in trefoil</legend>' + benchSlider(s, 'ss', 'Axial spacing of the cables, ' + sy('s')) +
+    benchSlider(s, 'sd', 'Mean diameter of the sheath, ' + sy('d'), Math.min(BENCH_NUM.sd[1], s.ss)) + '</fieldset>' +
+    '<fieldset class="grp"><legend>The section</legend>' + benchSlider(s, 'sl', 'Length') +
+    '<div><span class="ctl-l">Where the sheaths are earthed</span>' + benchPick(s, 'sb', [['end', 'At one end'], ['mid', 'At the middle']], 'n2 txt') + '</div></fieldset>' +
+    '<fieldset class="grp"><legend>Two checks</legend>' + benchSlider(s, 'sv', 'A limit you choose for the open end') + benchSlider(s, 'sk', 'Three-phase fault current') + '</fieldset>' +
+    benchReset('sheath') + '</form><div class="tool-out" id="sheath-out" aria-live="polite">' + sheathOut(s) + '</div></div>' +
+    listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+BENCH_OUTS.sheath = [['sheath-out', sheathOut]];
+/* the sheath cannot be wider than the spacing of the cables: the slider ends there */
+BENCH_AFTER.sheath = function (b) {
+  var e = IS_BROWSER ? document.getElementById('bench-sd') : null;
+  if (e) { e.max = Math.min(BENCH_NUM.sd[1], b.ss); e.value = b.sd; }
+};
+
+/* ---------- what a protection CT nameplate promises (episode 11) ---------- */
+function plateCalc(b) {
+  var Isr = +b.ns, S = +b.nv, alf = +b.na;
+  var Rb = S / (Isr * Isr);                           /* Ω: the rated burden, taken as resistive */
+  var E = alf * Isr * (b.nr + Rb);                    /* V: secondary limiting e.m.f., IEC 61869-2, 3.4.209 */
+  var Rrel = b.nb / (Isr * Isr), Rc = b.nl + Rrel;    /* Ω: relays, and relays plus leads */
+  var loop = b.nr + Rc, eff = E / (Isr * loop);       /* the multiple of rated current at which the connected loop asks for E */
+  var kf = b.nk * 1000 / b.np;
+  return {
+    Isr: Isr, S: S, alf: alf, Rb: Rb, E: E, Rrel: Rrel, Rc: Rc, VAc: Rc * Isr * Isr, share: Rc / Rb, loop: loop, eff: eff,
+    Ilim: alf * b.np, Ieff: eff * b.np, kf: kf, Vf: kf * Isr * loop, within: kf <= eff, comp: b.nc === '5P' ? 5 : 10, ratio: b.nc === '5P' ? 1 : 3
+  };
+}
+function plateName(b) { return b.np + '/' + b.ns + ' A · ' + b.nv + ' VA · ' + b.nc + b.na; }
+function plateBudget(b, r) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 300 : 320, L = nar ? 54 : 66, R = nar ? 18 : 26, T = 30, B = 48, pw = W - L - R, ph = H - T - B, base = H - B;
+  var xmax = Math.max(r.alf * 1.2, Math.min(Math.max(r.eff, r.kf) * 1.12, r.alf * 6)), ymax = r.E * 1.32;
+  function X(n) { return L + n / xmax * pw; }
+  function Y(v) { return T + (1 - v / ymax) * ph; }
+  /* a straight line from the origin with a slope in volts for each multiple, cut at the edge of the chart */
+  function ray(slope, cls) { var n = Math.min(xmax, ymax / slope); return '<path class="' + cls + '" d="M' + L + ' ' + base + 'L' + f1(X(n)) + ' ' + f1(Y(n * slope)) + '"/>'; }
+  var o = '<svg class="bc cp' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The e.m.f. the secondary circuit asks for, against the primary current as a multiple of its rated value. ' +
+    'With the rated burden it reaches the limiting e.m.f. of ' + fVolt(r.E) + ' at ' + r.alf + ' times rated current; with the connected burden at ' + fSig(r.eff) + ' times.">';
+  o += '<path class="bc-grid" d="M' + L + ' ' + f1(Y(r.E / 2)) + 'H' + (W - R) + '"/><text class="bc-ax" x="' + (L - 8) + '" y="' + f1(Y(r.E / 2) + 4) + '" text-anchor="end">' + fVolt(r.E / 2) + '</text>';
+  o += '<text class="bc-ax" x="' + (L - 8) + '" y="' + f1(Y(r.E) + 4) + '" text-anchor="end">' + fVolt(r.E) + '</text><text class="bc-ax" x="' + (L - 8) + '" y="' + (base + 4) + '" text-anchor="end">0 V</text>';
+  /* the fault you chose */
+  if (r.kf <= xmax) o += '<path class="bc-mark" d="M' + f1(X(r.kf)) + ' ' + T + 'V' + base + '"/><text class="bc-ax dim" x="' + f1(X(r.kf)) + '" y="' + (T - 8) + '" text-anchor="' + (X(r.kf) > W - R - 60 ? 'end' : X(r.kf) < L + 60 ? 'start' : 'middle') + '">Fault, ' + fSig(r.kf) + ' ×</text>';
+  o += '<path class="bc-other dash" d="M' + L + ' ' + f1(Y(r.E)) + 'H' + (W - R) + '"/>';
+  o += ray(r.Isr * (b.nr + r.Rb), 'bc-other') + ray(r.Isr * r.loop, 'bc-sel');
+  o += '<circle class="bc-dot dim" cx="' + f1(X(r.alf)) + '" cy="' + f1(Y(r.E)) + '" r="5"/>';
+  if (r.eff <= xmax) o += '<circle class="bc-dot" cx="' + f1(X(r.eff)) + '" cy="' + f1(Y(r.E)) + '" r="6"/>';
+  o += '<rect class="bc-frame" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '"/>';
+  /* the two multiples on the axis; the nameplate one gives way when they would touch */
+  var far = Math.abs(X(r.eff) - X(r.alf)) > (nar ? 34 : 44);
+  if (far || r.eff > xmax) o += '<text class="bc-ax" x="' + f1(X(r.alf)) + '" y="' + (base + 18) + '" text-anchor="middle">' + r.alf + ' ×</text>';
+  if (r.eff <= xmax) o += '<text class="cp-r" x="' + f1(X(r.eff)) + '" y="' + (base + 19) + '" text-anchor="' + (X(r.eff) > W - R - 30 ? 'end' : 'middle') + '">' + fSig(r.eff) + ' ×</text>';
+  else o += '<text class="cp-r" x="' + (W - R - 6) + '" y="' + f1(Y(xmax * r.Isr * r.loop) - 8) + '" text-anchor="end">reaches it at ' + fSig(r.eff) + ' ×</text>';
+  o += '<text class="bc-ax dim" x="' + (L + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Primary current' + (nar ? ', × rated' : ' as a multiple of its rated value') + '</text>';
+  return o + '</svg>';
+}
+function plateOut(b) {
+  var r = plateCalc(b), kA = function (a) { return fSig(a / 1000) + ' kA'; };
+  var o = '<div class="plate" aria-label="Nameplate: ' + esc(plateName(b)) + '"><span class="plate-k">Current transformer · protection core</span><span class="plate-r"><b>' + b.np + '/' + b.ns + ' A</b><b>' + b.nv + ' VA</b><b>' + b.nc + b.na + '</b></span></div>';
+  o += '<div class="bench-read">' + bigRead('Effective accuracy limit factor with the connected burden', fSig(r.eff), '',
+    fVolt(r.E) + ' ÷ (' + b.ns + ' A × (' + tidy(b.nr) + ' + ' + fSig(r.Rc) + ') Ω)') +
+    '<div class="read-side"><span class="read-l">On the nameplate, with the rated burden of ' + fSig(r.Rb) + ' Ω</span><span class="read-t">' + r.alf + ' <small>(' + kA(r.Ilim) + ' primary)</small></span>' +
+    '<span class="read-l gap">Your fault of ' + tidy(b.nk) + ' kA is ' + fSig(r.kf) + ' × rated current</span><span class="read-t' + (r.within ? '' : ' warn') + '">' +
+    (r.within ? 'Within the effective limit of ' + kA(r.Ieff) : 'Beyond the effective limit of ' + kA(r.Ieff)) + '</span></div></div>';
+  o += '<p class="eq"><span>E<sub>ALF</sub> = ALF × I<sub>sr</sub> × (R<sub>ct</sub> + R<sub>b</sub>)</span><span>effective ALF = E<sub>ALF</sub> ÷ (I<sub>sr</sub> × (R<sub>ct</sub> + connected burden))</span><span class="eq-k">burden in ohms = VA ÷ I<sub>sr</sub>²</span></p>';
+  o += '<div class="bench-chart">' + plateBudget(b, r) + '</div><p class="chart-key"><span class="key-sel"></span>With the burden you connect<span class="key-other"></span>With the rated burden; the dashed line is E<sub>ALF</sub></p>';
+  o += '<div class="tbl kv"><table><caption>What the nameplate promises · IEC 61869-2</caption><tbody>' + kvRows([
+    ['Rated burden, ' + b.nv + ' VA ÷ (' + b.ns + ' A)²', fSig(r.Rb) + ' Ω'],
+    ['Ratio error at rated primary current <small>(Table 205, class ' + b.nc + ')</small>', 'within ' + r.ratio + ' %'],
+    ['Phase displacement at rated primary current', b.nc === '5P' ? 'within 60 minutes' : 'no limit in Table 205'],
+    ['Composite error at the rated accuracy limit primary current', r.comp + ' %'],
+    ['Rated accuracy limit primary current, ' + r.alf + ' × ' + b.np + ' A', kA(r.Ilim)],
+    ['Secondary limiting e.m.f., E<sub>ALF</sub> = ' + r.alf + ' × ' + b.ns + ' A × (' + tidy(b.nr) + ' + ' + fSig(r.Rb) + ') Ω', fVolt(r.E)]
+  ]) + '</tbody></table></div>';
+  o += '<div class="tbl kv"><table><caption>What you connect</caption><tbody>' + kvRows([
+    ['Leads, out and back', num(b.nl, 1) + ' Ω'],
+    ['Relays, ' + num(b.nb, 1) + ' VA at ' + b.ns + ' A', fSig(r.Rrel) + ' Ω'],
+    ['Connected burden', fSig(r.Rc) + ' Ω <small>(' + fSig(r.VAc) + ' VA, ' + fSig(r.share * 100) + ' % of the rated burden)</small>'],
+    ['Effective accuracy limit factor', fSig(r.eff) + ' <small>(' + kA(r.Ieff) + ' primary)</small>']
+  ]) + '</tbody></table></div>';
+  o += '<div class="tbl kv"><table><caption>The fault you chose</caption><tbody>' + kvRows([
+    ['Fault current', tidy(b.nk) + ' kA <small>(' + fSig(r.kf) + ' × rated current)</small>'],
+    ['E.m.f. the connected loop asks for at that current', fVolt(r.Vf) + ' <small>(E<sub>ALF</sub> is ' + fVolt(r.E) + ')</small>'],
+    ['Against the effective limit', r.within ? 'within it' : 'beyond it: the composite error limit no longer holds']
+  ]) + '</tbody></table></div>';
+  return o;
+}
+function bPlate(data, b, ctx, page) {
+  var s = ctx.bench || benchDefaults();
+  function pick(key, label, cls, unit) { return '<div><span class="ctl-l">' + label + '</span>' + benchPick(s, key, BENCH_PICK[key].map(function (v) { return [v, v + (unit || '')]; }), cls) + '</div>'; }
+  return '<section class="sec tight"><div class="wrap">' + toolCrumbs(data, b, page) + '<div class="tool" id="tool-plate">' + toolHead(data, b, ctx, 'IEC 61869-2', page) +
+    '<div class="tool-grid"><form class="controls" autocomplete="off">' +
+    '<fieldset class="grp"><legend>The nameplate</legend>' + benchSlider(s, 'np', 'Rated primary current') + pick('ns', 'Rated secondary current', 'n2 txt', ' A') +
+    pick('nv', 'Rated output, VA', 'n5 txt') + pick('nc', 'Accuracy class', 'n2 txt') + pick('na', 'Accuracy limit factor', 'n5 txt') + '</fieldset>' +
+    '<fieldset class="grp"><legend>The secondary winding</legend>' + benchSlider(s, 'nr', 'Winding resistance, ' + sy('R<sub>ct</sub>')) + '</fieldset>' +
+    '<fieldset class="grp"><legend>What you connect</legend>' + benchSlider(s, 'nl', 'Leads, out and back') + benchSlider(s, 'nb', 'Relays, at rated current') + '</fieldset>' +
+    '<fieldset class="grp"><legend>One check</legend>' + benchSlider(s, 'nk', 'Largest fault current, primary') + '</fieldset>' +
+    benchReset('plate') + '</form><div class="tool-out" id="plate-out" aria-live="polite">' + plateOut(s) + '</div></div>' +
+    listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+BENCH_OUTS.plate = [['plate-out', plateOut]];
+
+/* ---------- one reversed CT in a differential zone (episode 14) ---------- */
+function polarCalc(b) {
+  var Isr = +b.ds, n = b.dr / Isr, inside = b.dm === 'inside';
+  var pA = Math.round(b.dp * b.dr), pB = inside ? Math.round(b.dq * b.dr) : -pA;   /* A: primary current entering the zone at each end */
+  var iA = pA / n * (b.da === 'rev' ? -1 : 1), iB = pB / n * (b.db === 'rev' ? -1 : 1);   /* A: secondary current towards the relay */
+  var rel = iA + iB, set = b.dt / 100 * Isr, big = Math.max(Math.abs(iA), Math.abs(iB));
+  return {
+    Isr: Isr, n: n, inside: inside, pA: pA, pB: pB, iA: iA, iB: iB, rel: Math.abs(rel), relSigned: rel,
+    circ: (Math.abs(iA) + Math.abs(iB) - Math.abs(rel)) / 2, set: set, trips: Math.abs(rel) >= set && Math.abs(rel) > 1e-9,
+    fault: inside ? pA + pB : 0, times: big > 1e-9 ? Math.abs(rel) / big : 0, reversed: (b.da === 'rev' ? 1 : 0) + (b.db === 'rev' ? 1 : 0)
+  };
+}
+function fSec(a) { return (Math.abs(a) < 0.0005 ? 0 : Math.abs(a)).toFixed(Math.abs(a) >= 100 ? 0 : Math.abs(a) >= 10 ? 1 : 2) + ' A'; }
+function polarWord(b, r) {
+  if (!r.inside) return r.trips ? 'It trips for a current that only passes through the zone.' : r.rel < 1e-9 ? 'Stable, as it should be: nothing reaches the relay.' : 'Below the setting, but the relay carries current it should not see.';
+  return r.trips ? 'It operates for the fault inside the zone, as it should.' : 'It stays silent for a fault inside the zone.';
+}
+function polarDraw(b, r) {
+  var yP = 74, yT = 158, yB = 236, xA = 112, xB = 348, xM = 230, on = r.trips;
+  /* an arrowhead in the middle of a wire: dir +1 points right or down */
+  function head(x, y, dir, vert, cls) {
+    var p = vert ? [[x - 6, y - dir * 5], [x + 6, y - dir * 5], [x, y + dir * 7]] : [[x - dir * 5, y - 6], [x - dir * 5, y + 6], [x + dir * 7, y]];
+    return '<polygon class="' + cls + '" points="' + p.map(function (q) { return f1(q[0]) + ',' + f1(q[1]); }).join(' ') + '"/>';
+  }
+  function live(a) { return Math.abs(a) > 0.0005; }
+  var o = '<svg class="pol" viewBox="0 0 460 300" role="img" aria-label="Two current transformers at the ends of a protected zone, their secondary windings joined by two wires, and a relay between the wires. ' +
+    'Secondary current from end A, ' + fSec(r.iA) + '; from end B, ' + fSec(r.iB) + '; in the relay, ' + fSec(r.rel) + '.">';
+  o += '<rect class="pol-zone" x="150" y="44" width="160" height="60"/><text class="pol-n" x="230" y="36" text-anchor="middle">Protected zone</text>';
+  o += '<path class="pol-pri" d="M18 ' + yP + 'H442"/>';
+  /* primary currents: into the zone at A; through and out at B, or into the zone at B */
+  if (r.pA > 0) o += head(44, yP, 1, false, 'pol-ah pri') + '<text class="pol-q" x="18" y="' + (yP - 14) + '">' + r.pA + ' A</text>';
+  if (Math.abs(r.pB) > 0) o += head(416, yP, r.inside ? -1 : 1, false, 'pol-ah pri') + '<text class="pol-q" x="442" y="' + (yP - 14) + '" text-anchor="end">' + Math.abs(r.pB) + ' A</text>';
+  if (r.inside) o += '<path class="pol-bolt" d="M236 ' + (yP - 20) + 'L224 ' + (yP + 2) + 'H236L226 ' + (yP + 24) + '"/><text class="pol-n warn" x="230" y="' + (yP + 44) + '" text-anchor="middle">Fault ' + r.fault + ' A</text>';
+  /* the two transformers: P1 faces away from the zone, S1 is on the zone side */
+  [[xA, 1, b.da, 'A'], [xB, -1, b.db, 'B']].forEach(function (c) {
+    var x = c[0], side = c[1], rev = c[2] === 'rev';
+    o += '<ellipse class="pol-ct' + (rev ? ' rev' : '') + '" cx="' + x + '" cy="' + yP + '" rx="10" ry="20"/>';
+    o += '<text class="pol-t" x="' + (x - side * 22) + '" y="' + (yP - 32) + '" text-anchor="middle">P1</text><text class="pol-t" x="' + (x + side * 22) + '" y="' + (yP - 32) + '" text-anchor="middle">P2</text>';
+    var away = side > 0 ? 'end' : 'start';
+    o += '<text class="pol-n" x="' + (x - side * 26) + '" y="' + (yP + 28) + '" text-anchor="' + away + '">End ' + c[3] + '</text>';
+    /* the secondary winding under the ring, and its leads: the inner one to the upper wire, the outer one to the lower wire */
+    o += '<path class="pol-w" d="M' + (x - 16) + ' ' + (yP + 30) + 'Q' + x + ' ' + (yP + 10) + ' ' + (x + 16) + ' ' + (yP + 30) + 'M' + (x + side * 16) + ' ' + (yP + 30) + 'V' + yT + 'M' + (x - side * 16) + ' ' + (yP + 30) + 'V' + yB + '"/>';
+    o += '<text class="pol-t' + (rev ? ' rev' : '') + '" x="' + (x + side * 30) + '" y="' + (yP + 52) + '" text-anchor="middle">' + (rev ? 'S2' : 'S1') + '</text>';
+    o += '<text class="pol-t' + (rev ? ' rev' : '') + '" x="' + (x - side * 30) + '" y="' + (yP + 52) + '" text-anchor="middle">' + (rev ? 'S1' : 'S2') + '</text>';
+    if (rev) o += '<text class="pol-n rev" x="' + (x - side * 26) + '" y="' + (yP + 72) + '" text-anchor="' + away + '">reversed</text>';
+  });
+  /* the two wires, and the relay between them */
+  o += '<path class="pol-w" d="M' + (xA + 16) + ' ' + yT + 'H' + (xB - 16) + 'M' + (xA - 16) + ' ' + yB + 'H' + (xB + 16) + '"/>';
+  o += '<path class="pol-w' + (live(r.rel) ? ' hot' : '') + '" d="M' + xM + ' ' + yT + 'V' + (yT + 20) + 'M' + xM + ' ' + (yB - 20) + 'V' + yB + '"/>';
+  o += '<rect class="pol-rel' + (on ? ' on' : '') + '" x="' + (xM - 30) + '" y="' + (yT + 20) + '" width="60" height="' + (yB - yT - 40) + '"/><text class="pol-rt' + (on ? ' on' : '') + '" x="' + xM + '" y="' + ((yT + yB) / 2 + 5) + '" text-anchor="middle">Relay</text>';
+  /* secondary currents: on the upper wire towards the relay when positive; they return on the lower wire */
+  if (live(r.iA)) o += head((xA + 16 + xM) / 2, yT, r.iA > 0 ? 1 : -1, false, 'pol-ah') + head((xA - 16 + xM) / 2, yB, r.iA > 0 ? -1 : 1, false, 'pol-ah');
+  if (live(r.iB)) o += head((xB - 16 + xM) / 2, yT, r.iB > 0 ? -1 : 1, false, 'pol-ah') + head((xB + 16 + xM) / 2, yB, r.iB > 0 ? 1 : -1, false, 'pol-ah');
+  o += '<text class="pol-q" x="' + ((xA + 16 + xM) / 2) + '" y="' + (yT - 12) + '" text-anchor="middle">' + fSec(r.iA) + '</text><text class="pol-q" x="' + ((xB - 16 + xM) / 2) + '" y="' + (yT - 12) + '" text-anchor="middle">' + fSec(r.iB) + '</text>';
+  o += '<text class="pol-q' + (on ? ' on' : '') + '" x="' + xM + '" y="' + (yB + 26) + '" text-anchor="middle">In the relay: ' + fSec(r.rel) + '</text>';
+  return o + '</svg>';
+}
+function polarOut(b) {
+  var r = polarCalc(b), sum = (r.iA * r.iB >= 0);
+  var none = Math.abs(r.iA) < 0.0005 && Math.abs(r.iB) < 0.0005, bad = r.inside ? !r.trips : r.rel > 0.0005;
+  var how = none ? 'No current flows' : fSec(r.iA) + (sum ? ' + ' : ' − ') + fSec(r.iB) + ': ' + (r.rel < 0.0005 ? 'the two currents circulate between the transformers' : sum ? 'the two currents add in the relay' : 'only the difference reaches the relay');
+  var o = '<div class="bench-read">' + bigRead('Current in the relay', fSec(r.rel).replace(' A', ''), 'A', how) +
+    '<div class="read-side"><span class="read-l">Circulating between the transformers</span><span class="read-t">' + fSec(r.circ) + '</span>' +
+    '<span class="read-l gap">Setting you chose, ' + b.dt + ' % of ' + b.ds + ' A = ' + fSec(r.set) + '</span><span class="read-t' + (bad ? ' warn' : '') + '">' + polarWord(b, r) + '</span></div></div>';
+  o += '<p class="eq"><span>secondary current = primary current ÷ ' + fSig(r.n) + '</span><span>relay current = the sum of the currents that flow towards it</span></p>';
+  o += '<div class="pol-fig">' + polarDraw(b, r) + '</div>';
+  o += '<div class="tbl kv"><table><caption>One half-cycle, ideal transformers of ' + b.dr + '/' + b.ds + ' A</caption><tbody>' + kvRows([
+    ['Primary current entering the zone at end A', r.pA + ' A'],
+    ['Primary current entering the zone at end B', (r.pB < 0 ? '−' : '') + Math.abs(r.pB) + ' A' + (r.pB < 0 ? ' <small>(it leaves there)</small>' : '')],
+    ['Secondary current of A towards the relay', (r.iA < -0.0005 ? '−' : '') + fSec(r.iA) + (b.da === 'rev' ? ' <small>(reversed)</small>' : '')],
+    ['Secondary current of B towards the relay', (r.iB < -0.0005 ? '−' : '') + fSec(r.iB) + (b.db === 'rev' ? ' <small>(reversed)</small>' : '')],
+    ['Current in the relay', fSec(r.rel) + (r.times > 0.0005 ? ' <small>(' + fSig(r.times) + ' × the larger secondary current)</small>' : '')],
+    ['Circulating between the transformers', fSec(r.circ)]
+  ]) + '</tbody></table></div>';
+  return o;
+}
+function bPolar(data, b, ctx, page) {
+  var s = ctx.bench || benchDefaults(), inside = s.dm === 'inside';
+  var wired = [['ok', 'As marked'], ['rev', 'Reversed']];
+  return '<section class="sec tight"><div class="wrap">' + toolCrumbs(data, b, page) + '<div class="tool" id="tool-polar">' + toolHead(data, b, ctx, 'IEC 61869-2', page) +
+    '<div class="tool-grid"><form class="controls" autocomplete="off">' +
+    '<fieldset class="grp"><legend>The primary current</legend><div><span class="ctl-l">What it is</span>' +
+    benchPick(s, 'dm', [['through', 'Load or outside fault'], ['inside', 'Fault inside the zone']], 'n2 txt') + '</div>' +
+    benchSlider(s, 'dp', inside ? 'Entering the zone at end A' : 'Passing through the zone') + (inside ? benchSlider(s, 'dq', 'Entering the zone at end B') : '') + '</fieldset>' +
+    '<fieldset class="grp"><legend>The two current transformers</legend>' + benchSlider(s, 'dr', 'Rated primary current') +
+    '<div><span class="ctl-l">Rated secondary current</span>' + benchPick(s, 'ds', [['1', '1 A'], ['5', '5 A']], 'n2 txt') + '</div>' +
+    '<div><span class="ctl-l">Transformer at end A</span>' + benchPick(s, 'da', wired, 'n2 txt') + '</div>' +
+    '<div><span class="ctl-l">Transformer at end B</span>' + benchPick(s, 'db', wired, 'n2 txt') + '</div></fieldset>' +
+    '<fieldset class="grp"><legend>The relay</legend>' + benchSlider(s, 'dt', 'A setting you choose, in % of rated secondary current') + '</fieldset>' +
+    benchReset('polar', 'Reset to the starting values') + '</form><div class="tool-out" id="polar-out" aria-live="polite">' + polarOut(s) + '</div></div>' +
+    listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+BENCH_OUTS.polar = [['polar-out', polarOut]];
+
+/* The starting texts of the three tools. They are content, so the owner can change them. */
+BENCH_TEXT.sheath = {
+  eyebrow: 'IEC 60287-1-1:2023 · 3.2, 5.3.2 · formula as printed in the 2006 edition',
+  title: 'The sheath voltage of single-point bonding',
+  text: 'Earth the metal sheaths at one point only and no current can circulate in them. A voltage stands at the open end instead, and it grows with the load current and with the length. Set the cables and the section, and read it.',
+  notes: [
+    'IEC 60287-1-1:2023 lists the quantities (3.2): X, the reactance of sheath per unit length of the cable, for two-core cables and three-core cables in trefoil; s, the axial separation of conductors; d, the mean diameter of sheath or screen; I, the current in one conductor (RMS value).',
+    'The formula X = 2ω × 10⁻⁷ × ln(2s ÷ d) Ω/m, with ω = 2πf, is printed in the 2006 edition under the heading "Two single-core cables, and three single-core cables (in trefoil formation), sheaths bonded at both ends of an electrical section". In the 2023 edition the clause with that heading is 5.3.2.',
+    'The voltage along a sheath that is earthed at one point only is I × X for each metre. That is circuit theory for balanced currents in trefoil, not text of the standard. It is measured from the earthed point, so it is largest at the open end.',
+    'Earthed at the middle, each half is a section of its own: the open ends are half as far away, and the voltage there is half. That is arithmetic.',
+    'The fault value is the same arithmetic with a balanced three-phase fault current. During an earth fault the voltage depends on the path by which the current returns: this bench does not calculate it.',
+    'The limit is a value you choose: this bench takes none from a standard. Flat formation is not calculated here: the standard lists other reactances for it, X1 and Xm.'
+  ]
+};
+BENCH_TEXT.plate = {
+  eyebrow: 'IEC 61869-2:2012 · 5.202, 5.5.201, 5.6.202.2, Table 205, 3.4.207 to 3.4.209',
+  title: 'What a protection CT nameplate promises',
+  text: 'Ratio, rated output and accuracy class: three promises on the plate, all made with the rated burden connected. Set the nameplate, then the burden you really connect, and see how far the same core reaches.',
+  notes: [
+    'Standard values in IEC 61869-2: rated secondary currents of 1 A and 5 A (5.202); rated outputs of 2.5, 5, 10, 15 and 30 VA, and values above 30 VA may be selected (5.5.201); accuracy limit factors of 5, 10, 15, 20 and 30, and the classes 5P and 10P (5.6.202.2).',
+    'A class is named by the highest permissible composite error in per cent, the letter P and the accuracy limit factor. Table 205: for class 5P a ratio error of 1 % and a phase displacement of 60 minutes at rated primary current, and a composite error of 5 % at the rated accuracy limit primary current; for class 10P a ratio error of 3 % and a composite error of 10 %.',
+    'Rated accuracy limit primary current (3.4.207): the primary current up to which the transformer meets the requirements for composite error. Accuracy limit factor (3.4.208): the ratio of that current to the rated primary current.',
+    'Secondary limiting e.m.f. (3.4.209): the accuracy limit factor, times the rated secondary current, times the vectorial sum of the rated burden and the impedance of the secondary winding. For a resistive burden that is ALF × Isr × (Rct + Rb). Rct is the d.c. resistance of the secondary winding, corrected to 75 °C or another specified temperature (3.4.202).',
+    'The effective factor is arithmetic on that definition and an engineering approximation, not text of the standard: the same e.m.f., divided by the rated secondary current and by the loop you connect. Burdens are taken as resistive and the exciting current is neglected.',
+    'Ohms from volt-amperes, burden = VA ÷ I², is arithmetic. This bench gives the requirements of no protection scheme.'
+  ]
+};
+BENCH_TEXT.polar = {
+  eyebrow: 'IEC 61869-2:2012 · 6.13.201, Table 208',
+  title: 'One reversed CT in a differential zone',
+  text: 'Two current transformers guard a zone. Wired as marked, their secondary currents circulate between them for any current that only passes through. Turn one round and the same currents add in the relay. Try a load, a fault outside and a fault inside.',
+  notes: [
+    'Terminal markings (IEC 61869-2, 6.13.201) identify the primary and secondary windings, the winding sections, the relative polarities and the intermediate taps. Table 208 shows P1 and P2 on the primary and S1 and S2 on the secondary of a single-ratio transformer.',
+    'Polarity (6.13.201.4): the terminals marked P1, S1 and C1 have the same polarity at the same instant. In circuit terms: when the primary current enters at P1, the secondary current leaves at S1 into the circuit connected to it.',
+    'Everything else here is Kirchhoff\'s current law on one half-cycle, with ideal transformers of equal ratio: the relay carries the sum of the secondary currents that flow towards it. That is arithmetic, not text of the standard.',
+    'The drawing has P1 facing away from the zone at both ends, with like terminals joined. The same circuit can be drawn with P1 on the same side at both ends and S1 of one transformer joined to S2 of the other: the episode draws it that way.',
+    'With both transformers reversed the pair is balanced again: it is one reversed transformer that upsets the relay. With one reversed, a fault inside the zone that is fed equally from both ends shows the relay nothing.',
+    'The setting is a value you choose: this bench takes none from a standard, and it leaves out the bias of a real relay. A power transformer inside the zone would add its ratio and its connection symbol: not calculated here.'
+  ]
+};
 
 /* ---------- Studio: the owner's editing area ----------
    Every field writes into the draft copy of the content. "Publish changes" rebuilds the page
@@ -2691,12 +3060,8 @@ function updateBench(kind) {
     picks[i].classList.toggle('on', on);
     picks[i].setAttribute('aria-pressed', on ? 'true' : 'false');
   }
-  if (kind === 'charge') { o = $('charge-out'); if (o) o.innerHTML = chargeOut(b); }
-  if (kind === 'pd') {
-    o = $('pd-out-a'); if (o) o.innerHTML = pdOutA(b);
-    o = $('pd-out-b'); if (o) o.innerHTML = pdOutB(b);
-    o = $('pd-out-c'); if (o) o.innerHTML = pdOutC(b);
-  }
+  (BENCH_OUTS[kind] || []).forEach(function (p) { o = $(p[0]); if (o) o.innerHTML = p[1](b); });
+  if (BENCH_AFTER[kind]) BENCH_AFTER[kind](b);
 }
 /* A chart drawn for a wide screen is drawn again on a narrow one, and the other way round. */
 function redrawCharts() {
@@ -2704,8 +3069,7 @@ function redrawCharts() {
   var outs = document.querySelectorAll('.tool-out'), i;
   for (i = 0; i < outs.length; i++) outs[i].setAttribute('aria-live', 'off');
   if ($('curve-out')) updateCurve();
-  if ($('charge-out')) updateBench('charge');
-  if ($('pd-out-c')) updateBench('pd');
+  Object.keys(BENCH_OUTS).forEach(function (k) { if ($(BENCH_OUTS[k][0][0])) updateBench(k); });
   setTimeout(function () { for (var j = 0; j < outs.length; j++) outs[j].setAttribute('aria-live', 'polite'); }, 400);
 }
 function updateClock() {
@@ -3426,8 +3790,9 @@ function onClick(e) {
       var bnKey = el.getAttribute('data-key'), bnVal = benchValue(bnKey, id);
       if (bnVal === null) break;
       S.bench[bnKey] = bnVal;
-      /* the time slider ends at one period, so it is drawn again when the frequency changes */
-      if (bnKey === 'pf') { S.bench.pt = Math.min(S.bench.pt, Math.floor(pdPeriod(S.bench) * 10) / 10); renderAll(true); }
+      benchFix(S.bench);
+      /* some choices change the sliders themselves (the time slider ends at one period): the tool is then drawn again */
+      if (BENCH_REDRAW[bnKey]) renderAll(true);
       else updateBench(toolOfKey(bnKey));
       break;
     case 'bench-reset':
@@ -3467,6 +3832,7 @@ function onInput(e) {
     var bKey = bk.replace(/^bench-/, ''), bVal = benchValue(bKey, t.value);
     if (bVal !== null) {
       S.bench[bKey] = bVal;
+      benchFix(S.bench);
       if (toolOfKey(bKey) === 'curve') updateCurve(); else updateBench(toolOfKey(bKey));
     }
     return;
@@ -3832,7 +4198,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     buildDocument: buildDocument, normalize: normalize, validate: validate, fnv: fnv, parseRoute: parseRoute, renderShell: renderShell,
     parseRef: parseRef, refIndex: refIndex, parseChapters: parseChapters, chaptersText: chaptersText, opTime: opTime, tolMult: tolMult,
-    chargeCalc: chargeCalc, pdCalc: pdCalc, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
+    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
     toolPages: toolPages, toolEpisode: toolEpisode, toolOfVideo: toolOfVideo, toolHref: toolHref, TOOL_KINDS: TOOL_KINDS, TOOL_EP: TOOL_EP, SHARE_TO: SHARE_TO,
     parseSymbol: parseSymbol, parseTime: parseTime, fmtTime: fmtTime, slugify: slugify, siteStats: siteStats, filterVideos: filterVideos,
     libraryVideos: libraryVideos, newBlock: newBlock, BLOCKS: BLOCKS, fill: fill, hrefOf: hrefOf, accentVars: accentVars,
