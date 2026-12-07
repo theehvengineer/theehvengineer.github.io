@@ -152,11 +152,12 @@ function bayGlyph(cls) {
    Schema 2: the site is a list of pages, each page a list of sections ("blocks").
    Everything a visitor reads lives in this data, so the Studio can change all of it. */
 var AREA_COLORS = { blue: 'var(--blue)', orange: 'var(--orange)', green: 'var(--green)', yellow: 'var(--yellow)', red: 'var(--red)' };
-var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge'];
+var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd'];
 var MOTIF_NAMES = {
   bay: 'Feeder bay (general)', curve: 'Inverse-time curves', clock: 'Clock number', knee: 'Excitation curve',
   spike: 'Voltage spikes', plate: 'CT nameplate', ramp: 'Voltage along a cable', links: 'Link box',
-  diff: 'Differential zone', polarity: 'CT polarity', gis: 'GIS enclosure', charge: 'Cable capacitance and shunt reactor'
+  diff: 'Differential zone', polarity: 'CT polarity', gis: 'GIS enclosure', charge: 'Cable capacitance and shunt reactor',
+  pd: 'Partial discharge: three capacitors'
 };
 /* Interface wording. Each can be changed under Studio, Site, Wording. */
 var LABELS = {
@@ -702,6 +703,18 @@ function artCharge() {
     '<text class="m-t" x="152" y="42">277 A</text>';
   return out;
 }
+/* A cavity in the insulation drawn as three capacitors between the two terminals: the cavity with its discharge (yellow),
+   the insulation in series with it, and the rest of the insulation in parallel. The two numbers are the episode's assumed example. */
+function artPd() {
+  return '<path class="m-l" d="M198 46H288M198 138H288"/>' +
+    '<path class="m-f" d="M198 46V62M198 70V90M198 112V138M242 46V88M242 96V138"/>' +
+    '<path class="m-l" d="M187 62H209M187 70H209M232 88H252M232 96H252"/>' +
+    '<path class="m-y" d="M184 90H212M184 112H212"/>' +
+    '<path class="m-o" d="M201 93L195 99L202 102L196 109"/>' +
+    '<circle class="m-sf" cx="288" cy="46" r="3.5"/><circle class="m-sf" cx="288" cy="138" r="3.5"/>' +
+    '<text class="m-t m-ty" x="176" y="105" text-anchor="end">110 pC</text>' +
+    '<text class="m-t" x="288" y="96" text-anchor="middle">10 pC</text>';
+}
 function artBay() {
   var out = '<rect class="m-yf" x="150" y="38" width="156" height="5"/>';
   [182, 228, 274].forEach(function (x) {
@@ -711,7 +724,7 @@ function artBay() {
   });
   return out;
 }
-var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge };
+var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd };
 function motifArt(name) { return (ART[name] || artBay)(); }
 
 /* ---------- the home page drawing: the three areas as feeder bays on a 380 kV busbar ---------- */
