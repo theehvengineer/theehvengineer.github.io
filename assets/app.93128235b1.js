@@ -138,6 +138,8 @@ var ICON = {
   file: ico('<path d="M7 3.5h7l4 4V20.5H7zM14 3.5v4h4"' + S_ATTR + '/>'),
   close: ico('<path d="M6 6l12 12M18 6L6 18"' + S_ATTR + '/>'),
   install: ico('<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"' + S_ATTR + '/>'),
+  share: ico('<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M6 12H5v8h14v-8h-1"' + S_ATTR + '/>'),
+  link: ico('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"' + S_ATTR + '/>'),
   clock: ico('<circle cx="12" cy="12" r="8"' + S_ATTR + '/><path d="M12 7.5V12l3 2"' + S_ATTR + '/>'),
   eye: ico('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"' + S_ATTR + '/><circle cx="12" cy="12" r="2.5"' + S_ATTR + '/>')
 };
@@ -175,6 +177,8 @@ var LABELS = {
   ytNote: 'This episode plays on YouTube, in a new tab.', loadFail: 'The video could not be loaded here.',
   ytStart: 'Press play: the video starts at {time}.',
   views: '{n} views', viewsOne: '1 view', visitors: '{n} visitors', visitorsOne: '1 visitor',
+  share: 'Share', shareTitle: 'Share this page', shareCopy: 'Copy link', shareCopied: 'Link copied', shareWith: 'Or send it with', shareMore: 'More apps',
+  shareBench: 'interactive bench', benchWord: 'Bench', benchOpen: 'Open the bench', benchFor: 'Bench for episode {no}', benchTry: 'Try it yourself on the bench',
   appGet: 'Get the app', appShort: 'App', appTitle: 'The Academy on your phone',
   appIntro: 'Free, and no app store is needed. The Academy gets its own icon on your home screen and opens full screen, like any other app.',
   appInstall: 'Install now', appOnIos: 'iPhone or iPad', appOnAndroid: 'Android phone or tablet', appOnDesktop: 'Computer', appOther: 'Other devices',
@@ -248,9 +252,16 @@ var BLOCKS = {
   links: { name: 'Follow and contact', about: 'Buttons to your channels, and your email address.', f: { eyebrow: 's', title: 's', text: 's' } },
   curve: { name: 'Tool: inverse-time curve', about: 'The interactive overcurrent curve of IEC 60255-151.', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   clock: { name: 'Tool: clock number', about: 'The interactive connection symbol of IEC 60076-1.', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  charge: { name: 'Tool: cable charging current', about: 'The charging current of a cable and the shunt reactor that compensates it (IEC 60287-1-1 and IEC 60076-6).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  pd: { name: 'Tool: apparent charge', about: 'What a partial discharge reading in picocoulombs measures (IEC 60270).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  tools: { name: 'Bench index', about: 'One card for every interactive tool on the site, with a link to its page.', f: { eyebrow: 's', title: 's' } },
   standards: { name: 'Standards index', about: 'Every document the videos cite, with the episodes that cite it.', f: { note: 's' } }
 };
-var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock'];
+var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'tools'];
+/* The interactive tools. Each one is a kind of section. The episode it belongs to and the drawing on its card are fixed here. */
+var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd'];
+var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19 };
+var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd' };
 function normButtons(x, strict) {
   var out = arr(x).map(function (b) { b = obj(b); return { label: str(b.label), to: str(b.to).trim(), pri: !!b.pri }; });
   return strict ? out.filter(function (b) { return b.label.trim(); }) : out;
@@ -323,6 +334,9 @@ function newBlock(type) {
     links: { eyebrow: 'Follow and contact', title: 'Where to find the academy', text: '' },
     curve: clone(BENCH_TEXT.curve),
     clock: clone(BENCH_TEXT.clock),
+    charge: clone(BENCH_TEXT.charge),
+    pd: clone(BENCH_TEXT.pd),
+    tools: { eyebrow: '', title: '' },
     standards: { note: '' }
   }[type] || {};
   seed.type = BLOCKS[type] ? type : 'text';
@@ -474,6 +488,36 @@ function areaHref(data, page, areaId) {
   return MODE.path ? pageHref(data, page) + '?area=' + encodeURIComponent(areaId) : pageHref(data, page) + '-' + areaId;
 }
 function epNo(v) { return v.no == null ? '' : '#' + (v.no < 10 ? '0' : '') + v.no; }
+/* Every tool on the site, with the page it is on: newest episode first. */
+function toolPages(data) {
+  var out = [];
+  realPages(data).forEach(function (p) {
+    var seen = {};
+    p.blocks.forEach(function (b) {
+      if (b.hidden || TOOL_KINDS.indexOf(b.type) < 0 || seen[b.type]) return;
+      seen[b.type] = 1;
+      if (!out.some(function (t) { return t.kind === b.type; })) out.push({ page: p, block: b, kind: b.type });
+    });
+  });
+  return out.sort(function (a, b) { return TOOL_EP[b.kind] - TOOL_EP[a.kind]; });
+}
+function toolEpisode(data, kind) {
+  var lib = libraryVideos(data);
+  for (var i = 0; i < lib.length; i++) if (lib[i].no === TOOL_EP[kind]) return lib[i];
+  return null;
+}
+/* The tool that belongs to a video, with the page it is on. */
+function toolOfVideo(data, v) {
+  var list = toolPages(data);
+  for (var i = 0; i < list.length; i++) if (TOOL_EP[list[i].kind] === v.no) return list[i];
+  return null;
+}
+/* The page that lists the tools, if there is one. */
+function toolIndexPage(data) {
+  var pages = realPages(data);
+  for (var i = 0; i < pages.length; i++) if (pages[i].blocks.some(function (b) { return b.type === 'tools' && !b.hidden; })) return pages[i];
+  return null;
+}
 function epHref(v) { return MODE.path ? MODE.base + 'watch/' + v.slug + '/' : '#v-' + v.slug; }
 function hasMedia(v) { return !!(blobUrl(v.media.file) || safeUrl(v.links.youtube)); }
 /* Where a button goes: the latest episode, one of the pages, or a web address. */
@@ -548,9 +592,9 @@ function fill(text, data) {
   var lib = libraryVideos(data);
   var vals = {
     episodes: lib.length, runtime: fmtRuntime(lib), documents: refIndex(data).length, areas: data.areas.length,
-    year: (str(data.updated).match(/^\d{4}/) || ['2026'])[0]
+    year: (str(data.updated).match(/^\d{4}/) || ['2026'])[0], tools: toolPages(data).length
   };
-  return text.replace(/\{(episodes|runtime|documents|areas|year)\}/g, function (m, k) { return vals[k]; });
+  return text.replace(/\{(episodes|runtime|documents|areas|year|tools)\}/g, function (m, k) { return vals[k]; });
 }
 
 /* ---------- chapters as text ("0:00 Title" per line, the same list YouTube takes) ---------- */
@@ -942,6 +986,40 @@ function renderFoot(data, ctx) {
     '</div></footer>';
 }
 
+/* ---------- sharing a video or a bench (public website only) ---------- */
+var SHARE_TO = [
+  ['WhatsApp', function (u, t) { return 'https://wa.me/?text=' + encodeURIComponent(t + ' ' + u); }],
+  ['LinkedIn', function (u) { return 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(u); }],
+  ['X', function (u, t) { return 'https://x.com/intent/tweet?text=' + encodeURIComponent(t) + '&url=' + encodeURIComponent(u); }],
+  ['Facebook', function (u) { return 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(u); }],
+  ['Telegram', function (u, t) { return 'https://t.me/share/url?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent(t); }],
+  ['Email', function (u, t) { return 'mailto:?subject=' + encodeURIComponent(t) + '&body=' + encodeURIComponent(t + '\n' + u); }]
+];
+/* kind: 'video' or 'tool'. For a tool, id is its kind, so that the link can carry the visitor's settings. */
+function shareButton(data, kind, id, title) {
+  if (!MODE.path) return '';
+  return '<button type="button" class="btn sm share-btn" data-act="share" data-kind="' + kind + '" data-id="' + esc(id) + '" data-title="' + esc(title) + '" aria-haspopup="dialog">' +
+    ICON.share + '<span>' + esc(L(data, 'share')) + '</span></button>';
+}
+/* st: { title, url, copied, more: the device has its own list of apps to share with } */
+function shareModal(data, st) {
+  return '<div class="modal app-modal" data-act="share-close"><div class="modal-in app-box share-box" role="dialog" aria-modal="true" aria-labelledby="share-h" tabindex="-1">' +
+    '<header class="drawer-h"><div><p class="eyebrow">' + esc(L(data, 'shareTitle')) + '</p><h2 id="share-h">' + esc(st.title) + '</h2></div>' +
+    '<button type="button" class="btn sm" data-act="share-close" aria-label="' + esc(L(data, 'appClose')) + '">' + ICON.close + '</button></header>' +
+    '<div class="app-b"><div class="share-link"><input type="text" id="share-url" readonly value="' + esc(st.url) + '" aria-label="' + esc(L(data, 'shareCopy')) + '">' +
+    '<button type="button" class="btn pri" data-act="share-copy">' + (st.copied ? ICON.check + '<span role="status">' + esc(L(data, 'shareCopied')) + '</span>' : ICON.link + '<span>' + esc(L(data, 'shareCopy')) + '</span>') + '</button></div>' +
+    '<p class="share-l">' + esc(L(data, 'shareWith')) + '</p><div class="share-to">' +
+    SHARE_TO.map(function (s) { return '<a class="btn" href="' + esc(s[1](st.url, st.title)) + '" target="_blank" rel="noopener">' + s[0] + '</a>'; }).join('') +
+    (st.more ? '<button type="button" class="btn" data-act="share-more">' + esc(L(data, 'shareMore')) + '</button>' : '') + '</div></div></div></div>';
+}
+/* On a video's page: the way to its bench, when the site has one for that episode. */
+function benchCta(data, v) {
+  var t = toolOfVideo(data, v);
+  if (!t) return '';
+  return '<a class="bench-cta" href="' + toolHref(data, t) + '"><span class="bench-cta-art"><svg viewBox="65 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' + motifArt(TOOL_ART[t.kind]) + '</svg></span>' +
+    '<span class="bench-cta-b"><span class="eyebrow">' + esc(L(data, 'benchTry')) + '</span><strong>' + esc(t.block.title) + '</strong></span>' + ICON.arrow + '</a>';
+}
+
 /* ---------- the site as an app on the home screen (public website only) ---------- */
 function appButton(data) {
   /* phones show the short word, so that the button stays on the row of the site's name */
@@ -1155,7 +1233,9 @@ function bStandards(data, b, ctx) {
 var RENDER = {
   hero: bHero, head: bHead, text: bText, latest: bLatest, videos: bVideos, library: bLibrary, promo: bPromo, cta: bCta, band: bBand,
   cards: bCards, image: bImage, presenter: bPresenter, areas: bAreas, links: bLinks, standards: bStandards,
-  curve: function (data, b, ctx) { return bCurve(data, b, ctx); }, clock: function (data, b, ctx) { return bClock(data, b, ctx); }
+  curve: function (data, b, ctx, page) { return bCurve(data, b, ctx, page); }, clock: function (data, b, ctx, page) { return bClock(data, b, ctx, page); },
+  charge: function (data, b, ctx, page) { return bCharge(data, b, ctx, page); }, pd: function (data, b, ctx, page) { return bPd(data, b, ctx, page); },
+  tools: function (data, b, ctx, page) { return bTools(data, b, ctx, page); }
 };
 /* The bar the owner sees on each section in edit mode. */
 function blockBar(page, b, i) {
@@ -1262,8 +1342,9 @@ function viewWatch(data, v, ctx) {
   o += '<header class="watch-head"><p class="meta">' + areaSq(data, v.area) + '<span>' + (epNo(v) ? (data.site.series ? esc(data.site.series) + ' ' : esc(L(data, 'episodeWord')) + ' ') + epNo(v) : esc(L(data, 'episodeWord'))) + '</span>' +
     (a ? '<i>·</i><span>' + esc(a.name) + '</span>' : '') + (v.date ? '<i>·</i><span>' + fmtDate(v.date) + '</span>' : '') + (v.duration ? '<i>·</i><span>' + esc(v.duration) + '</span>' : '') + countSlot('video-' + v.id, 'views', true) + '</p>' +
     tx(ctx, 'h1', '', V + 'title', v.title, { ph: 'Video title' }) + tx(ctx, 'p', 'lead', V + 'summary', v.summary, { ph: 'One or two sentences about this video' }) +
-    '<div class="btns"><button class="btn seen-btn" type="button" data-act="toggle-seen" data-id="' + esc(v.id) + '" aria-pressed="false">' + ICON.check + '<span>' + esc(L(data, 'markSeen')) + '</span></button>' + watchLinks(v) + '</div>' +
-    (v.tags.length ? '<p class="tags">' + v.tags.map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('') + '</p>' : '') + '</header>';
+    '<div class="btns"><button class="btn seen-btn" type="button" data-act="toggle-seen" data-id="' + esc(v.id) + '" aria-pressed="false">' + ICON.check + '<span>' + esc(L(data, 'markSeen')) + '</span></button>' +
+    shareButton(data, 'video', v.id, (epNo(v) ? (data.site.series ? data.site.series + ' ' : '') + epNo(v) + ': ' : '') + v.title) + watchLinks(v) + '</div>' +
+    (v.tags.length ? '<p class="tags">' + v.tags.map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('') + '</p>' : '') + benchCta(data, v) + '</header>';
   o += '<div class="nextup" id="nextup" hidden>' + (next ? '<p class="eyebrow">' + esc(L(data, 'upNext')) + '</p>' + epRow(data, next) : '<p class="eyebrow">' + esc(L(data, 'upToDate')) + '</p><p>' + esc(L(data, 'upToDateText')) + '</p>') + '</div>';
   if (v.points.length || ctx.edit) o += '<section class="block">' + labelHead(ctx, data, 'inEpisode') + listEd(ctx, 'ul', 'points', V + 'points', v.points, 'A point') + '</section>';
   if (v.refs.length || v.note || ctx.edit) {
@@ -1323,10 +1404,19 @@ function fmtSec(t) {
   return t >= 100 ? t.toFixed(0) : t >= 10 ? t.toFixed(2) : t.toFixed(t < 0.1 ? 3 : 2);
 }
 function tidy(x) { return String(parseFloat((+x).toFixed(2))); }
-function benchDefaults() { return { curve: 'A', tms: 1, m: 10, err: 5, sym: 'Dyn11' }; }
+/* The starting values of every tool: the examples of the episodes. The numbers are listed in BENCH_NUM. */
+function benchDefaults() {
+  var b = { curve: 'A', sym: 'Dyn11', cf: '50', cp: 'supply', pf: '50' };
+  Object.keys(BENCH_NUM).forEach(function (k) { b[k] = BENCH_NUM[k][3]; });
+  return b;
+}
+
+/* On a phone a chart is drawn on a narrower canvas, so that its lettering stays readable there.
+   The public website is written out without a screen, with the wide drawing; the page draws the charts again when it opens on a narrow one. */
+function chartNarrow() { return IS_BROWSER && window.innerWidth > 0 && window.innerWidth <= 620; }
 
 function curveChart(b) {
-  var W = 600, H = 380, L = 62, R = 18, T = 16, B = 46, pw = W - L - R, ph = H - T - B;
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 340 : 380, L = nar ? 50 : 62, R = nar ? 12 : 18, T = 16, B = 46, pw = W - L - R, ph = H - T - B;
   var yMin = -2, yMax = 2; /* decades: 0.01 s to 100 s */
   function X(m) { return L + (Math.log(m / 2) / Math.LN10) * pw; }
   function Y(t) { var d = Math.log(Math.max(t, 1e-6)) / Math.LN10; d = Math.max(yMin, Math.min(yMax, d)); return T + (yMax - d) / (yMax - yMin) * ph; }
@@ -1482,15 +1572,19 @@ function videoCiting(data, base) {
   }
   return null;
 }
-function toolHead(data, b, ctx, base) {
-  var P = 'block:' + b.id + ':', ep = videoCiting(data, base);
+function toolHead(data, b, ctx, base, page) {
+  var P = 'block:' + b.id + ':', ep = toolEpisode(data, b.type) || videoCiting(data, base);
+  /* on a page of its own, the tool carries the page's main heading */
+  var main = !!page && !page.blocks.some(function (x) { return !x.hidden && (x.type === 'head' || x.type === 'hero'); }) &&
+    page.blocks.filter(function (x) { return !x.hidden && TOOL_KINDS.indexOf(x.type) > -1; })[0] === b;
   return '<header class="tool-head"><div>' + tx(ctx, 'p', 'eyebrow', P + 'eyebrow', b.eyebrow, { ph: 'Standard and clauses' }) +
-    tx(ctx, 'h2', '', P + 'title', b.title, { ph: 'Heading' }) + tx(ctx, 'p', 'tool-p', P + 'text', b.text, { ph: 'Introduction' }) + '</div>' +
-    (ep ? '<a class="btn sm" href="' + epHref(ep) + '">' + ICON.play + 'Watch episode ' + epNo(ep) + '</a>' : '') + '</header>';
+    tx(ctx, main ? 'h1' : 'h2', '', P + 'title', b.title, { ph: 'Heading' }) + tx(ctx, 'p', 'tool-p', P + 'text', b.text, { ph: 'Introduction' }) + '</div>' +
+    '<div class="tool-acts">' + (ep ? '<a class="btn sm" href="' + epHref(ep) + '">' + ICON.play + 'Watch episode ' + epNo(ep) + '</a>' : '') +
+    shareButton(data, 'tool', b.type, b.title + ' · ' + L(data, 'shareBench')) + '</div></header>';
 }
-function bCurve(data, b, ctx) {
+function bCurve(data, b, ctx, page) {
   var s = ctx.bench || benchDefaults();
-  return '<section class="sec tight"><div class="wrap"><div class="tool" id="tool-curve">' + toolHead(data, b, ctx, 'IEC 60255-151') +
+  return '<section class="sec tight"><div class="wrap">' + toolCrumbs(data, b, page) + '<div class="tool" id="tool-curve">' + toolHead(data, b, ctx, 'IEC 60255-151', page) +
     '<div class="tool-grid"><form class="controls" id="curve-controls" autocomplete="off">' +
     '<fieldset><legend>Curve</legend><div class="seg">' + CURVE_IDS.map(function (id) {
       return '<button type="button" class="seg-b' + (s.curve === id ? ' on' : '') + '" data-act="bench-curve" data-id="' + id + '" aria-pressed="' + (s.curve === id) + '" title="' + CURVES[id].name + '">' + id + '</button>';
@@ -1502,13 +1596,324 @@ function bCurve(data, b, ctx) {
     '</form><div class="tool-out" id="curve-out" aria-live="polite">' + curveOut(s) + '</div></div>' +
     listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
 }
-function bClock(data, b, ctx) {
+function bClock(data, b, ctx, page) {
   var s = ctx.bench || benchDefaults();
-  return '<section class="sec tight"><div class="wrap"><div class="tool" id="tool-clock">' + toolHead(data, b, ctx, 'IEC 60076-1') +
+  return '<section class="sec tight"><div class="wrap">' + toolCrumbs(data, b, page) + '<div class="tool" id="tool-clock">' + toolHead(data, b, ctx, 'IEC 60076-1', page) +
     '<div class="controls wide"><fieldset><legend>Examples printed in the standard (7.1.5)</legend><div class="chips" id="sym-ex">' + symButtons(['Dyn11', 'YNd11', 'YNyn0d5', 'YNa0d11'], s.sym) + '</div></fieldset>' +
     '<fieldset><legend>Common connections (Annex D, Figure D.1)</legend><div class="chips" id="sym-common">' + symButtons(SYM_COMMON, s.sym) + '</div></fieldset></div>' +
     '<div class="tool-out" id="clock-out" aria-live="polite">' + clockOut(s) + '</div>' +
     listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+
+/* ---------- the bench, continued: the tools for episodes 18 and 19, the bench index, and settings in a shared link ----------
+   Charging current: IEC 60287-1-1:2023, 3.2 (symbols) and 5.2 (dielectric loss); Table 3 of the 2006 edition (relative permittivity 2.5);
+   IEC 60076-6:2007, 3.1.1, 7.3.3 and 7.9.2. The capacitance of a coaxial capacitor, the charging current and the currents along the
+   cable are physics and arithmetic on the standard's symbols.
+   Apparent charge: IEC 60270:2025, 3.3.1 with note 1, 3.12, 4.1 and 3.3.4. The three capacitors are an illustration with assumed
+   values, not text of the standard.
+   Every statement was confirmed for episodes 18 and 19 (see the Week 3 fact-check tables). A new tool follows the same rule. */
+
+/* Every adjustable number of the benches: least, most, step, starting value. The short names are also the names in a shared link. */
+var BENCH_NUM = {
+  m: [2, 20, 0.1, 10], tms: [0.05, 1.5, 0.05, 1], err: [1, 10, 0.5, 5],
+  cu: [66, 550, 1, 380], cl: [0.5, 100, 0.5, 20], ce: [2, 4, 0.1, 2.5], cd: [10, 80, 1, 50], cw: [5, 40, 0.5, 25], ct: [1, 100, 1, 10], ck: [0, 150, 1, 100],
+  pq: [1, 1000, 1, 110], pn: [1, 100, 1, 10], p0: [1, 500, 1, 10], pa: [1, 500, 1, 50], pr: [0, 500, 1, 50], pt: [0, 20, 0.1, 5]
+};
+var BENCH_PICK = { curve: CURVE_IDS, cf: ['50', '60'], cp: ['supply', 'both', 'far'], pf: ['50', '60'] };
+var TOOL_KEYS = { curve: ['curve', 'tms', 'm', 'err'], clock: ['sym'], charge: ['cu', 'cf', 'cl', 'ce', 'cd', 'cw', 'ct', 'ck', 'cp'], pd: ['pq', 'pn', 'p0', 'pa', 'pr', 'pf', 'pt'] };
+function toolOfKey(key) {
+  for (var k in TOOL_KEYS) if (TOOL_KEYS[k].indexOf(key) > -1) return k;
+  return '';
+}
+/* A value for one setting, brought inside its limits; null when it is not a value this setting can take. */
+function benchValue(key, val) {
+  var r = BENCH_NUM[key];
+  if (r) { val = +val; return isFinite(val) ? Math.min(r[1], Math.max(r[0], val)) : null; }
+  if (key === 'sym') return parseSymbol(str(val)) ? str(val) : null;
+  if (BENCH_PICK[key]) return BENCH_PICK[key].indexOf(str(val)) > -1 ? str(val) : null;
+  return null;
+}
+function benchMerge(into, from) {
+  from = obj(from);
+  Object.keys(from).forEach(function (k) { var v = benchValue(k, from[k]); if (v !== null) into[k] = v; });
+  if (into.pt > pdPeriod(into)) into.pt = Math.floor(pdPeriod(into) * 10) / 10;
+  return into;
+}
+/* The settings of one tool that differ from the starting values, as the end of a link: "cl=35&ck=50". */
+function benchQuery(kind, b) {
+  var d = benchDefaults(), out = [];
+  (TOOL_KEYS[kind] || []).forEach(function (k) { if (String(b[k]) !== String(d[k])) out.push(k + '=' + encodeURIComponent(b[k])); });
+  return out.join('&');
+}
+function benchFromQuery(search, b) {
+  var got = {};
+  str(search).replace(/^\?/, '').split('&').forEach(function (p) {
+    var i = p.indexOf('=');
+    if (i < 1) return;
+    try { got[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1)); } catch (e) { /* not a setting */ }
+  });
+  return benchMerge(b, got);
+}
+/* a current without its sign: 277, 13.8, 2.41 */
+function fAmp(x) { if (!isFinite(x)) return '–'; var a = Math.abs(x); return String(parseFloat(a.toFixed(a >= 100 ? 0 : a >= 10 ? 1 : 2))); }
+/* about three figures, without empty decimals: 182, 10, 5.24, 0.2 */
+function fSig(x) { if (!isFinite(x)) return '–'; var a = Math.abs(x); return a === 0 ? '0' : a < 1 ? String(parseFloat(x.toPrecision(3))) : String(parseFloat(x.toFixed(a >= 100 ? 0 : a >= 10 ? 1 : 2))); }
+/* a symbol inside a label that is set in capitals: it keeps its own letters (δ must not become Δ) */
+function sy(html) { return '<span class="sym">' + html + '</span>'; }
+/* What each slider shows beside its name. */
+var BENCH_SHOW = {
+  cu: function (b) { return b.cu + ' kV'; }, cl: function (b) { return tidy(b.cl) + ' km'; }, ce: function (b) { return num(b.ce, 1); },
+  cd: function (b) { return b.cd + ' mm'; }, cw: function (b) { return tidy(b.cw) + ' mm'; }, ct: function (b) { return (b.ct / 10000).toFixed(4); },
+  ck: function (b) { return b.ck + ' %'; },
+  pq: function (b) { return b.pq + ' pC'; }, pn: function (b) { return b.pn + ' ×'; }, p0: function (b) { return b.p0 + ' pC'; },
+  pa: function (b) { return b.pa + ' units'; }, pr: function (b) { return b.pr + ' units'; }, pt: function (b) { return num(b.pt, 1) + ' ms'; }
+};
+function benchSlider(b, key, label, max) {
+  var r = BENCH_NUM[key];
+  return slider('bench-' + key, label, b[key], r[0], max == null ? r[1] : max, r[2], BENCH_SHOW[key](b));
+}
+function benchPick(b, key, items, cls) {
+  return '<div class="seg ' + cls + '">' + items.map(function (it) {
+    var on = String(b[key]) === it[0];
+    return '<button type="button" class="seg-b' + (on ? ' on' : '') + '" data-act="bench-pick" data-key="' + key + '" data-id="' + it[0] + '" aria-pressed="' + on + '">' + it[1] + '</button>';
+  }).join('') + '</div>';
+}
+function benchReset(kind) { return '<div class="btns"><button type="button" class="btn sm" data-act="bench-reset" data-id="' + kind + '">Reset to the episode\'s example</button></div>'; }
+function kvRows(rows) {
+  return rows.map(function (r) { return '<tr><th scope="row">' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join('');
+}
+
+/* ---------- cable charging current and shunt reactor (episode 18) ---------- */
+var EPS0 = 8.8541878128e-12; /* F/m */
+var CHARGE_PLACES = [['supply', 'Supply end'], ['both', 'Half at each end'], ['far', 'Far end']];
+function chargeCalc(b) {
+  var f = +b.cf, w = 2 * Math.PI * f, di = b.cd + 2 * b.cw;
+  var C = 2 * Math.PI * EPS0 * b.ce / Math.log(di / b.cd);      /* F/m: coaxial capacitor */
+  var U0 = b.cu * 1000 / Math.sqrt(3);                          /* V: conductor to screen */
+  var perKm = w * C * U0 * 1000, I = perKm * b.cl;              /* A per km, and A for the length */
+  var Q = 3 * U0 * I / 1e6;                                     /* Mvar, three phases */
+  var Wd = w * C * U0 * U0 * (b.ct / 10000);                    /* W/m in each phase: IEC 60287-1-1, 5.2 */
+  var k = b.ck / 100, Ir = I * k, n = b.cp === 'both' ? 2 : 1;
+  var Is = b.cp === 'supply' ? Ir : b.cp === 'both' ? Ir / 2 : 0, If = Ir - Is;   /* reactor current at the supply end and at the far end */
+  var c0 = I - If, cL = -If;                                    /* current in the cable at its two ends: Kirchhoff, same voltage along the length */
+  var a0 = Math.abs(c0), aL = Math.abs(cL), eps = Math.max(I, 1e-9) * 0.005;
+  return {
+    f: f, di: di, ratio: di / b.cd, C: C, U0: U0, perKm: perKm, I: I, Q: Q, Wd: Wd, WdAll: 3 * Wd * b.cl, k: k, Qr: Q * k, Ir: Ir, n: n,
+    Is: Is, If: If, c0: c0, cL: cL, source: I - Ir, maxCable: Math.max(a0, aL), X: Ir > 0 ? U0 / (Ir / n) : Infinity,
+    where: Math.max(a0, aL) < eps ? '' : Math.abs(a0 - aL) < eps ? 'at both ends' : a0 > aL ? 'at the supply end' : 'at the far end'
+  };
+}
+function chargeProfile(b, r) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 310 : 330, L = nar ? 60 : 70, R = nar ? 16 : 24, T = 26, B = 84, pw = W - L - R, ph = H - T - B;
+  var top = Math.max(r.I, r.maxCable, 1e-9) * 1.22, a0 = Math.abs(r.c0), aL = Math.abs(r.cL);
+  function X(x) { return L + x / b.cl * pw; }
+  function Y(i) { return T + (1 - i / top) * ph; }
+  var zero = r.c0 * r.cL < 0 ? b.cl * r.c0 / (r.c0 - r.cL) : null;
+  var pts = [[0, a0]].concat(zero === null ? [] : [[zero, 0]]).concat([[b.cl, aL]]);
+  var line = pts.map(function (p) { return f1(X(p[0])) + ',' + f1(Y(p[1])); }).join(' ');
+  var o = '<svg class="bc cp' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Reactive current in the cable along its length. Without a reactor it falls from ' + fAmp(r.I) +
+    ' A at the supply end to zero at the far end. With the reactor the largest value is ' + fAmp(r.maxCable) + ' A' + (r.where ? ' ' + r.where : '') + '.">';
+  [0, r.I / 2, r.I].forEach(function (i) {
+    o += '<path class="bc-grid" d="M' + L + ' ' + f1(Y(i)) + 'H' + (W - R) + '"/><text class="bc-ax" x="' + (L - 8) + '" y="' + f1(Y(i) + 4) + '" text-anchor="end">' + fAmp(i) + ' A</text>';
+  });
+  o += '<polygon class="bc-band" points="' + f1(X(0)) + ',' + f1(Y(0)) + ' ' + line + ' ' + f1(X(b.cl)) + ',' + f1(Y(0)) + '"/>';
+  o += '<path class="bc-other dash" d="M' + f1(X(0)) + ' ' + f1(Y(r.I)) + 'L' + f1(X(b.cl)) + ' ' + f1(Y(0)) + '"/>';
+  o += '<polyline class="bc-sel" points="' + line + '"/>';
+  o += '<circle class="bc-dot" cx="' + f1(X(0)) + '" cy="' + f1(Y(a0)) + '" r="6"/><circle class="bc-dot" cx="' + f1(X(b.cl)) + '" cy="' + f1(Y(aL)) + '" r="6"/>';
+  o += '<text class="cp-v" x="' + f1(X(0) + 14) + '" y="' + f1(Math.max(T + 16, Y(a0) - 16)) + '">' + fAmp(a0) + ' A</text>';
+  o += '<text class="cp-v" x="' + f1(X(b.cl) - 14) + '" y="' + f1(Math.max(T + 16, Y(aL) - 16)) + '" text-anchor="end">' + fAmp(aL) + ' A</text>';
+  o += '<rect class="bc-frame" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '"/>';
+  var base = H - B;
+  o += '<text class="bc-ax" x="' + (L + 10) + '" y="' + (base + 20) + '">Supply end</text><text class="bc-ax" x="' + (W - R - 10) + '" y="' + (base + 20) + '" text-anchor="end">Far end, open</text>' +
+    '<text class="bc-ax" x="' + (L + pw / 2) + '" y="' + (base + 20) + '" text-anchor="middle">' + tidy(b.cl) + (nar ? ' km' : ' km of cable') + '</text>';
+  function reactor(x, amps, anchor) {
+    var q = 3 * r.U0 * amps / 1e6, dir = anchor === 'end' ? -1 : 1, cx = x + dir * 4;
+    return '<path class="cp-coil" d="M' + f1(x) + ' ' + base + 'v36a5 5 0 0 1 0 10a5 5 0 0 1 0 10a5 5 0 0 1 0 10v6M' + f1(x - 8) + ' ' + (base + 72) + 'h16"/>' +
+      '<text class="cp-r" x="' + f1(cx + dir * 12) + '" y="' + (base + 52) + '" text-anchor="' + anchor + '">Reactor ' + fSig(q) + ' Mvar</text>' +
+      '<text class="bc-ax" x="' + f1(cx + dir * 12) + '" y="' + (base + 70) + '" text-anchor="' + anchor + '">' + fAmp(amps) + (nar ? ' A per phase' : ' A in each phase') + '</text>';
+  }
+  if (r.Is > 0) o += reactor(X(0), r.Is, 'start');
+  if (r.If > 0) o += reactor(X(b.cl), r.If, 'end');
+  return o + '</svg>';
+}
+function chargeOut(b) {
+  var r = chargeCalc(b), tan = b.ct / 10000, each = r.n > 1 ? ' each' : '';
+  var src = Math.abs(r.source) < Math.max(r.I, 1e-9) * 0.005 ? '0 A' : fAmp(r.source) + ' A, ' + (r.source > 0 ? 'capacitive' : 'inductive');
+  var o = '<div class="bench-read"><div class="read-main"><span class="read-l">Charging current with no load</span><span class="read-v">' + fAmp(r.I) + '<small> A</small></span>' +
+    '<span class="read-s">' + num(r.perKm, 2) + ' A per km × ' + tidy(b.cl) + ' km · ' + b.cu + ' kV · ' + b.cf + ' Hz</span></div>' +
+    '<div class="read-side"><span class="read-l">Reactive power generated, three phases</span><span class="read-t">' + fSig(r.Q) + ' Mvar</span>' +
+    '<span class="read-l gap">Largest current in the cable with the reactor</span><span class="read-t">' + fAmp(r.maxCable) + ' A' + (r.where ? ' <small>' + r.where + '</small>' : '') + '</span></div></div>';
+  o += '<p class="eq"><span>C = 2π ε<sub>0</sub> ε ÷ ln(D<sub>i</sub> ÷ d<sub>c</sub>)</span><span>I = ω C U<sub>0</sub> × length</span><span class="eq-k">U<sub>0</sub> = U ÷ √3 · ω = 2πf</span></p>';
+  o += '<div class="bench-chart">' + chargeProfile(b, r) + '</div><p class="chart-key"><span class="key-sel"></span>Current in the cable with the reactor<span class="key-other"></span>Without a reactor</p>';
+  o += '<div class="tbl kv"><table><caption>The cable, each phase</caption><tbody>' + kvRows([
+    ['Diameter over insulation, D<sub>i</sub> = d<sub>c</sub> + 2 × thickness', tidy(r.di) + ' mm <small>(D<sub>i</sub> ÷ d<sub>c</sub> = ' + num(r.ratio, 2) + ')</small>'],
+    ['Capacitance per core, C', (r.C * 1e9).toFixed(4) + ' µF/km'],
+    ['Voltage between conductor and screen, U<sub>0</sub>', num(r.U0 / 1000, 1) + ' kV'],
+    ['Charging current for each kilometre, ω C U<sub>0</sub>', num(r.perKm, 2) + ' A'],
+    ['Charging current for ' + tidy(b.cl) + ' km', fAmp(r.I) + ' A'],
+    ['Reactive power generated, three phases', fSig(r.Q) + ' Mvar']
+  ]) + '</tbody></table></div>';
+  o += '<div class="tbl kv"><table><caption>Dielectric loss · IEC 60287-1-1, 5.2</caption><tbody>' + kvRows([
+    ['Loss factor, tan δ <small>(the value you chose)</small>', tan.toFixed(4)],
+    ['In each phase, W<sub>d</sub> = ω C U<sub>0</sub>² tan δ', fSig(r.Wd) + ' W/m'],
+    ['Three phases, ' + tidy(b.cl) + ' km', fSig(r.WdAll) + ' kW']
+  ]) + '</tbody></table></div>';
+  o += '<div class="tbl kv"><table><caption>The shunt reactor · IEC 60076-6</caption><tbody>' + (r.Ir > 0 ? kvRows([
+    ['Rated power at ' + b.cu + ' kV and ' + b.cf + ' Hz, three phases', fSig(r.Qr) + ' Mvar' + (r.n > 1 ? ' <small>(two reactors of ' + fSig(r.Qr / 2) + ' Mvar)</small>' : '')],
+    ['Current in each phase' + (r.n > 1 ? ' of each reactor' : ''), fAmp(r.Ir / r.n) + ' A'],
+    ['Reactance in each phase' + (r.n > 1 ? ' of each reactor' : '') + ', U<sub>0</sub> ÷ I', fSig(r.X) + ' Ω'],
+    ['With the tolerance of ±5 % on reactance (7.9.2)', fSig(r.Qr / r.n / 1.05) + ' to ' + fSig(r.Qr / r.n / 0.95) + ' Mvar' + each],
+    ['Current left at the supply point', src],
+    ['Largest current in the cable', fAmp(r.maxCable) + ' A' + (r.where ? ' ' + r.where : '')]
+  ]) : kvRows([['No reactor', 'The supply point carries the whole ' + fAmp(r.I) + ' A']])) + '</tbody></table></div>';
+  return o;
+}
+function bCharge(data, b, ctx, page) {
+  var s = ctx.bench || benchDefaults();
+  return '<section class="sec tight"><div class="wrap">' + toolCrumbs(data, b, page) + '<div class="tool" id="tool-charge">' + toolHead(data, b, ctx, 'IEC 60287-1-1', page) +
+    '<div class="tool-grid"><form class="controls" id="charge-controls" autocomplete="off">' +
+    '<fieldset class="grp"><legend>The system</legend>' + benchSlider(s, 'cu', 'Voltage between phases, U') +
+    '<div><span class="ctl-l">Frequency</span>' + benchPick(s, 'cf', [['50', '50 Hz'], ['60', '60 Hz']], 'n2 txt') + '</div></fieldset>' +
+    '<fieldset class="grp"><legend>The cable</legend>' + benchSlider(s, 'cl', 'Route length') + benchSlider(s, 'cd', 'Conductor diameter, ' + sy('d<sub>c</sub>')) +
+    benchSlider(s, 'cw', 'Insulation thickness') + benchSlider(s, 'ce', 'Relative permittivity, ' + sy('ε')) + benchSlider(s, 'ct', 'Loss factor, ' + sy('tan δ')) + '</fieldset>' +
+    '<fieldset class="grp"><legend>The shunt reactor</legend>' + benchSlider(s, 'ck', 'Rated power, as a share of what the cable generates') +
+    '<div><span class="ctl-l">Where it is connected</span>' + benchPick(s, 'cp', CHARGE_PLACES, 'n3 txt') + '</div></fieldset>' +
+    benchReset('charge') + '</form><div class="tool-out" id="charge-out" aria-live="polite">' + chargeOut(s) + '</div></div>' +
+    listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+
+/* ---------- apparent charge, calibration and phase angle (episode 19) ---------- */
+function pdPeriod(b) { return 1000 / +b.pf; } /* ms */
+function pdCalc(b) {
+  var share = 1 / (1 + b.pn);                 /* Cb / (Cb + Cc) with Cb = Cc / n */
+  var k = b.p0 / b.pa, T = pdPeriod(b), t = Math.min(b.pt, T);
+  return { share: share, qa: b.pq * share, k: k, q: k * b.pr, T: T, t: t, phi: 360 * t / T };
+}
+function pdCircuit(b, r) {
+  var o = '<svg class="pdc" viewBox="0 0 460 250" role="img" aria-label="Three capacitors between two terminals: the cavity with ' + b.pq + ' picocoulombs, the insulation in series with it, and the rest of the insulation in parallel. At the terminals the reading is ' + fSig(r.qa) + ' picocoulombs.">';
+  o += '<path class="pdc-w" d="M130 34H346M130 216H346M130 34V74M130 86V128M130 164V216M222 34V119M222 131V216"/>';
+  o += '<path class="pdc-p" d="M108 74H152M108 86H152M200 119H244M200 131H244"/><path class="pdc-c" d="M102 128H158M102 164H158"/>';
+  o += '<path class="pdc-s" d="M135 133L124 144L137 149L126 160"/>';
+  o += '<circle class="pdc-t" cx="346" cy="34" r="5"/><circle class="pdc-t" cx="346" cy="216" r="5"/>';
+  o += '<text class="pdc-l" x="94" y="78" text-anchor="end">C<tspan class="sub" dy="4">b</tspan></text><text class="pdc-n" x="94" y="96" text-anchor="end">in series</text>';
+  o += '<text class="pdc-l on" x="94" y="142" text-anchor="end">C<tspan class="sub" dy="4">c</tspan></text><text class="pdc-n" x="94" y="160" text-anchor="end">the cavity</text>';
+  o += '<text class="pdc-q on" x="94" y="184" text-anchor="end">' + b.pq + ' pC</text>';
+  o += '<text class="pdc-l" x="254" y="123">C<tspan class="sub" dy="4">a</tspan></text><text class="pdc-n" x="254" y="143">the rest</text>';
+  o += '<path class="pdc-b" d="M360 34h9v182h-9"/><text class="pdc-n" x="378" y="112">at the</text><text class="pdc-n" x="378" y="128">terminals</text><text class="pdc-q" x="378" y="152">' + fSig(r.qa) + ' pC</text>';
+  return o + '</svg>';
+}
+function pdWave(b, r) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = 250, L = 36, R = 36, T = 20, B = 56, pw = W - L - R, ph = H - T - B, mid = T + ph / 2, amp = ph / 2 - 6;
+  function X(t) { return L + t / r.T * pw; }
+  function Y(t) { return mid - amp * Math.sin(2 * Math.PI * t / r.T); }
+  var pts = [], i;
+  for (i = 0; i <= 80; i++) pts.push(f1(X(r.T * i / 80)) + ',' + f1(Y(r.T * i / 80)));
+  var o = '<svg class="bc pw' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="One period of the test voltage, ' + num(r.T, 2) + ' milliseconds. The pulse is ' + num(r.t, 1) + ' milliseconds after the positive-going zero crossing: a phase angle of ' + num(r.phi, 1) + ' degrees.">';
+  for (i = 0; i <= 4; i++) {
+    var t = r.T * i / 4;
+    o += '<path class="bc-grid' + (i % 4 ? '' : ' strong') + '" d="M' + f1(X(t)) + ' ' + T + 'V' + (H - B) + '"/><text class="bc-ax" x="' + f1(X(t)) + '" y="' + (H - B + 20) + '" text-anchor="middle">' + (i * 90) + '°</text>' +
+      '<text class="bc-ax dim" x="' + f1(X(t)) + '" y="' + (H - B + 40) + '" text-anchor="middle">' + tidy(t) + ' ms</text>';
+  }
+  o += '<path class="bc-grid" d="M' + L + ' ' + mid + 'H' + (W - R) + '"/><polyline class="bc-other" points="' + pts.join(' ') + '"/>';
+  o += '<rect class="bc-band" x="' + L + '" y="' + T + '" width="' + f1(X(r.t) - L) + '" height="' + ph + '"/>';
+  o += '<path class="bc-mark" d="M' + f1(X(r.t)) + ' ' + T + 'V' + (H - B) + '"/><circle class="bc-dot" cx="' + f1(X(r.t)) + '" cy="' + f1(Y(r.t)) + '" r="6"/>';
+  o += '<rect class="bc-frame" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '"/>';
+  return o + '</svg>';
+}
+function pdOutA(b) {
+  var r = pdCalc(b);
+  var row = [1, 2, 4].map(function (m) { var n = b.pn * m; return '<td>' + fSig(b.pq / (1 + n)) + ' pC</td>'; }).join('');
+  return '<div class="bench-read"><div class="read-main"><span class="read-l">Apparent charge at the terminals</span><span class="read-v">' + fSig(r.qa) + '<small> pC</small></span>' +
+    '<span class="read-s">' + b.pq + ' pC at the cavity × 1 ÷ (1 + ' + b.pn + ')</span></div>' +
+    '<div class="read-side"><span class="read-l">Share of the charge at the cavity that the terminals show</span><span class="read-t">' + fSig(r.share * 100) + ' %</span></div></div>' +
+    '<p class="eq"><span>apparent charge = charge at the cavity × C<sub>b</sub> ÷ (C<sub>b</sub> + C<sub>c</sub>)</span><span class="eq-k">here C<sub>c</sub> = ' + b.pn + ' × C<sub>b</sub></span></p>' +
+    '<div class="pd-fig">' + pdCircuit(b, r) + '<div class="pd-bars" aria-hidden="true"><p><span>At the cavity</span><i style="width:100%"></i><b>' + b.pq + ' pC</b></p>' +
+    '<p class="on"><span>At the terminals</span><i style="width:' + Math.max(0.6, r.share * 100).toFixed(1) + '%"></i><b>' + fSig(r.qa) + ' pC</b></p></div></div>' +
+    '<div class="tbl"><table><caption>The same ' + b.pq + ' ' + sy('pC') + ' at the cavity, with more insulation in series</caption><thead><tr><th scope="col">C<sub>c</sub> ÷ C<sub>b</sub></th>' +
+    [1, 2, 4].map(function (m) { return '<th scope="col">' + (b.pn * m) + '</th>'; }).join('') + '</tr></thead><tbody><tr><th scope="row">At the terminals</th>' + row + '</tr></tbody></table></div>';
+}
+function pdOutB(b) {
+  var r = pdCalc(b);
+  return '<div class="bench-read"><div class="read-main"><span class="read-l">Apparent charge reported</span><span class="read-v">' + fSig(r.q) + '<small> pC</small></span>' +
+    '<span class="read-s">' + fSig(r.k) + ' pC per unit × ' + b.pr + ' units</span></div>' +
+    '<div class="read-side"><span class="read-l">Scale factor</span><span class="read-t">' + fSig(r.k) + ' pC per unit <small>(' + b.p0 + ' pC ÷ ' + b.pa + ' units)</small></span></div></div>' +
+    '<p class="eq"><span>scale factor = injected charge ÷ reading for it</span><span>apparent charge = scale factor × reading</span></p>';
+}
+function pdOutC(b) {
+  var r = pdCalc(b);
+  return '<div class="bench-read"><div class="read-main"><span class="read-l">Phase angle of the pulse</span><span class="read-v">' + num(r.phi, 1) + '<small>°</small></span>' +
+    '<span class="read-s">360° × ' + num(r.t, 1) + ' ms ÷ ' + num(r.T, 2) + ' ms</span></div>' +
+    '<div class="read-side"><span class="read-l">Period of the test voltage, T</span><span class="read-t">' + num(r.T, 2) + ' ms <small>at ' + b.pf + ' Hz</small></span></div></div>' +
+    '<p class="eq"><span>φ = 360° × t<sub>i</sub> ÷ T</span><span class="eq-k">t<sub>i</sub> is counted from the preceding positive-going zero crossing</span></p>' +
+    '<div class="bench-chart">' + pdWave(b, r) + '</div>';
+}
+function bPd(data, b, ctx, page) {
+  var s = ctx.bench || benchDefaults(), tMax = Math.floor(pdPeriod(s) * 10) / 10;
+  function part(n, title, small, controls, id, out) {
+    return '<div class="tool-part"><h3><b>' + n + '</b>' + title + (small ? ' <small>' + small + '</small>' : '') + '</h3><div class="tool-grid"><form class="controls" autocomplete="off">' + controls +
+      '</form><div class="tool-out" id="' + id + '" aria-live="polite">' + out + '</div></div></div>';
+  }
+  return '<section class="sec tight"><div class="wrap">' + toolCrumbs(data, b, page) + '<div class="tool" id="tool-pd">' + toolHead(data, b, ctx, 'IEC 60270', page) +
+    part(1, 'The three capacitors', 'an illustration with assumed values, not text of the standard',
+      benchSlider(s, 'pq', 'Charge at the cavity') + benchSlider(s, 'pn', sy('C<sub>c</sub> ÷ C<sub>b</sub>') + ': the cavity against the insulation in series'), 'pd-out-a', pdOutA(s)) +
+    part(2, 'Calibration and the scale factor', '',
+      benchSlider(s, 'p0', 'Charge injected between the terminals') + benchSlider(s, 'pa', 'Reading for that charge') + benchSlider(s, 'pr', 'Reading during the test'), 'pd-out-b', pdOutB(s)) +
+    part(3, 'The phase angle of a pulse', '',
+      '<div><span class="ctl-l">Frequency of the test voltage</span>' + benchPick(s, 'pf', [['50', '50 Hz'], ['60', '60 Hz']], 'n2 txt') + '</div>' +
+      benchSlider(s, 'pt', 'Time after the zero crossing, ' + sy('t<sub>i</sub>'), tMax) + benchReset('pd'), 'pd-out-c', pdOutC(s)) +
+    listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+
+/* The starting texts of the two tools. They are content, so the owner can change them. */
+BENCH_TEXT.charge = {
+  eyebrow: 'IEC 60287-1-1:2023 · 3.2, 5.2 · IEC 60076-6:2007 · 3.1.1, 7.3.3, 7.9.2',
+  title: 'Cable charging current and the shunt reactor',
+  text: 'A cable is a capacitor: conductor, insulation, metal screen. With the far end open and no load, it still draws a current. Set the system and the cable, then add a shunt reactor and see what the cable carries.',
+  notes: [
+    'IEC 60287-1-1 names the quantities: C, the capacitance per core; U0, the voltage between conductor and screen or sheath; ε, the relative permittivity of the insulation; Di, the diameter over insulation; dc, the external diameter of the conductor.',
+    'The capacitance is that of a coaxial capacitor, C = 2π ε0 ε ÷ ln(Di ÷ dc), and the charging current of each metre is ω C U0. That is physics and circuit theory on the standard\'s symbols.',
+    'Dielectric loss per unit length in each phase (5.2): Wd = ω C U0² tan δ, with ω = 2πf. The loss factor is a value you choose: this bench takes none from a table.',
+    'Relative permittivity 2.5 is the value for unfilled XLPE above 18/30 (36) kV in Table 3 of the 2006 edition of the standard.',
+    'Shunt reactor (IEC 60076-6, 3.1.1): a reactor connected phase-to-earth, phase-to-neutral or between phases in a power system to compensate for capacitive current. Its rated power is the reactive power specified for operation at rated voltage and rated frequency (7.3.3).',
+    'Tolerance (7.9.2): the reactance at rated voltage and rated frequency is within ±5 % of the rated reactance.',
+    'The currents along the cable are arithmetic: Kirchhoff\'s current law, the same voltage along the whole length, losses ignored. Neither standard says when a cable needs a reactor, or how large it should be.'
+  ]
+};
+BENCH_TEXT.pd = {
+  eyebrow: 'IEC 60270:2025 · 3.3.1 with note 1, 3.12, 4.1, 3.3.4',
+  title: 'What a picocoulomb reading measures',
+  text: 'A partial discharge result is a number, typically in picocoulombs. IEC 60270 calls it the apparent charge, and says it is not the charge at the site of the discharge. Move the values and see why.',
+  notes: [
+    'Apparent charge (3.3.1): the charge which, injected between the terminals of the test object in a specified test circuit, would give the same reading on the measuring instrument as the PD pulse. It is typically expressed in pC or nC.',
+    'Note 1 to 3.3.1: the apparent charge is not equal to the amount of charge locally involved at the site of the discharge, which cannot be measured directly.',
+    'The three capacitors are an illustration with assumed values, not text of the standard: the usual textbook picture of a cavity in solid insulation. In that picture the apparent charge is the charge at the cavity × Cb ÷ (Cb + Cc), whatever the rest of the insulation, Ca, is. A reading cannot be converted back into the charge at the cavity.',
+    'Scale factor (3.12): the factor by which the instrument reading is multiplied to obtain the input quantity. The test circuit and measuring system are calibrated as Clause 5 specifies: calibration of a measuring system in the complete test circuit (4.1).',
+    'Phase angle of a pulse (3.3.4): 360° × ti ÷ T, with ti counted from the preceding positive-going zero crossing of the test voltage and T the period.',
+    'This bench gives the requirements of no test. For the tests after installation of a cable system, read clause 16 and Table 12 of IEC 62067:2022.'
+  ]
+};
+
+/* ---------- the bench index: one card for every tool on the site ---------- */
+function toolHref(data, t) {
+  var many = t.page.blocks.filter(function (b) { return !b.hidden && TOOL_KINDS.indexOf(b.type) > -1; }).length > 1;
+  return pageHref(data, t.page) + (many && MODE.path ? '#tool-' + t.kind : '');
+}
+function toolCard(data, t) {
+  var ep = toolEpisode(data, t.kind);
+  return '<a class="tcard" href="' + toolHref(data, t) + '"><span class="tcard-art"><svg viewBox="65 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' + motifArt(TOOL_ART[t.kind]) + '</svg></span>' +
+    '<span class="tcard-b"><span class="eyebrow">' + esc(ep ? L(data, 'benchFor').replace('{no}', epNo(ep)) : L(data, 'benchWord')) + '</span><strong>' + esc(t.block.title) + '</strong>' +
+    '<span class="tcard-s">' + esc(t.block.eyebrow) + '</span><span class="tcard-go">' + esc(L(data, 'benchOpen')) + ICON.arrow + '</span></span></a>';
+}
+function bTools(data, b, ctx, page) {
+  var P = 'block:' + b.id + ':', list = toolPages(data).filter(function (t) { return t.page !== page; });
+  return '<section class="sec tight"><div class="wrap">' + secHead(ctx, data, P, b) +
+    (list.length ? '<div class="tcards">' + list.map(function (t) { return toolCard(data, t); }).join('') + '</div>' : '<p class="fine">The tools appear here when a page holds one.</p>') + '</div></section>';
+}
+/* On a page of its own, a tool shows the way back to the index. */
+function toolCrumbs(data, b, page) {
+  var idx = toolIndexPage(data);
+  if (!page || !idx || idx === page) return '';
+  return '<nav class="crumbs" aria-label="Breadcrumb"><a href="' + pageHref(data, idx) + '">' + esc(idx.label) + '</a><i>/</i><span>' + esc(b.title) + '</span></nav>';
 }
 
 /* ---------- Studio: the owner's editing area ----------
@@ -2040,7 +2445,7 @@ var S = {
   st: { problems: [], publishing: false, assets: {}, uploading: {}, stale: null },
   P: { seen: {}, pos: {}, last: '' },
   auto: {}, timers: {}, undo: [], drawer: null, drawerKey: '', palette: null, plainOk: true, rendering: false,
-  app: { open: false, prompt: null, done: false }
+  app: { open: false, prompt: null, done: false }, share: null
 };
 
 function content() { return S.caps.canEdit && S.draft ? S.draft : S.data; }
@@ -2275,6 +2680,33 @@ function updateCurve() {
     segs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
   }
   if (out) out.innerHTML = curveOut(b);
+}
+/* The tools added later share one way of refreshing: the figures beside the sliders, the pressed buttons, the results. */
+function updateBench(kind) {
+  var b = S.bench, i, o;
+  (TOOL_KEYS[kind] || []).forEach(function (k) { if (BENCH_SHOW[k]) setText('bench-' + k + '-v', BENCH_SHOW[k](b)); });
+  var picks = document.querySelectorAll('[data-act="bench-pick"]');
+  for (i = 0; i < picks.length; i++) {
+    var on = String(b[picks[i].getAttribute('data-key')]) === picks[i].getAttribute('data-id');
+    picks[i].classList.toggle('on', on);
+    picks[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  if (kind === 'charge') { o = $('charge-out'); if (o) o.innerHTML = chargeOut(b); }
+  if (kind === 'pd') {
+    o = $('pd-out-a'); if (o) o.innerHTML = pdOutA(b);
+    o = $('pd-out-b'); if (o) o.innerHTML = pdOutB(b);
+    o = $('pd-out-c'); if (o) o.innerHTML = pdOutC(b);
+  }
+}
+/* A chart drawn for a wide screen is drawn again on a narrow one, and the other way round. */
+function redrawCharts() {
+  /* nothing has changed for the reader: a screen reader is not made to read the results out again */
+  var outs = document.querySelectorAll('.tool-out'), i;
+  for (i = 0; i < outs.length; i++) outs[i].setAttribute('aria-live', 'off');
+  if ($('curve-out')) updateCurve();
+  if ($('charge-out')) updateBench('charge');
+  if ($('pd-out-c')) updateBench('pd');
+  setTimeout(function () { for (var j = 0; j < outs.length; j++) outs[j].setAttribute('aria-live', 'polite'); }, 400);
 }
 function updateClock() {
   var out = $('clock-out'), chips = document.querySelectorAll('[data-act="bench-sym"]');
@@ -2990,12 +3422,23 @@ function onClick(e) {
       break;
     case 'bench-curve': if (CURVES[id]) { S.bench.curve = id; updateCurve(); } break;
     case 'bench-sym': if (parseSymbol(id)) { S.bench.sym = id; updateClock(); } break;
+    case 'bench-pick':
+      var bnKey = el.getAttribute('data-key'), bnVal = benchValue(bnKey, id);
+      if (bnVal === null) break;
+      S.bench[bnKey] = bnVal;
+      /* the time slider ends at one period, so it is drawn again when the frequency changes */
+      if (bnKey === 'pf') { S.bench.pt = Math.min(S.bench.pt, Math.floor(pdPeriod(S.bench) * 10) / 10); renderAll(true); }
+      else updateBench(toolOfKey(bnKey));
+      break;
     case 'bench-reset':
-      var keep = S.bench.sym;
-      S.bench = benchDefaults();
-      S.bench.sym = keep;
+      var bnKind = TOOL_KEYS[id] ? id : 'curve', bnStart = benchDefaults();
+      TOOL_KEYS[bnKind].forEach(function (k) { S.bench[k] = bnStart[k]; });
       renderAll(true);
       break;
+    case 'share': shareOpen(el); break;
+    case 'share-close': if (!(el.classList.contains('modal') && t.closest('.modal-in'))) shareClose(); break;
+    case 'share-copy': shareCopy(); break;
+    case 'share-more': if (S.share) shareNative(S.share); break;
     case 'publish': publish(); break;
     case 'discard': discardDraft(); break;
     case 'stale-load':
@@ -3021,11 +3464,11 @@ function onInput(e) {
   if (t.id === 'lib-q') { S.lib.q = t.value; updateLib(); return; }
   var bk = t.getAttribute('data-bench');
   if (bk) {
-    var val = +t.value;
-    if (bk === 'bench-m') S.bench.m = Math.min(20, Math.max(2, val));
-    else if (bk === 'bench-tms') S.bench.tms = Math.min(1.5, Math.max(0.05, val));
-    else if (bk === 'bench-err') S.bench.err = Math.min(10, Math.max(1, val));
-    updateCurve();
+    var bKey = bk.replace(/^bench-/, ''), bVal = benchValue(bKey, t.value);
+    if (bVal !== null) {
+      S.bench[bKey] = bVal;
+      if (toolOfKey(bKey) === 'curve') updateCurve(); else updateBench(toolOfKey(bKey));
+    }
     return;
   }
   if (t.getAttribute('data-bind')) applyBind(t, false);
@@ -3064,8 +3507,8 @@ function onFocusOut(e) {
 }
 function onKeyDown(e) {
   var t = e.target;
-  if (S.app.open) {
-    if (e.key === 'Escape') { appClose(); return; }
+  if (S.app.open || S.share) {
+    if (e.key === 'Escape') { if (S.share) shareClose(); else appClose(); return; }
     if (e.key === 'Tab') { appTrap(e); return; }
   }
   if (t && t.getAttribute && t.getAttribute('data-ed')) { onEdKey(e, t); return; }
@@ -3225,6 +3668,55 @@ function initCounters() {
     if (box) COUNT.io.observe(box); else countAsk('get', x.getAttribute('data-count'));
   });
 }
+/* ---------- sharing a video or a bench (public website only) ---------- */
+function shareUrl(tool) {
+  var c = document.querySelector('link[rel="canonical"]'), u = c && c.href ? c.href : window.location.origin + window.location.pathname;
+  var q = TOOL_KEYS[tool] ? benchQuery(tool, S.bench) : '';
+  return u + (q ? '?' + q : '');
+}
+function shareOpen(el) {
+  var st = { title: el.getAttribute('data-title') || document.title, url: shareUrl(el.getAttribute('data-kind') === 'tool' ? el.getAttribute('data-id') : ''),
+    copied: false, more: typeof window.navigator.share === 'function', from: el };
+  /* a phone has its own list of apps to share with: use it. A computer gets the dialog, with that list one button away. */
+  if (st.more && appOs() !== 'desktop') shareNative(st);
+  else { S.share = st; renderShare(); }
+}
+function shareNative(st) {
+  var fail = function (e) { if (e && e.name === 'AbortError') return; st.more = false; S.share = st; renderShare(); };
+  try {
+    var p = window.navigator.share({ title: st.title, text: st.title, url: st.url });
+    if (p && typeof p.then === 'function') p.then(function () { if (S.share) shareClose(); }, fail);
+  } catch (e) { fail(e); }
+}
+function renderShare(focusCopy) {
+  var el = $('sharebox');
+  document.body.classList.toggle('has-app', !!S.share);
+  if (!S.share) { if (el) el.innerHTML = ''; return; }
+  if (!el) { el = document.createElement('div'); el.id = 'sharebox'; document.body.appendChild(el); }
+  el.innerHTML = shareModal(content(), S.share);
+  var to = focusCopy ? el.querySelector('[data-act="share-copy"]') : el.querySelector('.app-box');
+  if (to) { try { to.focus({ preventScroll: true }); } catch (e) { /* focus stays where it was */ } }
+}
+function shareClose() {
+  var st = S.share;
+  if (!st) return;
+  S.share = null;
+  renderShare();
+  if (st.from && document.body.contains(st.from)) { try { st.from.focus({ preventScroll: true }); } catch (e) { /* focus stays where it was */ } }
+}
+function shareCopy() {
+  var st = S.share;
+  if (!st) return;
+  var done = function () { st.copied = true; renderShare(true); };
+  var byHand = function () {
+    var i = $('share-url');
+    if (!i) return;
+    i.focus(); i.select();
+    try { if (document.execCommand('copy')) done(); } catch (e) { /* the link stays selected for the visitor to copy */ }
+  };
+  if (window.navigator.clipboard && window.navigator.clipboard.writeText) window.navigator.clipboard.writeText(st.url).then(done, byHand); else byHand();
+}
+
 /* ---------- the site as an app on the home screen (public website only) ---------- */
 function appStandalone() {
   try { if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true; } catch (e) { /* an older browser */ }
@@ -3270,7 +3762,7 @@ function appInstall() {
 function appTrap(e) {
   var box = document.querySelector('.app-box');
   if (!box) return;
-  var f = box.querySelectorAll('button, summary, a[href]'), a = document.activeElement;
+  var f = box.querySelectorAll('button, summary, a[href], input'), a = document.activeElement;
   if (!f.length) { e.preventDefault(); return; }
   if (e.shiftKey && (a === f[0] || a === box)) { e.preventDefault(); f[f.length - 1].focus(); }
   else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
@@ -3287,12 +3779,10 @@ function start(hot) {
   if (p && typeof p === 'object') S.P = { seen: obj(p.seen), pos: obj(p.pos), last: str(p.last) };
   hot = obj(hot);
   if (hot.lib) { S.lib.q = str(hot.lib.q); S.lib.sort = hot.lib.sort === 'old' ? 'old' : 'new'; S.lib.unseen = !!hot.lib.unseen; }
-  if (hot.bench && CURVES[hot.bench.curve]) {
-    S.bench = {
-      curve: hot.bench.curve, tms: Math.min(1.5, Math.max(0.05, +hot.bench.tms || 1)), m: Math.min(20, Math.max(2, +hot.bench.m || 10)),
-      err: Math.min(10, Math.max(1, +hot.bench.err || 5)), sym: parseSymbol(hot.bench.sym) ? hot.bench.sym : 'Dyn11'
-    };
-  }
+  if (hot.bench) benchMerge(S.bench, hot.bench);
+  /* a shared link to a bench carries the sender's settings */
+  var benchLinked = false;
+  if (MODE.path) { var benchWas = JSON.stringify(S.bench); benchFromQuery(window.location.search, S.bench); benchLinked = JSON.stringify(S.bench) !== benchWas; }
   try {
     var probe = document.createElement('div');
     probe.contentEditable = 'plaintext-only';
@@ -3317,8 +3807,12 @@ function start(hot) {
   /* the last keystrokes are saved before the page goes away */
   window.addEventListener('pagehide', function () { if (S.caps.canEdit && S.draft) touchNow(); });
   /* The start page arrives complete in the document, so it is kept as delivered.
-     On the own domain every page arrives complete; only a filtered library is drawn again. */
-  if (MODE.path ? !S.route.area : (S.route.name === 'page' && S.route.page === startPage(S.data).id && !S.route.area)) afterRender(); else renderAll(false);
+     On the own domain every page arrives complete; only a filtered library, or a bench opened with settings in its link, is drawn again. */
+  if (MODE.path ? !(S.route.area || benchLinked) : (S.route.name === 'page' && S.route.page === startPage(S.data).id && !S.route.area)) afterRender(); else renderAll(false);
+  /* the charts of a page that arrived complete were drawn for a wide screen */
+  var chartWas = chartNarrow();
+  if (chartWas) redrawCharts();
+  window.addEventListener('resize', function () { var n = chartNarrow(); if (n !== chartWas) { chartWas = n; redrawCharts(); } });
   initCaps();
   try {
     var flash = window.sessionStorage.getItem('ehv.flash');
@@ -3338,6 +3832,8 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     buildDocument: buildDocument, normalize: normalize, validate: validate, fnv: fnv, parseRoute: parseRoute, renderShell: renderShell,
     parseRef: parseRef, refIndex: refIndex, parseChapters: parseChapters, chaptersText: chaptersText, opTime: opTime, tolMult: tolMult,
+    chargeCalc: chargeCalc, pdCalc: pdCalc, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
+    toolPages: toolPages, toolEpisode: toolEpisode, toolOfVideo: toolOfVideo, toolHref: toolHref, TOOL_KINDS: TOOL_KINDS, TOOL_EP: TOOL_EP, SHARE_TO: SHARE_TO,
     parseSymbol: parseSymbol, parseTime: parseTime, fmtTime: fmtTime, slugify: slugify, siteStats: siteStats, filterVideos: filterVideos,
     libraryVideos: libraryVideos, newBlock: newBlock, BLOCKS: BLOCKS, fill: fill, hrefOf: hrefOf, accentVars: accentVars,
     /* for the build of the own-domain site */
