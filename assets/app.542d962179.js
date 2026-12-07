@@ -37,7 +37,7 @@ function safeUrl(u) {
 }
 /* Where the page runs. On the Claude page everything is one document and addresses are #names.
    On the owner's own domain every page has a real address, and uploaded files are copied to /media. */
-var MODE = { path: false, base: '/', media: {}, counter: '' };
+var MODE = { path: false, base: '/', media: {}, counter: '', app: false };
 function setMode(m) {
   m = m && typeof m === 'object' ? m : {};
   MODE.path = !!m.path;
@@ -45,6 +45,8 @@ function setMode(m) {
   MODE.media = m.media && typeof m.media === 'object' ? m.media : {};
   /* the site's name at the counting service (public website only); empty means no counters */
   MODE.counter = MODE.path && /^[A-Za-z0-9_.-]{3,64}$/.test(str(m.counter)) ? m.counter : '';
+  /* true when the public website is built as an app for the home screen (it then has a web app manifest) */
+  MODE.app = MODE.path && m.app === true;
 }
 /* An uploaded file is stored by id and served from /_blob/<id> (on the own domain: /media/<file>). */
 function blobUrl(id) {
@@ -135,6 +137,7 @@ var ICON = {
   edit: ico('<path d="M5 19l1-4L16.5 4.5l3 3L9 18z"' + S_ATTR + '/>'),
   file: ico('<path d="M7 3.5h7l4 4V20.5H7zM14 3.5v4h4"' + S_ATTR + '/>'),
   close: ico('<path d="M6 6l12 12M18 6L6 18"' + S_ATTR + '/>'),
+  install: ico('<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"' + S_ATTR + '/>'),
   clock: ico('<circle cx="12" cy="12" r="8"' + S_ATTR + '/><path d="M12 7.5V12l3 2"' + S_ATTR + '/>'),
   eye: ico('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"' + S_ATTR + '/><circle cx="12" cy="12" r="2.5"' + S_ATTR + '/>')
 };
@@ -172,6 +175,17 @@ var LABELS = {
   ytNote: 'This episode plays on YouTube, in a new tab.', loadFail: 'The video could not be loaded here.',
   ytStart: 'Press play: the video starts at {time}.',
   views: '{n} views', viewsOne: '1 view', visitors: '{n} visitors', visitorsOne: '1 visitor',
+  appGet: 'Get the app', appShort: 'App', appTitle: 'The Academy on your phone',
+  appIntro: 'Free, and no app store is needed. The Academy gets its own icon on your home screen and opens full screen, like any other app.',
+  appInstall: 'Install now', appOnIos: 'iPhone or iPad', appOnAndroid: 'Android phone or tablet', appOnDesktop: 'Computer', appOther: 'Other devices',
+  appIos1: 'Open this page in Safari.',
+  appIos2: 'Tap the Share button. If you do not see it, tap the button with three dots first, then tap Share.',
+  appIos3: 'Scroll down the list and tap Add to Home Screen.',
+  appIos4: 'If you see a switch named Open as Web App, leave it on. Then tap Add.',
+  appAnd1: 'Open this page in Chrome.', appAnd2: 'Tap the three dots beside the address bar.',
+  appAnd3: 'Tap Add to home screen, then tap Install.',
+  appDesk1: 'In Chrome or Edge, select the install icon at the right end of the address bar.',
+  appDone: 'Installed. Open the Academy from its icon on your home screen.', appClose: 'Close',
   resume: 'Continue watching', updated: 'Updated', episodeWord: 'Episode',
   missing: 'That page is not here', missingText: 'It may have been renamed or removed.', goHome: 'Go to the start page'
 };
@@ -912,7 +926,7 @@ function renderTop(data, route) {
   o += '<header class="top"><div class="wrap top-in">' +
     '<a class="brand" href="' + pageHref(data, startPage(data)) + '" aria-label="' + esc(brandName(data)) + ': start page">' + brandHtml(data) + '</a>' +
     '<nav class="nav" aria-label="Main"><div class="nav-in">' + navItems(data, cur) + '</div></nav>' +
-    '<div class="top-act" id="top-act"></div></div><div class="busbar" aria-hidden="true"></div></header>';
+    '<div class="top-act" id="top-act">' + (MODE.path && MODE.app ? appButton(data) : '') + '</div></div><div class="busbar" aria-hidden="true"></div></header>';
   return o;
 }
 function renderFoot(data, ctx) {
@@ -926,6 +940,32 @@ function renderFoot(data, ctx) {
     (data.updated ? ' · ' + esc(L(data, 'updated')) + ' ' + fmtDate(data.updated) : '') + countSlot('visitors', 'visitors', true) + '</p>' +
     (ctx.edit ? '<p class="ed-tools"><a class="ed-b" href="#studio-site">' + ICON.edit + 'Site name, colour, links and areas</a><a class="ed-b" href="#studio-pages">' + ICON.edit + 'Pages and menu</a><span>The header and footer are the same on every page.</span></p>' : '') +
     '</div></footer>';
+}
+
+/* ---------- the site as an app on the home screen (public website only) ---------- */
+function appButton(data) {
+  /* phones show the short word, so that the button stays on the row of the site's name */
+  return '<button type="button" class="btn sm app-btn" data-act="app-open" aria-haspopup="dialog" aria-label="' + esc(L(data, 'appGet')) + '">' + ICON.install +
+    '<span class="app-l">' + esc(L(data, 'appGet')) + '</span><span class="app-s">' + esc(L(data, 'appShort')) + '</span></button>';
+}
+var APP_STEPS = { ios: ['appIos1', 'appIos2', 'appIos3', 'appIos4'], android: ['appAnd1', 'appAnd2', 'appAnd3'], desktop: ['appDesk1'] };
+var APP_NAMES = { ios: 'appOnIos', android: 'appOnAndroid', desktop: 'appOnDesktop' };
+function appOsBlock(data, os, mine) {
+  return '<section class="app-os' + (mine ? ' mine' : '') + '" data-os="' + os + '"><h3>' + esc(L(data, APP_NAMES[os])) + '</h3><ol class="app-steps">' +
+    APP_STEPS[os].map(function (k) { return '<li>' + esc(L(data, k)) + '</li>'; }).join('') + '</ol></section>';
+}
+/* st: { os: 'ios' | 'android' | 'desktop', can: the browser offers its own install prompt, done: the app has just been installed } */
+function appModal(data, st) {
+  var os = APP_STEPS[st.os] ? st.os : 'desktop', rest = ['ios', 'android', 'desktop'].filter(function (k) { return k !== os; });
+  var others = rest.map(function (k) { return appOsBlock(data, k, false); }).join('');
+  var body = st.done ? '<p class="app-done" role="status">' + ICON.check + '<span>' + esc(L(data, 'appDone')) + '</span></p>' :
+    (st.can ? '<p class="app-now"><button type="button" class="btn pri" data-act="app-install">' + ICON.install + esc(L(data, 'appInstall')) + '</button></p>' : '') +
+    appOsBlock(data, os, true) +
+    (os === 'desktop' ? others : '<details class="app-more"><summary>' + esc(L(data, 'appOther')) + '</summary>' + others + '</details>');
+  return '<div class="modal app-modal" data-act="app-close"><div class="modal-in app-box" role="dialog" aria-modal="true" aria-labelledby="app-h" tabindex="-1">' +
+    '<header class="drawer-h"><div><p class="eyebrow">' + esc(brandName(data)) + '</p><h2 id="app-h">' + esc(L(data, 'appTitle')) + '</h2></div>' +
+    '<button type="button" class="btn sm" data-act="app-close" aria-label="' + esc(L(data, 'appClose')) + '">' + ICON.close + '</button></header>' +
+    '<div class="app-b"><p class="app-intro">' + esc(L(data, 'appIntro')) + '</p>' + body + '</div></div></div>';
 }
 
 /* ---------- sections ---------- */
@@ -1999,7 +2039,8 @@ var S = {
   caps: { ready: false, canEdit: false, user: null, artifact: null, assets: null, downloads: null },
   st: { problems: [], publishing: false, assets: {}, uploading: {}, stale: null },
   P: { seen: {}, pos: {}, last: '' },
-  auto: {}, timers: {}, undo: [], drawer: null, drawerKey: '', palette: null, plainOk: true, rendering: false
+  auto: {}, timers: {}, undo: [], drawer: null, drawerKey: '', palette: null, plainOk: true, rendering: false,
+  app: { open: false, prompt: null, done: false }
 };
 
 function content() { return S.caps.canEdit && S.draft ? S.draft : S.data; }
@@ -2088,7 +2129,7 @@ function afterRender() {
 function updateChrome() {
   var act = $('top-act');
   if (act) {
-    act.innerHTML = !S.caps.canEdit ? '' :
+    act.innerHTML = !S.caps.canEdit ? (appOn() ? appButton(content()) : '') :
       (S.route.name !== 'studio' ? '<button type="button" class="btn sm edit-btn' + (S.edit ? ' on' : '') + '" data-act="edit-toggle" aria-pressed="' + (S.edit ? 'true' : 'false') + '">' + (S.edit ? ICON.check + 'Done editing' : ICON.edit + 'Edit') + '</button>' : '') +
       '<a class="btn sm studio-btn' + (S.route.name === 'studio' ? ' on' : '') + '" href="#studio">Studio</a>';
   }
@@ -2937,6 +2978,9 @@ function onClick(e) {
   var act = el.getAttribute('data-act'), id = el.getAttribute('data-id') || '';
   if (el.getAttribute('data-confirm') && !el.classList.contains('armed')) { arm(el); return; }
   switch (act) {
+    case 'app-open': S.app.open = true; renderApp(); break;
+    case 'app-close': if (!(el.classList.contains('modal') && t.closest('.modal-in'))) appClose(); break;
+    case 'app-install': appInstall(); break;
     case 'play': playNow(null); break;
     case 'seek': playNow(+el.getAttribute('data-t') || 0); break;
     case 'toggle-seen': setSeen(id, !S.P.seen[id]); break;
@@ -3020,6 +3064,10 @@ function onFocusOut(e) {
 }
 function onKeyDown(e) {
   var t = e.target;
+  if (S.app.open) {
+    if (e.key === 'Escape') { appClose(); return; }
+    if (e.key === 'Tab') { appTrap(e); return; }
+  }
   if (t && t.getAttribute && t.getAttribute('data-ed')) { onEdKey(e, t); return; }
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'z' || e.key === 'Z')) {
     var tag = t && t.tagName;
@@ -3177,6 +3225,58 @@ function initCounters() {
     if (box) COUNT.io.observe(box); else countAsk('get', x.getAttribute('data-count'));
   });
 }
+/* ---------- the site as an app on the home screen (public website only) ---------- */
+function appStandalone() {
+  try { if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true; } catch (e) { /* an older browser */ }
+  return window.navigator.standalone === true;
+}
+function appOs() {
+  var ua = str(window.navigator.userAgent);
+  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && window.navigator.maxTouchPoints > 1)) return 'ios';
+  return /Android/.test(ua) ? 'android' : 'desktop';
+}
+/* the button shows on the public website, to visitors who are not already inside the installed app */
+function appOn() { return MODE.path && MODE.app && !S.caps.canEdit && !S.app.done && !appStandalone(); }
+function renderApp() {
+  var el = $('appbox');
+  document.body.classList.toggle('has-app', S.app.open);
+  if (!S.app.open) { if (el) el.innerHTML = ''; return; }
+  if (!el) { el = document.createElement('div'); el.id = 'appbox'; document.body.appendChild(el); }
+  el.innerHTML = appModal(content(), { os: appOs(), can: !!S.app.prompt, done: S.app.done });
+  var box = el.querySelector('.app-box');
+  if (box) { try { box.focus({ preventScroll: true }); } catch (e) { /* focus stays where it was */ } }
+}
+function appClose() {
+  if (!S.app.open) return;
+  S.app.open = false;
+  renderApp(); updateChrome();
+  var b = document.querySelector('.app-btn');
+  if (b) { try { b.focus({ preventScroll: true }); } catch (e) { /* focus stays where it was */ } }
+}
+function appInstall() {
+  var p = S.app.prompt;
+  if (!p || typeof p.prompt !== 'function') return;
+  S.app.prompt = null; /* the browser lets an offer be used once */
+  var after = function (choice) { if (choice && choice.outcome === 'accepted') S.app.done = true; if (S.app.open) renderApp(); };
+  try {
+    var r = p.prompt();
+    if (S.app.open) renderApp();
+    if (p.userChoice && typeof p.userChoice.then === 'function') p.userChoice.then(after, function () { after(null); });
+    else if (r && typeof r.then === 'function') r.then(after, function () { after(null); });
+    else after(null);
+  } catch (e) { after(null); }
+}
+/* Tab stays inside the open dialog */
+function appTrap(e) {
+  var box = document.querySelector('.app-box');
+  if (!box) return;
+  var f = box.querySelectorAll('button, summary, a[href]'), a = document.activeElement;
+  if (!f.length) { e.preventDefault(); return; }
+  if (e.shiftKey && (a === f[0] || a === box)) { e.preventDefault(); f[f.length - 1].focus(); }
+  else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  else if (!box.contains(a)) { e.preventDefault(); f[0].focus(); }
+}
+
 function start(hot) {
   var el = $('site-data'), mode = $('site-mode'), parsed = {};
   if (mode) { try { setMode(JSON.parse(mode.textContent)); } catch (e) { /* stays the one-document page */ } }
@@ -3208,6 +3308,11 @@ function start(hot) {
   document.addEventListener('keydown', onKeyDown);
   document.addEventListener('paste', onPaste);
   document.addEventListener('error', onMediaError, true);
+  if (MODE.path && MODE.app) {
+    /* Chrome, Edge and Samsung Internet announce that they can install the site: keep the offer for the button in the dialog */
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); S.app.prompt = e; if (S.app.open) renderApp(); });
+    window.addEventListener('appinstalled', function () { S.app.done = true; S.app.prompt = null; if (S.app.open) renderApp(); else updateChrome(); });
+  }
   if (!MODE.path) window.addEventListener('hashchange', onRoute);
   /* the last keystrokes are saved before the page goes away */
   window.addEventListener('pagehide', function () { if (S.caps.canEdit && S.draft) touchNow(); });
