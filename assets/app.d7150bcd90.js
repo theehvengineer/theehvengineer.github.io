@@ -258,14 +258,15 @@ var BLOCKS = {
   sheath: { name: 'Tool: sheath standing voltage', about: 'The standing voltage of a single-point-bonded cable sheath (IEC 60287-1-1).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   polar: { name: 'Tool: CT polarity', about: 'One reversed current transformer in a differential zone (IEC 61869-2).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   peak: { name: 'Tool: first peak', about: 'The three short-circuit ratings of switchgear, Table 5 and the first peak of a fault current (IEC 62271-1).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  knee: { name: 'Tool: CT knee point', about: 'Two knee points on one excitation curve: the IEC definition and the IEEE tangent (IEC 61869-2, IEEE Std C57.13, IEEE Std C37.110).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   tools: { name: 'Bench index', about: 'One card for every interactive tool on the site, with a link to its page.', f: { eyebrow: 's', title: 's' } },
   standards: { name: 'Standards index', about: 'Every document the videos cite, with the episodes that cite it.', f: { note: 's' } }
 };
-var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'tools'];
+var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'tools'];
 /* The interactive tools. Each one is a kind of section. The episode it belongs to and the drawing on its card are fixed here. */
-var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar'];
-var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14 };
-var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity' };
+var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee'];
+var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7 };
+var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee' };
 function normButtons(x, strict) {
   var out = arr(x).map(function (b) { b = obj(b); return { label: str(b.label), to: str(b.to).trim(), pri: !!b.pri }; });
   return strict ? out.filter(function (b) { return b.label.trim(); }) : out;
@@ -344,6 +345,7 @@ function newBlock(type) {
     plate: clone(BENCH_TEXT.plate),
     sheath: clone(BENCH_TEXT.sheath),
     polar: clone(BENCH_TEXT.polar),
+    knee: clone(BENCH_TEXT.knee),
     tools: { eyebrow: '', title: '' },
     standards: { note: '' }
   }[type] || {};
@@ -1260,7 +1262,7 @@ var RENDER = {
   curve: function (data, b, ctx, page) { return bCurve(data, b, ctx, page); }, clock: function (data, b, ctx, page) { return bClock(data, b, ctx, page); },
   charge: function (data, b, ctx, page) { return bCharge(data, b, ctx, page); }, pd: function (data, b, ctx, page) { return bPd(data, b, ctx, page); },
   plate: function (data, b, ctx, page) { return bPlate(data, b, ctx, page); }, sheath: function (data, b, ctx, page) { return bSheath(data, b, ctx, page); },
-  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); },
+  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); },
   tools: function (data, b, ctx, page) { return bTools(data, b, ctx, page); }
 };
 /* The bar the owner sees on each section in edit mode. */
@@ -1443,6 +1445,8 @@ function benchDefaults() {
 /* On a phone a chart is drawn on a narrower canvas, so that its lettering stays readable there.
    The public website is written out without a screen, with the wide drawing; the page draws the charts again when it opens on a narrow one. */
 function chartNarrow() { return IS_BROWSER && window.innerWidth > 0 && window.innerWidth <= 620; }
+/* The key under a chart, [[marker class, words], …]: a marker stays with its own words when the line wraps on a narrow screen */
+function chartKey(items) { return '<p class="chart-key">' + items.map(function (it) { return '<span class="kp"><span class="' + it[0] + '"></span><b>' + it[1] + '</b></span>'; }).join('') + '</p>'; }
 
 function curveChart(b) {
   var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 340 : 380, L = nar ? 50 : 62, R = nar ? 12 : 18, T = 16, B = 46, pw = W - L - R, ph = H - T - B;
@@ -1492,7 +1496,7 @@ function curveOut(b) {
     '<span class="read-s">Curve ' + b.curve + ' · ' + num(b.m, 1) + ' × GS · TMS ' + num(b.tms, 2) + '</span></div>' +
     '<div class="read-side"><span class="read-l">Tolerance from Table 1' + (mult.length > 1 ? ' <small>(two ranges meet at ' + num(b.m, 0) + ' × GS)</small>' : '') + '</span><span class="read-t">' + tol + '</span></div></div>';
   o += '<p class="eq"><span>t(G) = TMS × [ k ÷ ((G/GS)<sup>α</sup> − 1) + c ]</span><span class="eq-k">Curve ' + b.curve + ', ' + esc(q.name.toLowerCase().replace('ieee', 'IEEE')) + ': k = ' + q.k + ' · c = ' + q.c + ' · α = ' + q.a + '</span></p>';
-  o += '<div class="bench-chart">' + curveChart(b) + '</div><p class="chart-key"><span class="key-sel"></span>Curve ' + b.curve + '<span class="key-band"></span>Tolerance band<span class="key-other"></span>The other five curves at the same TMS</p>';
+  o += '<div class="bench-chart">' + curveChart(b) + '</div>' + chartKey([['key-sel', 'Curve ' + b.curve], ['key-band', 'Tolerance band'], ['key-other', 'The other five curves at the same TMS']]);
   o += '<div class="tbl"><table><caption>Curve ' + b.curve + ' at TMS ' + num(b.tms, 2) + ': theoretical operate time</caption><thead><tr><th scope="col">Multiple of GS</th>' +
     [2, 5, 10, 20].map(function (m) { return '<th scope="col">' + m + ' ×</th>'; }).join('') + '</tr></thead><tbody><tr><th scope="row">Time</th>' +
     [2, 5, 10, 20].map(function (m) { return '<td>' + fmtSec(opTime(b.curve, m, b.tms)) + ' s</td>'; }).join('') + '</tr></tbody></table></div>';
@@ -1782,7 +1786,7 @@ function chargeOut(b) {
     '<div class="read-side"><span class="read-l">Reactive power generated, three phases</span><span class="read-t">' + fSig(r.Q) + ' Mvar</span>' +
     '<span class="read-l gap">Largest current in the cable with the reactor</span><span class="read-t">' + fAmp(r.maxCable) + ' A' + (r.where ? ' <small>' + r.where + '</small>' : '') + '</span></div></div>';
   o += '<p class="eq"><span>C = 2π ε<sub>0</sub> ε ÷ ln(D<sub>i</sub> ÷ d<sub>c</sub>)</span><span>I = ω C U<sub>0</sub> × length</span><span class="eq-k">U<sub>0</sub> = U ÷ √3 · ω = 2πf</span></p>';
-  o += '<div class="bench-chart">' + chargeProfile(b, r) + '</div><p class="chart-key"><span class="key-sel"></span>Current in the cable with the reactor<span class="key-other"></span>Without a reactor</p>';
+  o += '<div class="bench-chart">' + chargeProfile(b, r) + '</div>' + chartKey([['key-sel', 'Current in the cable with the reactor'], ['key-other', 'Without a reactor']]);
   o += '<div class="tbl kv"><table><caption>The cable, each phase</caption><tbody>' + kvRows([
     ['Diameter over insulation, D<sub>i</sub> = d<sub>c</sub> + 2 × thickness', tidy(r.di) + ' mm <small>(D<sub>i</sub> ÷ d<sub>c</sub> = ' + num(r.ratio, 2) + ')</small>'],
     ['Capacitance per core, C', (r.C * 1e9).toFixed(4) + ' µF/km'],
@@ -2041,7 +2045,7 @@ function sheathOut(b) {
     '<div class="read-side"><span class="read-l">Reactance of the sheath, ' + sy('X') + '</span><span class="read-t">' + num(r.X * 1e6, 1) + ' µΩ/m</span>' +
     '<span class="read-l gap">During a three-phase fault of ' + tidy(b.sk) + ' kA</span><span class="read-t">' + fVolt(r.Ef) + '</span></div></div>';
   o += '<p class="eq"><span>X = 2ω × 10<sup>−7</sup> × ln(2s ÷ d)</span><span>E = I × X × length</span><span class="eq-k">ω = 2πf · length from the earthed point</span></p>';
-  o += '<div class="bench-chart">' + sheathProfile(b, r) + '</div><p class="chart-key"><span class="key-sel"></span>Voltage between sheath and earth at ' + b.si + ' A<span class="key-other"></span>The limit you chose</p>';
+  o += '<div class="bench-chart">' + sheathProfile(b, r) + '</div>' + chartKey([['key-sel', 'Voltage between sheath and earth at ' + b.si + ' A'], ['key-other', 'The limit you chose']]);
   o += '<div class="tbl kv"><table><caption>The sheath, each phase</caption><tbody>' + kvRows([
     ['2s ÷ d', num(r.ratio, 2) + (b.sd >= b.ss ? ' <small>(d cannot be more than s)</small>' : '')],
     ['Reactance of the sheath, X', num(r.X * 1e6, 1) + ' µΩ/m'],
@@ -2131,7 +2135,7 @@ function plateOut(b) {
     '<span class="read-l gap">Your fault of ' + tidy(b.nk) + ' kA is ' + fSig(r.kf) + ' × rated current</span><span class="read-t' + (r.within ? '' : ' warn') + '">' +
     (r.within ? 'Within the effective limit of ' + kA(r.Ieff) : 'Beyond the effective limit of ' + kA(r.Ieff)) + '</span></div></div>';
   o += '<p class="eq"><span>E<sub>ALF</sub> = ALF × I<sub>sr</sub> × (R<sub>ct</sub> + R<sub>b</sub>)</span><span>effective ALF = E<sub>ALF</sub> ÷ (I<sub>sr</sub> × (R<sub>ct</sub> + connected burden))</span><span class="eq-k">burden in ohms = VA ÷ I<sub>sr</sub>²</span></p>';
-  o += '<div class="bench-chart">' + plateBudget(b, r) + '</div><p class="chart-key"><span class="key-sel"></span>With the burden you connect<span class="key-other"></span>With the rated burden; the dashed line is E<sub>ALF</sub></p>';
+  o += '<div class="bench-chart">' + plateBudget(b, r) + '</div>' + chartKey([['key-sel', 'With the burden you connect'], ['key-other', 'With the rated burden; the dashed line is E<sub>ALF</sub>']]);
   o += '<div class="tbl kv"><table><caption>What the nameplate promises · IEC 61869-2</caption><tbody>' + kvRows([
     ['Rated burden, ' + b.nv + ' VA ÷ (' + b.ns + ' A)²', fSig(r.Rb) + ' Ω'],
     ['Ratio error at rated primary current <small>(Table 205, class ' + b.nc + ')</small>', 'within ' + r.ratio + ' %'],
@@ -2405,7 +2409,7 @@ function peakOutB(b) {
     '<div class="read-side"><span class="read-l">Table 5 for ' + b.ff + ' Hz and ' + b.ft + ' ms</span><span class="read-t">' + (r.listed ? r.listed.toFixed(1) + ' <small>(this circuit: ' + fSig(r.half) + ' after half a cycle from a voltage zero)</small>' : 'no column for ' + b.ft + ' ms') + '</span>' +
     '<span class="read-l gap">DC component at the start</span><span class="read-t">' + (none ? 'almost none: the AC component starts near zero' : fKA(r.start) + ' <small>(' + fSig(r.left * 100) + ' % of it is left at the peak)</small>') + '</span></div></div>';
   o += '<p class="eq"><span>current = AC component + DC component</span><span>DC component = its starting value × e<sup>−t ÷ τ</sup></span><span class="eq-k">τ = L ÷ R · X ÷ R = ωτ = ' + fSig(r.xr) + '</span></p>';
-  o += '<div class="bench-chart">' + peakWave(b, r) + '</div><p class="chart-key"><span class="key-sel"></span>Fault current<span class="key-other"></span>AC component<span class="key-dc"></span>DC component</p>';
+  o += '<div class="bench-chart">' + peakWave(b, r) + '</div>' + chartKey([['key-sel', 'Fault current'], ['key-other', 'AC component'], ['key-dc', 'DC component']]);
   o += '<div class="tbl kv"><table><caption>The circuit of the illustration: a source, a resistance and an inductance</caption><tbody>' + kvRows([
     ['AC component, peak √2 × ' + tidy(r.Ik) + ' kA', fKA(r.sym)],
     ['DC component when the fault starts', none ? 'almost none' : fKA(r.start)],
@@ -2465,6 +2469,121 @@ BENCH_TEXT.peak = {
     'Part 2 is an illustration, not text of the standard: a source, a resistance and an inductance, with no current before the fault. The current is an AC component plus a DC component that decays with the time constant L ÷ R, and the highest peak is found by calculation along the wave. For 45 ms at 50 Hz it gives 2.55, where Table 5 lists 2.5.',
     'The force between conductors follows the square of the current. That is physics, shown as a comparison with the peak of a current that has no DC component.',
     'Part 3 is a reading of 5.6 to 5.8 and of the informative clause 9.2, which says that the fault duty should be found by calculating the fault currents at the place of installation and refers to IEC 60909-0. The two currents are values you enter: this bench calculates no network.'
+  ]
+};
+
+/* ---------- the bench for episode 7: two knee points on one excitation curve ----------
+   IEC 61869-2:2012: 3.4.215 (knee point voltage: a 10 % increase of the voltage causes a 50 % increase of the exciting current), 3.4.216 (knee point
+   e.m.f., deemed equal to it) and 3.4.217 (rated knee point e.m.f. Ek: the lower limit of the knee point e.m.f.).
+   IEEE Std C57.13-2016, 6.10.2 d): excitation curves on log-log paper with square decades; for nongapped cores the knee is the point where the tangent
+   is at 45° to the abscissa. The 2016 text gives no angle for gapped cores.
+   IEEE Std C37.110-2007, 3.11: for a gapped core the tangent makes an angle of 30° with the abscissa.
+   Each statement was read in the text of its standard on 7 December 2026.
+   The curve itself is an example with an assumed shape: exciting current = a V^p + b V^n. Its start values give the episode's two numbers. */
+
+BENCH_NUM.kv = [100, 2000, 1, 419]; BENCH_NUM.ki = [10, 1000, 5, 100]; BENCH_NUM.ks = [48, 65, 1, 55]; BENCH_NUM.kn = [6, 25, 1, 8]; BENCH_NUM.ke = [50, 2000, 5, 350];
+BENCH_PICK.kc = ['solid', 'gap'];
+BENCH_START.kc = 'solid';
+TOOL_KEYS.knee = ['kv', 'ki', 'ks', 'kn', 'kc', 'ke'];
+BENCH_SHOW.kv = function (b) { return b.kv + ' V'; }; BENCH_SHOW.ki = function (b) { return b.ki + ' mA'; }; BENCH_SHOW.ks = function (b) { return b.ks + '°'; };
+BENCH_SHOW.kn = function (b) { return String(b.kn); }; BENCH_SHOW.ke = function (b) { return b.ke + ' V'; };
+
+function kneeCalc(b) {
+  var p = 1 / Math.tan(b.ks * Math.PI / 180), n = b.kn, Vs = b.kv, Is = b.ki / 1000, a = Is / (2 * Math.pow(Vs, p));
+  /* the example curve: I(V) = a V^p (1 + (V ÷ Vs)^(n − p)); at Vs its two parts are equal and the current is Is */
+  function I(V) { return a * Math.pow(V, p) * (1 + Math.pow(V / Vs, n - p)); }
+  /* the voltage at which the saturated part is `ratio` times the lower part */
+  function at(ratio) { return Vs * Math.pow(ratio, 1 / (n - p)); }
+  var angle = b.kc === 'gap' ? 30 : 45, m = 1 / Math.tan(angle * Math.PI / 180);     /* d(log I) ÷ d(log V) where the tangent has that angle */
+  var Vt = at((m - p) / (n - m)), Vi = at((1.5 - Math.pow(1.1, p)) / (Math.pow(1.1, n) - 1.5));
+  return {
+    p: p, n: n, Vs: Vs, Is: Is, I: I, angle: angle, Vt: Vt, It: I(Vt), Vi: Vi, Ii: I(Vi), ratio: Vi / Vt,
+    step: I(1.1 * Vi) / I(Vi), slope: Math.log(I(Vt * 1.0001) / I(Vt / 1.0001)) / Math.log(1.0001 * 1.0001),
+    overI: Vi - b.ke, overT: Vt - b.ke
+  };
+}
+function fMA(a) { return a >= 1 ? fSig(a) + ' A' : fSig(a * 1000) + ' mA'; }
+
+function kneeChart(b, r) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 362 : 380, L = nar ? 50 : 62, T = 18, B = 46, R = nar ? 12 : 18;
+  var ph = H - T - B, D = Math.min(ph / 2, (W - L - R) / (nar ? 2 : 2.4)), dx = nar ? 2 : 2.4, pw = D * dx;      /* square decades: D pixels for a decade on both axes */
+  var vTop = 2 * r.Vs, iTop = r.Is * Math.pow(10, 0.9);
+  function X(i) { return L + pw - Math.log(iTop / i) / Math.LN10 * D; }
+  function Y(v) { return T + Math.log(vTop / v) / Math.LN10 * D; }
+  var vBot = vTop / Math.pow(10, ph / D), iBot = iTop / Math.pow(10, dx), pts = [], k, v;
+  for (k = 0; k <= 140; k++) { v = vBot * Math.pow(vTop / vBot, k / 140); pts.push(f1(X(r.I(v))) + ',' + f1(Y(v))); }
+  function steps(lo, hi) { var out = [], d, q; for (d = Math.floor(Math.log(lo) / Math.LN10); d <= Math.ceil(Math.log(hi) / Math.LN10); d++) [1, 2, 5].forEach(function (s) { q = s * Math.pow(10, d); if (q >= lo * 0.999 && q <= hi * 1.001) out.push(q); }); return out; }
+  var tang = r.angle * Math.PI / 180, len = nar ? 58 : 78, xt = X(r.It), yt = Y(r.Vt), xi = X(r.Ii), yi = Y(r.Vi);
+  var o = '<svg class="bc cp kn' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="An example excitation curve on log-log axes with square decades: voltage against exciting current. ' +
+    'The knee point by the IEC definition is at ' + fSig(r.Vi) + ' volts, and the point where the tangent is at ' + r.angle + ' degrees is at ' + fSig(r.Vt) + ' volts.">';
+  o += '<defs><clipPath id="kn-clip"><rect x="' + L + '" y="' + T + '" width="' + f1(pw) + '" height="' + ph + '"/></clipPath></defs>';
+  steps(vBot, vTop).forEach(function (q) { o += '<path class="bc-grid" d="M' + L + ' ' + f1(Y(q)) + 'H' + f1(L + pw) + '"/><text class="bc-ax" x="' + (L - 8) + '" y="' + f1(Y(q) + 4) + '" text-anchor="end">' + tidy(q) + '</text>'; });
+  steps(iBot * 1000, iTop * 1000).forEach(function (q) { o += '<path class="bc-grid" d="M' + f1(X(q / 1000)) + ' ' + T + 'V' + (H - B) + '"/><text class="bc-ax" x="' + f1(X(q / 1000)) + '" y="' + (H - B + 17) + '" text-anchor="middle">' + tidy(q) + '</text>'; });
+  o += '<g clip-path="url(#kn-clip)">';
+  /* the required value, the two voltages read off on the axis, the tangent and the step of the IEC definition */
+  if (b.ke > vBot && b.ke < vTop) o += '<path class="bc-other dash" d="M' + L + ' ' + f1(Y(b.ke)) + 'H' + f1(L + pw) + '"/>';
+  o += '<path class="kn-g iec" d="M' + L + ' ' + f1(yi) + 'H' + f1(xi) + '"/><path class="kn-g ieee" d="M' + L + ' ' + f1(yt) + 'H' + f1(xt) + '"/>';
+  o += '<path class="kn-tan" d="M' + f1(xt - len * Math.cos(tang)) + ' ' + f1(yt + len * Math.sin(tang)) + 'L' + f1(xt + len * Math.cos(tang)) + ' ' + f1(yt - len * Math.sin(tang)) + '"/>';
+  o += '<polyline class="kn-curve" points="' + pts.join(' ') + '"/>';
+  o += '<path class="kn-step" d="M' + f1(xi) + ' ' + f1(yi) + 'H' + f1(X(1.5 * r.Ii)) + 'V' + f1(Y(1.1 * r.Vi)) + '"/><circle class="kn-dot sm" cx="' + f1(X(1.5 * r.Ii)) + '" cy="' + f1(Y(1.1 * r.Vi)) + '" r="3.5"/>';
+  o += '<circle class="kn-dot ieee" cx="' + f1(xt) + '" cy="' + f1(yt) + '" r="6"/><circle class="kn-dot" cx="' + f1(xi) + '" cy="' + f1(yi) + '" r="6"/></g>';
+  o += '<rect class="bc-frame" x="' + L + '" y="' + T + '" width="' + f1(pw) + '" height="' + ph + '"/>';
+  /* the two points named: beside the plot on a wide screen; on a phone in a box in the corner the curve never reaches (large current, low voltage) */
+  var bw = 132, bh = 110, bx = L + pw - bw - 8, by = H - B - bh - 8;
+  if (nar) o += '<rect class="kn-lb" x="' + f1(bx) + '" y="' + by + '" width="' + bw + '" height="' + bh + '"/>';
+  var lx = nar ? bx + 10 : L + pw + 16, ly = nar ? by + 26 : Math.max(T + 30, Math.min(yi + 4, H - B - 96));
+  o += '<circle class="kn-dot" cx="' + (lx + 5) + '" cy="' + (ly - 5) + '" r="5"/><text class="cp-r kn-li" x="' + (lx + 18) + '" y="' + ly + '">IEC</text><text class="cp-v" x="' + (lx + 18) + '" y="' + (ly + 22) + '">' + fSig(r.Vi) + ' V</text>';
+  o += '<circle class="kn-dot ieee" cx="' + (lx + 5) + '" cy="' + (ly + 47) + '" r="5"/><text class="cp-r kn-le" x="' + (lx + 18) + '" y="' + (ly + 52) + '">Tangent at ' + r.angle + '°</text><text class="cp-v" x="' + (lx + 18) + '" y="' + (ly + 74) + '">' + fSig(r.Vt) + ' V</text>';
+  o += '<text class="bc-ax dim" x="' + f1(L + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Exciting current, mA</text><text class="bc-ax dim" x="' + (L - 8) + '" y="' + (T - 5) + '" text-anchor="end">V</text>';
+  return o + '</svg>';
+}
+function kneeWord(over) { return over >= 0 ? fSig(over) + ' V above it' : fSig(-over) + ' V below it'; }
+function kneeOut(b) {
+  var r = kneeCalc(b), split = (r.overI >= 0) !== (r.overT >= 0), core = b.kc === 'gap' ? 'gapped core' : 'non-gapped core';
+  var o = '<div class="bench-read">' + bigRead('Knee point voltage by the IEC definition', fSig(r.Vi), 'V', 'at ' + fMA(r.Ii) + ': 10 % more voltage, 50 % more exciting current') +
+    '<div class="read-side"><span class="read-l">Where the tangent is at ' + r.angle + '° <small>(' + core + ')</small></span><span class="read-t">' + fSig(r.Vt) + ' V <small>at ' + fMA(r.It) + '</small></span>' +
+    '<span class="read-l gap">The first against the second</span><span class="read-t">' + fSig(r.ratio) + ' times</span></div></div>';
+  o += '<p class="eq"><span>IEC: I(1.1 × V) = 1.5 × I(V)</span><span>IEEE: the tangent at ' + r.angle + '° on log-log paper with square decades</span></p>';
+  o += '<div class="bench-chart">' + kneeChart(b, r) + '</div>' + chartKey([['key-sel', 'IEC: +10 % voltage, +50 % current'], ['key-ieee', 'Tangent at ' + r.angle + '°'], ['key-other', 'The value you require']]);
+  o += '<div class="tbl kv"><table><caption>Two points on the same curve</caption><tbody>' + kvRows([
+    ['IEC 61869-2, knee point voltage', fSig(r.Vi) + ' V <small>at ' + fMA(r.Ii) + '</small>'],
+    ['10 % above it, ' + fSig(1.1 * r.Vi) + ' V, the exciting current is', fMA(r.I(1.1 * r.Vi)) + ' <small>(' + fSig(r.step) + ' times)</small>'],
+    [(b.kc === 'gap' ? 'IEEE Std C37.110, gapped core: tangent at 30°' : 'IEEE Std C57.13, non-gapped core: tangent at 45°'), fSig(r.Vt) + ' V <small>at ' + fMA(r.It) + '</small>'],
+    ['The IEC point against the tangent point', fSig(r.ratio) + ' times <small>(' + (r.ratio >= 1 ? fSig((r.ratio - 1) * 100) + ' % higher' : fSig((1 - r.ratio) * 100) + ' % lower') + ')</small>']
+  ]) + '</tbody></table></div>';
+  o += '<div class="tbl kv"><table><caption>Against a value you require</caption><tbody>' + kvRows([
+    ['Required knee point voltage', b.ke + ' V'],
+    ['The IEC point, ' + fSig(r.Vi) + ' V', '<span class="' + (r.overI < 0 ? 'warn' : '') + '">' + kneeWord(r.overI) + '</span>'],
+    ['The tangent point, ' + fSig(r.Vt) + ' V', '<span class="' + (r.overT < 0 ? 'warn' : '') + '">' + kneeWord(r.overT) + '</span>'],
+    ['Same curve, same requirement', split ? '<span class="warn">met by one definition, not by the other</span>' : 'the two definitions agree here']
+  ]) + '</tbody></table></div>';
+  return o;
+}
+function bKnee(data, b, ctx, page) {
+  var s = ctx.bench || benchDefaults();
+  return '<section class="sec tight"><div class="wrap">' + toolCrumbs(data, b, page) + '<div class="tool" id="tool-knee">' + toolHead(data, b, ctx, 'IEC 61869-2', page) +
+    '<div class="tool-grid"><form class="controls" autocomplete="off">' +
+    '<fieldset class="grp"><legend>An example curve</legend>' + benchSlider(s, 'kv', 'Saturation level of the curve') + benchSlider(s, 'ki', 'Exciting current at that level') +
+    benchSlider(s, 'ks', 'Angle of the lower part on the plot') + benchSlider(s, 'kn', 'Sharpness of the bend') + '</fieldset>' +
+    '<fieldset class="grp"><legend>The tangent definition</legend><div><span class="ctl-l">Core</span>' + benchPick(s, 'kc', [['solid', 'Non-gapped, 45°'], ['gap', 'Gapped, 30°']], 'n2 txt') + '</div></fieldset>' +
+    '<fieldset class="grp"><legend>One check</legend>' + benchSlider(s, 'ke', 'A knee point voltage you require') + '</fieldset>' +
+    benchReset('knee') + '</form><div class="tool-out" id="knee-out" aria-live="polite">' + kneeOut(s) + '</div></div>' +
+    listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+BENCH_OUTS.knee = [['knee-out', kneeOut]];
+
+/* The starting text of the tool. It is content, so the owner can change it. */
+BENCH_TEXT.knee = {
+  eyebrow: 'IEC 61869-2:2012 · 3.4.215 to 3.4.217 · IEEE Std C57.13-2016 · 6.10.2 · IEEE Std C37.110-2007 · 3.11',
+  title: 'Two knee points on one curve',
+  text: 'Ask for the knee-point voltage of a current transformer and two standards answer with two different points on the same excitation curve. Shape an example curve, see where each definition lands, and test both against a value you require.',
+  notes: [
+    'IEC 61869-2:2012, 3.4.215: the knee point voltage is the r.m.s. sinusoidal voltage at rated frequency, applied to the secondary terminals with all other terminals open-circuited, whose increase by 10 % causes the r.m.s. exciting current to increase by 50 %. 3.4.216 defines the knee point e.m.f. in the same way and notes that the two values are deemed equal. 3.4.217: the rated knee point e.m.f., Ek, is the lower limit of the knee point e.m.f.',
+    'IEEE Std C57.13-2016, 6.10.2 d): excitation curves are plotted on log-log paper with square decades, and for current transformers with non-gapped cores the knee is the point where the tangent is at 45° to the abscissa. A note there says that the 45° came from experience with conventional magnetic materials.',
+    'IEEE Std C37.110-2007, 3.11: when the core is gapped, the knee-point voltage is the point where the tangent to the curve makes an angle of 30° with the abscissa. The 2016 text of C57.13 gives no angle for gapped cores.',
+    'The curve is an example with an assumed shape, not text of a standard: two straight lines on the log-log plot, a steep lower part and a nearly flat saturated part, joined by a smooth bend (exciting current = a × V^p + b × V^n). Its start values give the two numbers of the episode, 272 V and about 400 V.',
+    'The two points are found by calculation on that curve: the place where the tangent on the log-log plot has the stated angle, and the voltage whose increase by 10 % raises the exciting current by 50 %. How far apart they lie depends on the shape of the curve.',
+    'The required value is a number you choose: this bench takes none from a standard.'
   ]
 };
 
@@ -4381,7 +4500,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     buildDocument: buildDocument, normalize: normalize, validate: validate, fnv: fnv, parseRoute: parseRoute, renderShell: renderShell,
     parseRef: parseRef, refIndex: refIndex, parseChapters: parseChapters, chaptersText: chaptersText, opTime: opTime, tolMult: tolMult,
-    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
+    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
     toolPages: toolPages, toolEpisode: toolEpisode, toolOfVideo: toolOfVideo, toolHref: toolHref, TOOL_KINDS: TOOL_KINDS, TOOL_EP: TOOL_EP, SHARE_TO: SHARE_TO,
     parseSymbol: parseSymbol, parseTime: parseTime, fmtTime: fmtTime, slugify: slugify, siteStats: siteStats, filterVideos: filterVideos,
     libraryVideos: libraryVideos, newBlock: newBlock, BLOCKS: BLOCKS, fill: fill, hrefOf: hrefOf, accentVars: accentVars,

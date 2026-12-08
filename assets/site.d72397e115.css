@@ -383,11 +383,12 @@ legend{padding:0;margin-bottom:8px;font:500 12px/1.4 var(--mono);letter-spacing:
 .bc-grid{fill:none;stroke:var(--rule);stroke-width:1}
 .bc-grid.strong{stroke:var(--steel);stroke-dasharray:2 4}
 .bc-ax{font:500 11px var(--mono);fill:var(--muted)}
-.chart-key{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px;font:500 12px/1.4 var(--mono);color:var(--muted)}
-.chart-key span{display:inline-block;width:22px;height:0;margin-left:14px;border-top:3px solid var(--yellow)}
-.chart-key span:first-child{margin-left:0}
-.chart-key .key-band{height:10px;border:0;background:var(--yellow);opacity:.3}
-.chart-key .key-other{border-top:2px solid var(--steel)}
+.chart-key{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 22px;margin-top:10px;font:500 12px/1.4 var(--mono);color:var(--muted)}
+.chart-key .kp{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.chart-key .kp>span{flex:none;width:22px;height:0;margin-top:7px;border-top:3px solid var(--yellow)}
+.chart-key .kp>b{min-width:0;font-weight:inherit}
+.chart-key .kp>.key-band{height:10px;margin-top:3px;border:0;background:var(--yellow);opacity:.3}
+.chart-key .kp>.key-other{border-top:2px solid var(--steel)}
 .bc-band{fill:var(--yellow);fill-opacity:.16}
 .bc-other{fill:none;stroke:var(--steel);stroke-width:1.5}
 .bc-sel{fill:none;stroke:var(--yellow);stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}
@@ -446,13 +447,28 @@ legend{padding:0;margin-bottom:8px;font:500 12px/1.4 var(--mono);letter-spacing:
 .seg.n4{grid-template-columns:repeat(4,1fr)}
 /* the bench of the first peak */
 .pk-dc{fill:none;stroke:var(--orange);stroke-width:2;stroke-dasharray:7 5}
-.chart-key .key-dc{border-top:2px dashed var(--orange)}
+.chart-key .kp>.key-dc{border-top:2px dashed var(--orange)}
 .read-s .warn,.tbl.kv small.warn{color:var(--orange)}
 .tbl.t5 th,.tbl.t5 td{text-align:center}
 .tbl.t5 th:first-child{text-align:left}
 .tbl.t5 th.on{color:var(--fg)}
 .tbl.t5 td.hit{background:var(--yellow);color:var(--ink);font-weight:700}
 .plate-r .sym{font-size:.62em;font-weight:600;color:var(--muted);margin-right:2px}
+/* the bench of the two knee points */
+.kn-curve{fill:none;stroke:var(--fg);stroke-width:2.5;stroke-linejoin:round}
+.kn-tan{fill:none;stroke:var(--blue);stroke-width:2;stroke-dasharray:7 5}
+.kn-step{fill:none;stroke:var(--yellow);stroke-width:2}
+.kn-g{fill:none;stroke-width:1.5;stroke-dasharray:3 5}
+.kn-g.iec{stroke:var(--yellow)}
+.kn-g.ieee{stroke:var(--blue)}
+.kn-dot{fill:var(--yellow);stroke:var(--deep);stroke-width:2}
+.kn-dot.ieee{fill:var(--blue)}
+.kn-dot.sm{stroke-width:1.5}
+.kn .kn-le{fill:var(--blue)}
+.kn-lb{fill:var(--deep);stroke:var(--rule);stroke-width:1}
+.kn .bc-ax{font-size:12px}
+.chart-key .kp>.key-ieee{border-top:2px dashed var(--blue)}
+.tbl.kv td .warn{color:var(--orange)}
 .bc-dot.dim{fill:var(--steel)}
 .read-t.warn{color:var(--orange)}
 .read-main .read-v small{white-space:nowrap}
