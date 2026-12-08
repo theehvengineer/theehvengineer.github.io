@@ -443,6 +443,16 @@ legend{padding:0;margin-bottom:8px;font:500 12px/1.4 var(--mono);letter-spacing:
 .pd-bars{display:grid;gap:14px}
 /* the later benches: nameplate, sheath voltage, polarity */
 .seg.n5{grid-template-columns:repeat(5,1fr)}
+.seg.n4{grid-template-columns:repeat(4,1fr)}
+/* the bench of the first peak */
+.pk-dc{fill:none;stroke:var(--orange);stroke-width:2;stroke-dasharray:7 5}
+.chart-key .key-dc{border-top:2px dashed var(--orange)}
+.read-s .warn,.tbl.kv small.warn{color:var(--orange)}
+.tbl.t5 th,.tbl.t5 td{text-align:center}
+.tbl.t5 th:first-child{text-align:left}
+.tbl.t5 th.on{color:var(--fg)}
+.tbl.t5 td.hit{background:var(--yellow);color:var(--ink);font-weight:700}
+.plate-r .sym{font-size:.62em;font-weight:600;color:var(--muted);margin-right:2px}
 .bc-dot.dim{fill:var(--steel)}
 .read-t.warn{color:var(--orange)}
 .read-main .read-v small{white-space:nowrap}

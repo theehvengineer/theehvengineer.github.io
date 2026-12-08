@@ -157,12 +157,12 @@ function bayGlyph(cls) {
    Schema 2: the site is a list of pages, each page a list of sections ("blocks").
    Everything a visitor reads lives in this data, so the Studio can change all of it. */
 var AREA_COLORS = { blue: 'var(--blue)', orange: 'var(--orange)', green: 'var(--green)', yellow: 'var(--yellow)', red: 'var(--red)' };
-var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd'];
+var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak'];
 var MOTIF_NAMES = {
   bay: 'Feeder bay (general)', curve: 'Inverse-time curves', clock: 'Clock number', knee: 'Excitation curve',
   spike: 'Voltage spikes', plate: 'CT nameplate', ramp: 'Voltage along a cable', links: 'Link box',
   diff: 'Differential zone', polarity: 'CT polarity', gis: 'GIS enclosure', charge: 'Cable capacitance and shunt reactor',
-  pd: 'Partial discharge: three capacitors'
+  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current'
 };
 /* Interface wording. Each can be changed under Studio, Site, Wording. */
 var LABELS = {
@@ -257,14 +257,15 @@ var BLOCKS = {
   plate: { name: 'Tool: CT nameplate', about: 'What a protection CT nameplate promises, and the effective accuracy limit factor with the burden you connect (IEC 61869-2).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   sheath: { name: 'Tool: sheath standing voltage', about: 'The standing voltage of a single-point-bonded cable sheath (IEC 60287-1-1).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   polar: { name: 'Tool: CT polarity', about: 'One reversed current transformer in a differential zone (IEC 61869-2).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  peak: { name: 'Tool: first peak', about: 'The three short-circuit ratings of switchgear, Table 5 and the first peak of a fault current (IEC 62271-1).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   tools: { name: 'Bench index', about: 'One card for every interactive tool on the site, with a link to its page.', f: { eyebrow: 's', title: 's' } },
   standards: { name: 'Standards index', about: 'Every document the videos cite, with the episodes that cite it.', f: { note: 's' } }
 };
-var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'plate', 'sheath', 'polar', 'tools'];
+var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'tools'];
 /* The interactive tools. Each one is a kind of section. The episode it belongs to and the drawing on its card are fixed here. */
-var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'plate', 'sheath', 'polar'];
-var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, plate: 11, sheath: 12, polar: 14 };
-var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', plate: 'plate', sheath: 'ramp', polar: 'polarity' };
+var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar'];
+var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14 };
+var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity' };
 function normButtons(x, strict) {
   var out = arr(x).map(function (b) { b = obj(b); return { label: str(b.label), to: str(b.to).trim(), pri: !!b.pri }; });
   return strict ? out.filter(function (b) { return b.label.trim(); }) : out;
@@ -339,6 +340,7 @@ function newBlock(type) {
     clock: clone(BENCH_TEXT.clock),
     charge: clone(BENCH_TEXT.charge),
     pd: clone(BENCH_TEXT.pd),
+    peak: clone(BENCH_TEXT.peak),
     plate: clone(BENCH_TEXT.plate),
     sheath: clone(BENCH_TEXT.sheath),
     polar: clone(BENCH_TEXT.polar),
@@ -788,7 +790,23 @@ function artBay() {
   });
   return out;
 }
-var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd };
+/* A fault current that starts at a voltage zero: an AC component plus a DC component (orange) that decays, so the first peak is the highest.
+   Drawn for a time constant of 2.25 periods (45 ms at 50 Hz). The two numbers are the episode's example. */
+function artPeak() {
+  var A = 21, T = 46, tau = 2.25 * T, y0 = 104, wave = [], dc = [];
+  for (var x = 150; x <= 300; x += 2) {
+    var e = Math.exp(-(x - 150) / tau);
+    wave.push(x + ',' + f1(y0 - A * (e - Math.cos(2 * Math.PI * (x - 150) / T))));
+    dc.push(x + ',' + f1(y0 - A * e));
+  }
+  var top = y0 - A * (Math.exp(-0.5 * T / tau) + 1);
+  return '<path class="m-f" d="M150 ' + y0 + 'H300M150 ' + (y0 - 2 * A - 6) + 'V' + (y0 + A + 8) + '"/>' +
+    '<polyline class="m-o" points="' + dc.join(' ') + '"/><polyline class="m-y" points="' + wave.join(' ') + '"/>' +
+    '<circle class="m-yf" cx="' + (150 + T / 2) + '" cy="' + f1(top) + '" r="4.5"/>' +
+    '<text class="m-t m-ty" x="' + (150 + T / 2 + 10) + '" y="' + f1(top - 2) + '">100 kA</text>' +
+    '<text class="m-t" x="300" y="' + (y0 + A + 22) + '" text-anchor="end">40 kA RMS</text>';
+}
+var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak };
 function motifArt(name) { return (ART[name] || artBay)(); }
 
 /* ---------- the home page drawing: the three areas as feeder bays on a 380 kV busbar ---------- */
@@ -1242,7 +1260,7 @@ var RENDER = {
   curve: function (data, b, ctx, page) { return bCurve(data, b, ctx, page); }, clock: function (data, b, ctx, page) { return bClock(data, b, ctx, page); },
   charge: function (data, b, ctx, page) { return bCharge(data, b, ctx, page); }, pd: function (data, b, ctx, page) { return bPd(data, b, ctx, page); },
   plate: function (data, b, ctx, page) { return bPlate(data, b, ctx, page); }, sheath: function (data, b, ctx, page) { return bSheath(data, b, ctx, page); },
-  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); },
+  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); },
   tools: function (data, b, ctx, page) { return bTools(data, b, ctx, page); }
 };
 /* The bar the owner sees on each section in edit mode. */
@@ -2282,6 +2300,171 @@ BENCH_TEXT.polar = {
     'The drawing has P1 facing away from the zone at both ends, with like terminals joined. The same circuit can be drawn with P1 on the same side at both ends and S1 of one transformer joined to S2 of the other: the episode draws it that way.',
     'With both transformers reversed the pair is balanced again: it is one reversed transformer that upsets the relay. With one reversed, a fault inside the zone that is fed equally from both ends shows the relay nothing.',
     'The setting is a value you choose: this bench takes none from a standard, and it leaves out the bias of a real relay. A power transformer inside the zone would add its ratio and its connection symbol: not calculated here.'
+  ]
+};
+
+/* ---------- the bench for episode 20: the first peak of a fault current ----------
+   IEC 62271-1:2017: 5.6 (Ik and the R 10 series), 5.7 (Ip, the peak factor; 45 ms: 2.5 at 50 Hz and 2.6 at 60 Hz), Table 5, 5.8 (tk),
+   7.6.3 (the test current) and 9.2 (informative: the fault duty is found by calculation, with a reference to IEC 60909-0).
+   Each statement was read in the text of the standard for the episode (Week 3 document, Day 20, 8 December 2026).
+   The wave is an illustration, as in the episode: a source, a resistance and an inductance, and no current before the fault. */
+
+var PEAK_R10 = [6.3, 8, 10, 12.5, 16, 20, 25, 31.5, 40, 50, 63, 80, 100];     /* kA: 5.6 takes Ik from the R 10 series */
+var PEAK_TAU = ['45', '60', '75', '120'];                                       /* ms: the DC time constants of Table 5 */
+var PEAK_TABLE = { '16.7': [2.1, 2.3, 2.4, 2.5], '25': [2.3, 2.4, 2.5, 2.6], '50': [2.5, 2.6, 2.7, 2.7], '60': [2.6, 2.7, 2.7, 2.7] };   /* Table 5 */
+
+BENCH_NUM.fi = [0, PEAK_R10.length - 1, 1, 8]; BENCH_NUM.ft = [5, 200, 1, 45]; BENCH_NUM.fa = [0, 180, 5, 0]; BENCH_NUM.fr = [1, 100, 0.5, 40]; BENCH_NUM.fp = [1, 300, 0.5, 104];
+BENCH_PICK.ff = ['16.7', '25', '50', '60']; BENCH_PICK.fc = PEAK_TAU; BENCH_PICK.fd = ['0.5', '1', '2', '3'];
+BENCH_START.ff = '50'; BENCH_START.fc = '45'; BENCH_START.fd = '1';
+TOOL_KEYS.peak = ['fi', 'ff', 'fc', 'fd', 'ft', 'fa', 'fr', 'fp'];
+
+function peakIk(b) { return PEAK_R10[Math.max(0, Math.min(PEAK_R10.length - 1, Math.round(b.fi)))]; }
+BENCH_SHOW.fi = function (b) { return tidy(peakIk(b)) + ' kA'; };
+BENCH_SHOW.ft = function (b) { return b.ft + ' ms'; };
+BENCH_SHOW.fa = function (b) { return b.fa + '°' + (b.fa === 0 || b.fa === 180 ? ' · a voltage zero' : b.fa === 90 ? ' · a voltage peak' : ''); };
+BENCH_SHOW.fr = function (b) { return tidy(b.fr) + ' kA'; };
+BENCH_SHOW.fp = function (b) { return tidy(b.fp) + ' kA'; };
+
+function peakCalc(b) {
+  var Ik = peakIk(b), f = +b.ff, factor = PEAK_TABLE[b.ff][PEAK_TAU.indexOf(b.fc)], Ip = factor * Ik, tk = +b.fd;
+  /* the illustration: i(t) = √2 Ik [sin(ωt + α − φ) − sin(α − φ) e^(−t/τ)], with tan φ = ωτ and α the angle of the voltage when the fault starts */
+  var w = 2 * Math.PI * f, tau = b.ft / 1000, phi = Math.atan(w * tau), al = b.fa * Math.PI / 180, T = 1 / f, amp = Math.SQRT2 * Ik, start = -amp * Math.sin(al - phi);
+  function ac(t) { return amp * Math.sin(w * t + al - phi); }
+  function dc(t) { return start * Math.exp(-t / tau); }
+  var best = 0, at = 0, n = 4000, i, t, v;
+  for (i = 0; i <= n; i++) { t = 2 * T * i / n; v = ac(t) + dc(t); if (Math.abs(v) > Math.abs(best)) { best = v; at = t; } }
+  var listed = PEAK_TAU.indexOf(String(b.ft));
+  return {
+    Ik: Ik, f: f, factor: factor, Ip: Ip, tk: tk, sym: amp, joule: Ik * Ik * tk, top: Ip * 1.05,
+    w: w, tau: tau, phi: phi, T: T, ac: ac, dc: dc, start: start, peak: Math.abs(best), signed: best, at: at, ratio: Math.abs(best) / Ik,
+    left: Math.abs(start) > 1e-9 ? Math.abs(dc(at) / start) : 0, dcAt: Math.abs(dc(at)), xr: w * tau, half: Math.SQRT2 * (1 + Math.exp(-T / (2 * tau))),
+    force: Math.pow(Math.abs(best) / amp, 2), listed: listed > -1 ? PEAK_TABLE[b.ff][listed] : 0,
+    rmsOver: b.fr - Ik, peakOver: b.fp - Ip, study: b.fp / b.fr
+  };
+}
+function fKA(a) { return fSig(Math.abs(a)) + ' kA'; }
+
+/* ---- 1: the ratings, and Table 5 ---- */
+function peakTable(b) {
+  var o = '<div class="tbl t5"><table><caption>IEC 62271-1:2017, Table 5 · peak factors for rated peak withstand current</caption><thead><tr><th scope="col">DC time constant</th>' +
+    PEAK_TAU.map(function (t) { return '<th scope="col"' + (t === b.fc ? ' class="on"' : '') + '>' + t + ' ms</th>'; }).join('') + '</tr></thead><tbody>';
+  BENCH_PICK.ff.forEach(function (f) {
+    o += '<tr><th scope="row"' + (f === b.ff ? ' class="on"' : '') + '>' + f + ' Hz</th>' + PEAK_TABLE[f].map(function (v, i) {
+      return '<td' + (f === b.ff && PEAK_TAU[i] === b.fc ? ' class="hit"' : '') + '>' + v.toFixed(1) + '</td>';
+    }).join('') + '</tr>';
+  });
+  return o + '</tbody></table></div>';
+}
+function peakOutA(b) {
+  var r = peakCalc(b);
+  var o = '<div class="plate" aria-label="Rating plate"><span class="plate-k">Switchgear · short-circuit ratings</span><span class="plate-r"><b>' + sy('I<sub>k</sub>') + ' ' + tidy(r.Ik) + ' kA</b><b>' + sy('t<sub>k</sub>') + ' ' + b.fd + ' s</b><b>' + sy('I<sub>p</sub>') + ' ' + fSig(r.Ip) + ' kA</b></span></div>';
+  o += '<div class="bench-read">' + bigRead('Rated peak withstand current, ' + sy('I<sub>p</sub>'), fSig(r.Ip), 'kA', r.factor.toFixed(1) + ' × ' + tidy(r.Ik) + ' kA · ' + b.ff + ' Hz · DC time constant ' + b.fc + ' ms') +
+    '<div class="read-side"><span class="read-l">Peak of the same current with no DC component, √2 × ' + sy('I<sub>k</sub>') + '</span><span class="read-t">' + fKA(r.sym) + '</span>' +
+    '<span class="read-l gap">Peak of the test current in the type test</span><span class="read-t">' + fSig(r.Ip) + ' to ' + fSig(r.top) + ' kA</span></div></div>';
+  o += '<p class="eq"><span>I<sub>p</sub> = peak factor × I<sub>k</sub></span><span class="eq-k">the factor depends on the DC time constant of the network and on the rated frequency</span></p>';
+  o += peakTable(b);
+  o += '<div class="tbl kv"><table><caption>The three ratings for one fault</caption><tbody>' + kvRows([
+    ['Rated short-time withstand current, I<sub>k</sub> <small>(RMS)</small>', tidy(r.Ik) + ' kA'],
+    ['Rated duration of short-circuit, t<sub>k</sub>', b.fd + ' s' + (b.fd === '1' ? ' <small>(the preferred value)</small>' : '')],
+    ['Rated peak withstand current, I<sub>p</sub>', fSig(r.Ip) + ' kA'],
+    ['Type test: the peak of the test current', 'at least ' + fSig(r.Ip) + ' kA <small>(not more than ' + fSig(r.top) + ' kA without the manufacturer\'s consent)</small>'],
+    ['Type test: Joule integral of the AC component, I<sub>k</sub>² × t<sub>k</sub>', 'at least ' + fSig(r.joule) + ' kA²s']
+  ]) + '</tbody></table></div>';
+  return o;
+}
+
+/* ---- 2: where a first peak comes from (an illustration) ---- */
+function peakWave(b, r) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 290 : 320, L = nar ? 64 : 78, R = nar ? 14 : 22, T = 22, B = 46, pw = W - L - R, ph = H - T - B, mid = T + ph / 2;
+  var span = 5 * r.T, ymax = 2 * r.sym * 1.07;
+  function X(t) { return L + t / span * pw; }
+  function Y(v) { return mid - v / ymax * (ph / 2); }
+  var n = nar ? 200 : 320, tot = [], ac = [], dc = [], i, t;
+  for (i = 0; i <= n; i++) {
+    t = span * i / n;
+    tot.push(f1(X(t)) + ',' + f1(Y(r.ac(t) + r.dc(t)))); ac.push(f1(X(t)) + ',' + f1(Y(r.ac(t)))); dc.push(f1(X(t)) + ',' + f1(Y(r.dc(t))));
+  }
+  var o = '<svg class="bc cp' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The fault current over five periods: an AC component with a peak of ' + fKA(r.sym) +
+    ' and a DC component that starts at ' + fKA(r.start) + ' and decays. The highest peak is ' + fKA(r.peak) + ', ' + fSig(r.at * 1000) + ' milliseconds after the start of the fault.">';
+  [r.sym, 0, -r.sym].forEach(function (v) {
+    o += '<path class="bc-grid" d="M' + L + ' ' + f1(Y(v)) + 'H' + (W - R) + '"/><text class="bc-ax" x="' + (L - 8) + '" y="' + f1(Y(v) + 4) + '" text-anchor="end">' + (v ? (v < 0 ? '−' : '') + fKA(v) : '0') + '</text>';
+  });
+  for (var k = 0; k <= 5; k += nar ? 2 : 1) {
+    o += '<path class="bc-grid" d="M' + f1(X(k * r.T)) + ' ' + T + 'V' + (H - B) + '"/><text class="bc-ax" x="' + f1(X(k * r.T)) + '" y="' + (H - B + 18) + '" text-anchor="' + (k === 0 ? 'start' : k === 5 ? 'end' : 'middle') + '">' + fSig(k * r.T * 1000) + ' ms</text>';
+  }
+  o += '<polyline class="bc-other" points="' + ac.join(' ') + '"/><polyline class="pk-dc" points="' + dc.join(' ') + '"/><polyline class="bc-sel" points="' + tot.join(' ') + '"/>';
+  var px = X(r.at), py = Y(r.signed), up = r.signed >= 0;
+  o += '<circle class="bc-dot" cx="' + f1(px) + '" cy="' + f1(py) + '" r="6"/><text class="cp-v" x="' + f1(px + 12) + '" y="' + f1(up ? Math.max(T + 15, py - 4) : Math.min(H - B - 6, py + 16)) + '">' + fKA(r.peak) + '</text>';
+  o += '<rect class="bc-frame" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '"/>';
+  o += '<text class="bc-ax dim" x="' + (L + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Time after the start of the fault</text>';
+  return o + '</svg>';
+}
+function peakOutB(b) {
+  var r = peakCalc(b), none = Math.abs(r.start) < 0.005 * r.sym;
+  var o = '<div class="bench-read">' + bigRead('Highest peak in this circuit', fSig(r.peak), 'kA', fSig(r.ratio) + ' × ' + tidy(r.Ik) + ' kA, ' + fSig(r.at * 1000) + ' ms after the start of the fault') +
+    '<div class="read-side"><span class="read-l">Table 5 for ' + b.ff + ' Hz and ' + b.ft + ' ms</span><span class="read-t">' + (r.listed ? r.listed.toFixed(1) + ' <small>(this circuit: ' + fSig(r.half) + ' after half a cycle from a voltage zero)</small>' : 'no column for ' + b.ft + ' ms') + '</span>' +
+    '<span class="read-l gap">DC component at the start</span><span class="read-t">' + (none ? 'almost none: the AC component starts near zero' : fKA(r.start) + ' <small>(' + fSig(r.left * 100) + ' % of it is left at the peak)</small>') + '</span></div></div>';
+  o += '<p class="eq"><span>current = AC component + DC component</span><span>DC component = its starting value × e<sup>−t ÷ τ</sup></span><span class="eq-k">τ = L ÷ R · X ÷ R = ωτ = ' + fSig(r.xr) + '</span></p>';
+  o += '<div class="bench-chart">' + peakWave(b, r) + '</div><p class="chart-key"><span class="key-sel"></span>Fault current<span class="key-other"></span>AC component<span class="key-dc"></span>DC component</p>';
+  o += '<div class="tbl kv"><table><caption>The circuit of the illustration: a source, a resistance and an inductance</caption><tbody>' + kvRows([
+    ['AC component, peak √2 × ' + tidy(r.Ik) + ' kA', fKA(r.sym)],
+    ['DC component when the fault starts', none ? 'almost none' : fKA(r.start)],
+    ['DC component left at the highest peak', none ? 'almost none' : fKA(r.dcAt) + ' <small>(' + fSig(r.left * 100) + ' %)</small>'],
+    ['Highest peak', fKA(r.peak) + ' <small>(' + fSig(r.ratio) + ' × the RMS value)</small>'],
+    ['Half a cycle after a fault at a voltage zero, √2 × (1 + e<sup>−T ÷ 2τ</sup>)', fSig(r.half) + ' × the RMS value'],
+    ['No DC component when the fault starts at', fSig(r.phi * 180 / Math.PI) + '° <small>(' + fSig(90 - r.phi * 180 / Math.PI) + '° before the voltage peak)</small>'],
+    ['Force at this peak, against the peak with no DC component', fSig(r.force) + ' times']
+  ]) + '</tbody></table></div>';
+  return o;
+}
+
+/* ---- 3: the two comparisons of a project ---- */
+function peakVerdict(over, rated) {
+  return over > 1e-9 ? fSig(over) + ' kA above the rating of ' + fSig(rated) + ' kA' : over > -1e-9 ? 'equal to the rating of ' + fSig(rated) + ' kA' : fSig(-over) + ' kA below the rating of ' + fSig(rated) + ' kA';
+}
+function peakOutC(b) {
+  var r = peakCalc(b), bad = r.peakOver > 1e-9, badR = r.rmsOver > 1e-9;
+  var o = '<div class="bench-read">' + bigRead('Peak from your study, against ' + sy('I<sub>p</sub>'), tidy(b.fp), 'kA', '<span class="' + (bad ? 'warn' : '') + '">' + peakVerdict(r.peakOver, r.Ip) + '</span>') +
+    '<div class="read-side"><span class="read-l">RMS from your study, against ' + sy('I<sub>k</sub>') + '</span><span class="read-t' + (badR ? ' warn' : '') + '">' + tidy(b.fr) + ' kA: ' + peakVerdict(r.rmsOver, r.Ik) + '</span>' +
+    '<span class="read-l gap">Peak ÷ RMS in your study</span><span class="read-t">' + fSig(r.study) + ' <small>(the rating: ' + r.factor.toFixed(1) + ')</small></span></div></div>';
+  o += '<div class="tbl kv"><table><caption>Two comparisons, not one</caption><tbody>' + kvRows([
+    ['RMS short-circuit current against I<sub>k</sub>, for the duration t<sub>k</sub> of ' + b.fd + ' s', tidy(b.fr) + ' kA against ' + tidy(r.Ik) + ' kA' + (badR ? ' <small class="warn">above the rating</small>' : '')],
+    ['Peak short-circuit current against I<sub>p</sub>', tidy(b.fp) + ' kA against ' + fSig(r.Ip) + ' kA' + (bad ? ' <small class="warn">above the rating</small>' : '')]
+  ]) + '</tbody></table></div>';
+  return o;
+}
+
+function bPeak(data, b, ctx, page) {
+  var s = ctx.bench || benchDefaults();
+  function part(n, title, small, controls, id, out) {
+    return '<div class="tool-part"><h3><b>' + n + '</b>' + title + (small ? ' <small>' + small + '</small>' : '') + '</h3><div class="tool-grid"><form class="controls" autocomplete="off">' + controls +
+      '</form><div class="tool-out" id="' + id + '" aria-live="polite">' + out + '</div></div></div>';
+  }
+  function pick(key, label, unit) { return '<div><span class="ctl-l">' + label + '</span>' + benchPick(s, key, BENCH_PICK[key].map(function (v) { return [v, v + (unit || '')]; }), 'n4 txt') + '</div>'; }
+  return '<section class="sec tight"><div class="wrap">' + toolCrumbs(data, b, page) + '<div class="tool" id="tool-peak">' + toolHead(data, b, ctx, 'IEC 62271-1', page) +
+    part(1, 'The three ratings, and Table 5', '',
+      benchSlider(s, 'fi', 'Rated short-time withstand current, ' + sy('I<sub>k</sub>')) + pick('ff', 'Rated frequency, Hz') + pick('fc', 'DC time constant of the network, ms') + pick('fd', 'Rated duration of short-circuit, ' + sy('t<sub>k</sub>') + ', s'),
+      'peak-out-a', peakOutA(s)) +
+    part(2, 'Where a first peak comes from', 'an illustration, not text of the standard',
+      benchSlider(s, 'ft', 'Time constant, ' + sy('τ = L ÷ R')) + benchSlider(s, 'fa', 'When the fault starts, on the voltage wave'), 'peak-out-b', peakOutB(s)) +
+    part(3, 'Two comparisons on a project', '',
+      benchSlider(s, 'fr', 'RMS short-circuit current from your study') + benchSlider(s, 'fp', 'Peak short-circuit current from your study') + benchReset('peak'), 'peak-out-c', peakOutC(s)) +
+    listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+BENCH_OUTS.peak = [['peak-out-a', peakOutA], ['peak-out-b', peakOutB], ['peak-out-c', peakOutC]];
+
+/* The starting text of the tool. It is content, so the owner can change it. */
+BENCH_TEXT.peak = {
+  eyebrow: 'IEC 62271-1:2017 · 5.6, 5.7, Table 5, 5.8, 7.6.3, 9.2',
+  title: 'The first peak: why 40 kA means 100 kA',
+  text: 'One fault, three ratings on the plate: the short-time withstand current, its duration and the peak withstand current. Choose the ratings and read the peak from Table 5. Then see where a first peak comes from, and make the two comparisons of a project.',
+  notes: [
+    'IEC 62271-1:2017, 5.6: the rated short-time withstand current Ik is an RMS value, the short-circuit current the switchgear can carry in the closed position during its rated duration. Its value is selected from the R 10 series. 5.8: the rated duration tk has a preferred value of 1 s; 0.5 s, 2 s and 3 s are given as examples of other values.',
+    '5.7: the rated peak withstand current Ip is the peak current of the first major loop of the rated short-time withstand current. It is Ik multiplied by a peak factor that depends on the DC time constant of the network and on the rated frequency. A DC time constant of 45 ms covers the majority of cases: 2.5 at 50 Hz and 2.6 at 60 Hz. Table 5 lists the factors for 45, 60, 75 and 120 ms.',
+    'Type test (7.6.3): the AC component of the test current equals that of Ik. Its peak is at least Ip, and not more than 5 % above it without the manufacturer\'s consent. In one of the two methods the Joule integral of the AC component is at least Ik² × tk.',
+    'Part 2 is an illustration, not text of the standard: a source, a resistance and an inductance, with no current before the fault. The current is an AC component plus a DC component that decays with the time constant L ÷ R, and the highest peak is found by calculation along the wave. For 45 ms at 50 Hz it gives 2.55, where Table 5 lists 2.5.',
+    'The force between conductors follows the square of the current. That is physics, shown as a comparison with the peak of a current that has no DC component.',
+    'Part 3 is a reading of 5.6 to 5.8 and of the informative clause 9.2, which says that the fault duty should be found by calculating the fault currents at the place of installation and refers to IEC 60909-0. The two currents are values you enter: this bench calculates no network.'
   ]
 };
 
@@ -4198,7 +4381,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     buildDocument: buildDocument, normalize: normalize, validate: validate, fnv: fnv, parseRoute: parseRoute, renderShell: renderShell,
     parseRef: parseRef, refIndex: refIndex, parseChapters: parseChapters, chaptersText: chaptersText, opTime: opTime, tolMult: tolMult,
-    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
+    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
     toolPages: toolPages, toolEpisode: toolEpisode, toolOfVideo: toolOfVideo, toolHref: toolHref, TOOL_KINDS: TOOL_KINDS, TOOL_EP: TOOL_EP, SHARE_TO: SHARE_TO,
     parseSymbol: parseSymbol, parseTime: parseTime, fmtTime: fmtTime, slugify: slugify, siteStats: siteStats, filterVideos: filterVideos,
     libraryVideos: libraryVideos, newBlock: newBlock, BLOCKS: BLOCKS, fill: fill, hrefOf: hrefOf, accentVars: accentVars,
