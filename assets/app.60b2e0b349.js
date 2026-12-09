@@ -157,12 +157,12 @@ function bayGlyph(cls) {
    Schema 2: the site is a list of pages, each page a list of sections ("blocks").
    Everything a visitor reads lives in this data, so the Studio can change all of it. */
 var AREA_COLORS = { blue: 'var(--blue)', orange: 'var(--orange)', green: 'var(--green)', yellow: 'var(--yellow)', red: 'var(--red)' };
-var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak'];
+var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias'];
 var MOTIF_NAMES = {
   bay: 'Feeder bay (general)', curve: 'Inverse-time curves', clock: 'Clock number', knee: 'Excitation curve',
   spike: 'Voltage spikes', plate: 'CT nameplate', ramp: 'Voltage along a cable', links: 'Link box',
   diff: 'Differential zone', polarity: 'CT polarity', gis: 'GIS enclosure', charge: 'Cable capacitance and shunt reactor',
-  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current'
+  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane'
 };
 /* Interface wording. Each can be changed under Studio, Site, Wording. */
 var LABELS = {
@@ -259,14 +259,15 @@ var BLOCKS = {
   polar: { name: 'Tool: CT polarity', about: 'One reversed current transformer in a differential zone (IEC 61869-2).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   peak: { name: 'Tool: first peak', about: 'The three short-circuit ratings of switchgear, Table 5 and the first peak of a fault current (IEC 62271-1).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   knee: { name: 'Tool: CT knee point', about: 'Two knee points on one excitation curve: the IEC definition and the IEEE tangent (IEC 61869-2, IEEE Std C57.13, IEEE Std C37.110).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  bias: { name: 'Tool: differential bias', about: 'The bias characteristic of a differential relay on the bias-differential plane (IEC 60255-187-1).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   tools: { name: 'Bench index', about: 'One card for every interactive tool on the site, with a link to its page.', f: { eyebrow: 's', title: 's' } },
   standards: { name: 'Standards index', about: 'Every document the videos cite, with the episodes that cite it.', f: { note: 's' } }
 };
-var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'tools'];
+var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'tools'];
 /* The interactive tools. Each one is a kind of section. The episode it belongs to and the drawing on its card are fixed here. */
-var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee'];
-var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7 };
-var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee' };
+var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias'];
+var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21 };
+var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias' };
 function normButtons(x, strict) {
   var out = arr(x).map(function (b) { b = obj(b); return { label: str(b.label), to: str(b.to).trim(), pri: !!b.pri }; });
   return strict ? out.filter(function (b) { return b.label.trim(); }) : out;
@@ -346,6 +347,7 @@ function newBlock(type) {
     sheath: clone(BENCH_TEXT.sheath),
     polar: clone(BENCH_TEXT.polar),
     knee: clone(BENCH_TEXT.knee),
+    bias: clone(BENCH_TEXT.bias),
     tools: { eyebrow: '', title: '' },
     standards: { note: '' }
   }[type] || {};
@@ -808,7 +810,21 @@ function artPeak() {
     '<text class="m-t m-ty" x="' + (150 + T / 2 + 10) + '" y="' + f1(top - 2) + '">100 kA</text>' +
     '<text class="m-t" x="300" y="' + (y0 + A + 22) + '" text-anchor="end">40 kA RMS</text>';
 }
-var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak };
+/* The bias-differential plane: restraining current across, differential current up. The 200 % line (all currents flowing in), the episode's
+   example characteristic (start current 0.3 pu, then 30 %, in yellow), point A of the external fault below it and point B of the internal fault above it.
+   Drawn to an even scale of 6.5 px per 0.1 pu on both axes up to 1.9 pu; A is shown at the same ratio, 3 %, nearer the origin. */
+function artBias() {
+  var X = function (r) { return 156 + r * 65; }, Y = function (d) { return 146 - d * 65; };
+  return '<path class="m-f" d="M156 22V146H300"/>' +
+    '<path class="m-l" d="M156 146L' + f1(X(0.95)) + ' ' + f1(Y(1.9)) + '"/>' +
+    '<polyline class="m-y" points="156,' + f1(Y(0.3)) + ' ' + f1(X(1.0)) + ',' + f1(Y(0.3)) + ' ' + f1(X(2.2)) + ',' + f1(Y(0.66)) + '"/>' +
+    '<circle class="m-of" cx="' + f1(X(1.9)) + '" cy="' + f1(Y(0.057)) + '" r="4"/>' +
+    '<circle class="m-yf" cx="' + f1(X(1.25)) + '" cy="' + f1(Y(0.5)) + '" r="4.5"/>' +
+    '<text class="m-t m-ty" x="' + f1(X(1.25) - 6) + '" y="' + f1(Y(0.5) - 10) + '" text-anchor="middle">B</text>' +
+    '<text class="m-t" x="' + f1(X(1.9)) + '" y="' + f1(Y(0.057) - 9) + '" text-anchor="middle">A</text>' +
+    '<text class="m-t" x="300" y="' + f1(Y(0.66) - 8) + '" text-anchor="end">30 %</text>';
+}
+var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias };
 function motifArt(name) { return (ART[name] || artBay)(); }
 
 /* ---------- the home page drawing: the three areas as feeder bays on a 380 kV busbar ---------- */
@@ -1262,7 +1278,7 @@ var RENDER = {
   curve: function (data, b, ctx, page) { return bCurve(data, b, ctx, page); }, clock: function (data, b, ctx, page) { return bClock(data, b, ctx, page); },
   charge: function (data, b, ctx, page) { return bCharge(data, b, ctx, page); }, pd: function (data, b, ctx, page) { return bPd(data, b, ctx, page); },
   plate: function (data, b, ctx, page) { return bPlate(data, b, ctx, page); }, sheath: function (data, b, ctx, page) { return bSheath(data, b, ctx, page); },
-  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); },
+  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); },
   tools: function (data, b, ctx, page) { return bTools(data, b, ctx, page); }
 };
 /* The bar the owner sees on each section in edit mode. */
@@ -2584,6 +2600,148 @@ BENCH_TEXT.knee = {
     'The curve is an example with an assumed shape, not text of a standard: two straight lines on the log-log plot, a steep lower part and a nearly flat saturated part, joined by a smooth bend (exciting current = a × V^p + b × V^n). Its start values give the two numbers of the episode, 272 V and about 400 V.',
     'The two points are found by calculation on that curve: the place where the tangent on the log-log plot has the stated angle, and the voltage whose increase by 10 % raises the exciting current by 50 %. How far apart they lie depends on the shape of the curve.',
     'The required value is a number you choose: this bench takes none from a standard.'
+  ]
+};
+
+/* ---------- the bench for episode 21: the bias characteristic of a differential relay ----------
+   IEC 60255-187-1:2021, read on 9 December 2026 (the Day 21 fact-check table in the Week 3 document; clause 3 and 4.4.2 in one full-text copy):
+   3.10 restraining (bias) current: a combination of incoming and outgoing currents which restrains operation;
+   3.12 start current: the differential current at which a differential function starts;
+   3.13 restraint percentage: the ratio, in per cent, between differential and restraining current up to which the relay does not operate;
+   4.4.2: typically the differential current is the vector sum of all the currents at the boundary of the protected zone, and the restraining current half
+   their scalar sum; other definitions are equally valid. The start signal occurs when the measured differential current is greater than the differential
+   current required on the operating characteristic. Unrestrained elements are not influenced by the restraining current and operate when the measured
+   differential current exceeds their threshold.
+   4.6.2: during CT saturation the relay shall operate for internal faults and remain stable for external faults.
+   Figure 3, note: a positive primary current flows into the protected object.
+   The characteristic (start current, then one percentage line), the CT mismatch and the saturated CT are the episode's illustration with assumed values,
+   not Figure 4 of the standard. Currents are per unit after compensation, at two ends, in phase or in opposition. */
+
+BENCH_NUM.xt = [0, 20, 0.1, 10]; BENCH_NUM.xa = [0, 20, 0.1, 0]; BENCH_NUM.xb = [0, 20, 0.1, 0];
+BENCH_NUM.xm = [-10, 10, 0.5, 3]; BENCH_NUM.xs = [10, 100, 1, 100];
+BENCH_NUM.xo = [0.1, 1, 0.05, 0.3]; BENCH_NUM.xp = [10, 80, 1, 30]; BENCH_NUM.xu = [2, 20, 0.5, 8]; BENCH_NUM.xf = [0.1, 1, 0.05, 0.2];
+TOOL_KEYS.bias = ['xt', 'xa', 'xb', 'xm', 'xs', 'xo', 'xp', 'xu', 'xf'];
+/* about three figures, rounding a half up as a person would: 2.955 shows as 2.96 (fSig would show the binary 2.9549… as 2.95) */
+function fBi(x) { if (!isFinite(x)) return '–'; var a = Math.abs(x), d = a >= 100 ? 0 : a >= 10 ? 1 : a >= 1 ? 2 : 3, f = Math.pow(10, d), v = Math.round(a * f + 1e-6) / f; return (x < 0 && v ? '-' : '') + String(parseFloat(v.toFixed(d))); }
+function fPu(x) { return fBi(x) + ' pu'; }
+BENCH_SHOW.xt = function (b) { return fPu(b.xt); }; BENCH_SHOW.xa = function (b) { return fPu(b.xa); }; BENCH_SHOW.xb = function (b) { return fPu(b.xb); };
+BENCH_SHOW.xm = function (b) { return (b.xm > 0 ? '−' : b.xm < 0 ? '+' : '') + tidy(Math.abs(b.xm)) + ' %'; };
+BENCH_SHOW.xs = function (b) { return b.xs + ' %'; }; BENCH_SHOW.xo = function (b) { return fPu(b.xo); }; BENCH_SHOW.xp = function (b) { return b.xp + ' %'; };
+BENCH_SHOW.xu = function (b) { return fPu(b.xu); }; BENCH_SHOW.xf = function (b) { return fPu(b.xf); };
+
+function biasCalc(b) {
+  var k = b.xp / 100;
+  /* primary currents, positive into the protected object: the through current enters at end 1 and leaves at end 2; a fault inside is fed from either end */
+  var I1 = b.xt + b.xa, I2 = -b.xt + b.xb;
+  /* what the CTs report: end 1 as it is; end 2 with the mismatch (3 % = reports 3 % less) and, when saturated, only a share of that */
+  var R1 = I1, R2 = I2 * (1 - b.xm / 100) * (b.xs / 100);
+  var dif = Math.abs(R1 + R2), rest = (Math.abs(R1) + Math.abs(R2)) / 2;        /* 4.4.2: vector sum; half the scalar sum */
+  var need = Math.max(b.xo, k * rest);                                           /* the example characteristic */
+  var inside = b.xa + b.xb > 0;
+  var unres = dif > b.xu, starts = dif > need, act = unres || starts, fixed = dif > b.xf;
+  return {
+    k: k, I1: I1, I2: I2, R1: R1, R2: R2, dif: dif, rest: rest, need: need, ratio: rest > 0 ? dif / rest * 100 : 0, bend: b.xo / k,
+    inside: inside, unres: unres, starts: starts, act: act, right: act === inside, fixed: fixed, fixedRight: fixed === inside,
+    primDif: Math.abs(I1 + I2), falseDif: inside ? null : dif
+  };
+}
+function biasNice(v) { var list = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50]; for (var i = 0; i < list.length; i++) if (list[i] >= v) return list[i]; return 50; }
+
+function biasView(b, r) { return biasNice(Math.max(1, 1.3 * r.dif, 1.3 * r.need, 1.3 * b.xf, 1.6 * b.xo)); }
+function biasChart(b, r) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 300 : 360, L = nar ? 46 : 58, T = 16, B = 44, R = nar ? 12 : 22;
+  var pw = W - L - R, ph = H - T - B;
+  var XM = biasNice(Math.max(2, 1.25 * r.rest, 1.25 * r.bend)), YM = biasView(b, r);
+  function X(v) { return L + v / XM * pw; }
+  function Y(v) { return T + ph - v / YM * ph; }
+  var o = '<svg class="bc cp bs' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The bias-differential plane: restraining current across, differential current up. ' +
+    'The operating point is at a restraining current of ' + fBi(r.rest) + ' and a differential current of ' + fBi(r.dif) + ' per unit; the characteristic asks for ' + fBi(r.need) + ' per unit there.">';
+  o += '<defs><clipPath id="bs-clip"><rect x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '"/></clipPath></defs>';
+  for (var i = 0; i <= 5; i++) {
+    var gx = XM * i / 5, gy = YM * i / 5;
+    o += '<path class="bc-grid" d="M' + f1(X(gx)) + ' ' + T + 'V' + (T + ph) + '"/><text class="bc-ax" x="' + f1(X(gx)) + '" y="' + (T + ph + 17) + '" text-anchor="middle">' + tidy(gx) + '</text>';
+    o += '<path class="bc-grid" d="M' + L + ' ' + f1(Y(gy)) + 'H' + (L + pw) + '"/><text class="bc-ax" x="' + (L - 8) + '" y="' + f1(Y(gy) + 4) + '" text-anchor="end">' + tidy(gy) + '</text>';
+  }
+  o += '<g clip-path="url(#bs-clip)">';
+  /* where the relay starts: above the characteristic, and below the 200 % line, which no point can pass */
+  var area = [], n = 40, x0 = b.xo / 2, xe = XM;
+  for (i = 0; i <= n; i++) { var xx = x0 + (xe - x0) * i / n; area.push(f1(X(xx)) + ',' + f1(Y(Math.max(b.xo, r.k * xx)))); }
+  area.push(f1(X(xe)) + ',' + f1(Y(2 * xe))); area.push(f1(X(x0)) + ',' + f1(Y(2 * x0)));
+  o += '<polygon class="bs-zone" points="' + area.join(' ') + '"/>';
+  o += '<path class="bc-other dash" d="M' + L + ' ' + (T + ph) + 'L' + f1(X(XM)) + ' ' + f1(Y(2 * XM)) + '"/>';
+  if (b.xf <= YM) o += '<path class="bs-fix" d="M' + L + ' ' + f1(Y(b.xf)) + 'H' + (L + pw) + '"/>';
+  if (b.xu <= YM) o += '<path class="bs-unr" d="M' + L + ' ' + f1(Y(b.xu)) + 'H' + (L + pw) + '"/>';
+  o += '<polyline class="bs-char" points="' + L + ',' + f1(Y(b.xo)) + ' ' + f1(X(r.bend)) + ',' + f1(Y(b.xo)) + ' ' + f1(X(XM)) + ',' + f1(Y(r.k * XM)) + '"/>';
+  /* the operating point, and how far the characteristic is from it */
+  var px = X(r.rest), py = Y(r.dif);
+  o += '<path class="bs-need" d="M' + f1(px) + ' ' + f1(py) + 'V' + f1(Y(Math.min(r.need, YM))) + '"/>';
+  o += '<circle class="bs-dot' + (r.act ? ' act' : '') + '" cx="' + f1(px) + '" cy="' + f1(py) + '" r="7"/></g>';
+  o += '<rect class="bc-frame" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '"/>';
+  /* the point named above it (below it when it is near the top), on the side that has room */
+  var right = px < L + pw * 0.6, lx = right ? px + 12 : px - 12, below = py < T + 64, ly = below ? py + 30 : py - 30, anc = right ? 'start' : 'end';
+  o += '<text class="cp-v bs-lv" x="' + f1(lx) + '" y="' + f1(ly) + '" text-anchor="' + anc + '">' + (r.unres ? 'Unrestrained' : r.starts ? 'Starts' : 'Restrains') + '</text>';
+  o += '<text class="bc-ax" x="' + f1(lx) + '" y="' + f1(below ? ly + 18 : ly + 16) + '" text-anchor="' + anc + '">' + fBi(r.ratio) + ' %</text>';
+  o += '<text class="bc-ax dim" x="' + (L + 8) + '" y="' + (T + 16) + '">Differential current, pu</text>';
+  o += '<text class="bc-ax dim" x="' + f1(L + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Restraining current, pu</text>';
+  return o + '</svg>';
+}
+function biasVerdict(act, inside) {
+  if (inside) return act ? 'operates: right for a fault inside the zone' : '<span class="warn">does not operate: a fault inside the zone is missed</span>';
+  return act ? '<span class="warn">operates although no fault is inside the zone</span>' : 'remains stable: right with no fault inside the zone';
+}
+function biasOut(b) {
+  var r = biasCalc(b);
+  var head = r.unres ? 'The unrestrained element operates' : r.starts ? 'The biased element starts' : 'The relay restrains';
+  var o = '<div class="bench-read">' + bigRead('Differential current the relay sees', fBi(r.dif), 'pu', 'needed on the characteristic: ' + fBi(r.need) + ' pu · ' + head) +
+    '<div class="read-side"><span class="read-l">Restraining current</span><span class="read-t">' + fBi(r.rest) + ' pu</span>' +
+    '<span class="read-l gap">Differential against restraining</span><span class="read-t">' + fBi(r.ratio) + ' % <small>(the line: ' + b.xp + ' %)</small></span></div></div>';
+  o += '<p class="eq"><span>' + sy('I<sub>DIFF</sub>') + ' = |I<sub>1</sub> + I<sub>2</sub>|</span><span>' + sy('I<sub>REST</sub>') + ' = (|I<sub>1</sub>| + |I<sub>2</sub>|) ÷ 2</span><span>needed = the larger of ' + tidy(b.xo) + ' pu and ' + b.xp + ' % × ' + sy('I<sub>REST</sub>') + '</span></p>';
+  o += '<div class="bench-chart">' + biasChart(b, r) + '</div>' + (b.xu > biasView(b, r) ? '<p class="chart-note">The unrestrained element, at ' + fPu(b.xu) + ', is above this view.</p>' : '') + chartKey([['key-sel', 'The example characteristic'], ['key-other', '200 %: every current flowing in'], ['key-unr', 'Unrestrained element'], ['key-fix', 'A fixed threshold, for comparison']]);
+  o += '<div class="tbl kv"><table><caption>The currents</caption><tbody>' + kvRows([
+    ['What happens', r.inside ? 'A fault inside the zone' + (b.xt > 0 ? ', with ' + fPu(b.xt) + ' passing through' : '') : b.xt > 0 ? 'Current passing through only: load, or a fault outside the zone' : 'No current'],
+    ['End 1, primary (into the zone positive)', fPu(r.I1)],
+    ['End 2, primary', fPu(r.I2)],
+    ['End 2, as its CT reports it', fPu(r.R2) + (b.xm || b.xs < 100 ? ' <small>(' + (b.xm ? 'mismatch ' + BENCH_SHOW.xm(b) : '') + (b.xm && b.xs < 100 ? ', ' : '') + (b.xs < 100 ? 'saturated: ' + b.xs + ' % reported' : '') + ')</small>' : '')],
+    ['Differential current in the primary', fPu(r.primDif)],
+    ['Differential current the relay sees', fPu(r.dif) + (!r.inside && r.dif > 0 ? ' <small class="warn">all of it false</small>' : '')],
+    ['Restraining current', fPu(r.rest)]
+  ]) + '</tbody></table></div>';
+  o += '<div class="tbl kv"><table><caption>What the relay does</caption><tbody>' + kvRows([
+    ['Needed on the characteristic', fPu(r.need) + ' <small>(' + (r.k * r.rest > b.xo ? b.xp + ' % of ' + fBi(r.rest) + ' pu' : 'the start current') + ')</small>'],
+    ['Biased element', r.starts ? 'starts: ' + fBi(r.dif) + ' pu is above ' + fBi(r.need) + ' pu' : 'restrains: ' + fBi(r.dif) + ' pu is not above ' + fBi(r.need) + ' pu'],
+    ['Unrestrained element at ' + fPu(b.xu), r.unres ? 'operates: ' + fBi(r.dif) + ' pu is above it' : 'does not operate'],
+    ['The relay', biasVerdict(r.act, r.inside)],
+    ['A fixed threshold of ' + fPu(b.xf) + ' instead', biasVerdict(r.fixed, r.inside)]
+  ]) + '</tbody></table></div>';
+  return o;
+}
+function bBias(data, b, ctx, page) {
+  var s = ctx.bench || benchDefaults();
+  return '<section class="sec tight"><div class="wrap">' + toolCrumbs(data, b, page) + '<div class="tool" id="tool-bias">' + toolHead(data, b, ctx, 'IEC 60255-187-1', page) +
+    '<div class="tool-grid"><form class="controls" autocomplete="off">' +
+    '<fieldset class="grp"><legend>The currents, per unit</legend>' + benchSlider(s, 'xt', 'Current passing through, end 1 to end 2') +
+    benchSlider(s, 'xa', 'Fault inside the zone, fed from end 1') + benchSlider(s, 'xb', 'Fault inside the zone, fed from end 2') + '</fieldset>' +
+    '<fieldset class="grp"><legend>What the CT at end 2 reports</legend>' + benchSlider(s, 'xm', 'Mismatch against end 1') + benchSlider(s, 'xs', 'Share reported when it saturates') + '</fieldset>' +
+    '<fieldset class="grp"><legend>The example characteristic</legend>' + benchSlider(s, 'xo', 'Start current') + benchSlider(s, 'xp', 'Restraint percentage') +
+    benchSlider(s, 'xu', 'Unrestrained element') + '</fieldset>' +
+    '<fieldset class="grp"><legend>For comparison</legend>' + benchSlider(s, 'xf', 'A fixed threshold, with no bias') + '</fieldset>' +
+    benchReset('bias') + '</form><div class="tool-out" id="bias-out" aria-live="polite">' + biasOut(s) + '</div></div>' +
+    listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+BENCH_OUTS.bias = [['bias-out', biasOut]];
+
+/* The starting text of the tool. It is content, so the owner can change it. */
+BENCH_TEXT.bias = {
+  eyebrow: 'IEC 60255-187-1:2021 · 3.10 to 3.13 · 4.4.2 · 4.6.2',
+  title: 'Why a differential relay needs a bias',
+  text: 'Put a current through the zone, let one CT report a little less, or saturate it, and put a fault inside. See where each case lands on the bias-differential plane, what the example characteristic does with it, and what a fixed threshold would have done.',
+  notes: [
+    'IEC 60255-187-1:2021, 4.4.2: typically the differential current is the vector sum of all the currents measured at the boundary of the protected zone, and the restraining (bias) current is half of the scalar sum of those currents. Other definitions are equally valid. This bench uses the typical ones, for one phase, with a current flowing into the protected object counted positive.',
+    '3.12: the start current is the value of differential current at which a differential function starts. 3.13: the restraint percentage is the ratio, in per cent, between the differential current and the restraining current up to which the relay does not operate. 4.4.2: the start signal occurs when the measured differential current is greater than the differential current required on the operating characteristic.',
+    '4.4.2: unrestrained elements are not influenced by the restraining current; they operate when the measured differential current exceeds their set threshold.',
+    '4.6.2: during CT saturation, within the effective range of current and beyond it within the operating range, the relay shall operate for internal faults and remain stable for external faults. The words "right" and "missed" on this bench compare the example with that aim; the bench is not a test of the standard.',
+    'An illustration with assumed values, not text of the standard: the characteristic (the start current, then one straight line at the restraint percentage) is the example drawn for the episode. Figure 4 of the standard shows a typical biased characteristic with two restraint percentages, K1 and K2; it is not drawn here. The currents are in per unit after compensation, at two ends, in phase or in opposition; a mismatch or a saturated CT is shown as the CT at end 2 reporting a share of its current.',
+    'The start values are the episode\'s external fault: 10 pu passing through and a 3 % mismatch. For its internal fault set 1 pu passing through, 0.5 pu fed from end 1 and no mismatch; for its saturated CT set 10 pu, no mismatch and 60 % reported. No value here is a setting for any relay: the manufacturer declares the characteristic, how the two currents are derived and every setting parameter, with guidance (4.4.2).'
   ]
 };
 
@@ -4500,7 +4658,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     buildDocument: buildDocument, normalize: normalize, validate: validate, fnv: fnv, parseRoute: parseRoute, renderShell: renderShell,
     parseRef: parseRef, refIndex: refIndex, parseChapters: parseChapters, chaptersText: chaptersText, opTime: opTime, tolMult: tolMult,
-    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
+    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
     toolPages: toolPages, toolEpisode: toolEpisode, toolOfVideo: toolOfVideo, toolHref: toolHref, TOOL_KINDS: TOOL_KINDS, TOOL_EP: TOOL_EP, SHARE_TO: SHARE_TO,
     parseSymbol: parseSymbol, parseTime: parseTime, fmtTime: fmtTime, slugify: slugify, siteStats: siteStats, filterVideos: filterVideos,
     libraryVideos: libraryVideos, newBlock: newBlock, BLOCKS: BLOCKS, fill: fill, hrefOf: hrefOf, accentVars: accentVars,

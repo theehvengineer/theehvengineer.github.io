@@ -776,3 +776,13 @@ body.has-pubbar .drawer-b.studio{padding-bottom:130px}
   .blk-bar button{padding:5px 8px}
   .top-act .btn{padding:7px 9px}
 }
+.bs-zone{fill:var(--yellow);opacity:.08}
+.bs-char{fill:none;stroke:var(--yellow);stroke-width:3;stroke-linejoin:round}
+.bs-unr{fill:none;stroke:var(--orange);stroke-width:2}
+.bs-fix{fill:none;stroke:var(--blue);stroke-width:2;stroke-dasharray:7 5}
+.bs-need{fill:none;stroke:var(--fg);stroke-width:1;stroke-dasharray:2 4;opacity:.7}
+.bs-dot{fill:var(--steel);stroke:var(--fg);stroke-width:2}.bs-dot.act{fill:var(--orange)}
+.cp.nar .bs-lv{font-size:14px}
+.chart-key .kp>.key-unr{border-top:2px solid var(--orange)}
+.chart-key .kp>.key-fix{border-top:2px dashed var(--blue)}
+.chart-note{margin:8px 0 0;font:500 12px/1.4 var(--mono);color:var(--muted)}
