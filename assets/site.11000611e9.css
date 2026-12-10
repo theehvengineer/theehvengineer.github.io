@@ -786,3 +786,8 @@ body.has-pubbar .drawer-b.studio{padding-bottom:130px}
 .chart-key .kp>.key-unr{border-top:2px solid var(--orange)}
 .chart-key .kp>.key-fix{border-top:2px dashed var(--blue)}
 .chart-note{margin:8px 0 0;font:500 12px/1.4 var(--mono);color:var(--muted)}
+.fr-base{fill:none;stroke:var(--steel);stroke-width:2.5}
+.fr-moved{fill:none;stroke:var(--yellow);stroke-width:2.5}
+.fr-pt{fill:var(--blue)}
+.cp .bc-grid.minor{opacity:.45}
+.chart-key .kp>.key-pts{width:8px;height:8px;margin-top:3px;border:0;border-radius:50%;background:var(--blue)}

@@ -157,12 +157,12 @@ function bayGlyph(cls) {
    Schema 2: the site is a list of pages, each page a list of sections ("blocks").
    Everything a visitor reads lives in this data, so the Studio can change all of it. */
 var AREA_COLORS = { blue: 'var(--blue)', orange: 'var(--orange)', green: 'var(--green)', yellow: 'var(--yellow)', red: 'var(--red)' };
-var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias'];
+var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra'];
 var MOTIF_NAMES = {
   bay: 'Feeder bay (general)', curve: 'Inverse-time curves', clock: 'Clock number', knee: 'Excitation curve',
   spike: 'Voltage spikes', plate: 'CT nameplate', ramp: 'Voltage along a cable', links: 'Link box',
   diff: 'Differential zone', polarity: 'CT polarity', gis: 'GIS enclosure', charge: 'Cable capacitance and shunt reactor',
-  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane'
+  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding'
 };
 /* Interface wording. Each can be changed under Studio, Site, Wording. */
 var LABELS = {
@@ -260,14 +260,15 @@ var BLOCKS = {
   peak: { name: 'Tool: first peak', about: 'The three short-circuit ratings of switchgear, Table 5 and the first peak of a fault current (IEC 62271-1).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   knee: { name: 'Tool: CT knee point', about: 'Two knee points on one excitation curve: the IEC definition and the IEEE tangent (IEC 61869-2, IEEE Std C57.13, IEEE Std C37.110).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   bias: { name: 'Tool: differential bias', about: 'The bias characteristic of a differential relay on the bias-differential plane (IEC 60255-187-1).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  fra: { name: 'Tool: transformer SFRA', about: 'The frequency range and points, decibels and a moved resonance of a frequency response measurement (IEC 60076-18).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   tools: { name: 'Bench index', about: 'One card for every interactive tool on the site, with a link to its page.', f: { eyebrow: 's', title: 's' } },
   standards: { name: 'Standards index', about: 'Every document the videos cite, with the episodes that cite it.', f: { note: 's' } }
 };
-var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'tools'];
+var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'tools'];
 /* The interactive tools. Each one is a kind of section. The episode it belongs to and the drawing on its card are fixed here. */
-var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias'];
-var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21 };
-var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias' };
+var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra'];
+var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22 };
+var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra' };
 function normButtons(x, strict) {
   var out = arr(x).map(function (b) { b = obj(b); return { label: str(b.label), to: str(b.to).trim(), pri: !!b.pri }; });
   return strict ? out.filter(function (b) { return b.label.trim(); }) : out;
@@ -348,6 +349,7 @@ function newBlock(type) {
     polar: clone(BENCH_TEXT.polar),
     knee: clone(BENCH_TEXT.knee),
     bias: clone(BENCH_TEXT.bias),
+    fra: clone(BENCH_TEXT.fra),
     tools: { eyebrow: '', title: '' },
     standards: { note: '' }
   }[type] || {};
@@ -824,7 +826,22 @@ function artBias() {
     '<text class="m-t" x="' + f1(X(1.9)) + '" y="' + f1(Y(0.057) - 9) + '" text-anchor="middle">A</text>' +
     '<text class="m-t" x="300" y="' + f1(Y(0.66) - 8) + '" text-anchor="end">30 %</text>';
 }
-var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias };
+/* A frequency response in dB against frequency on a log axis, drawn from a small circuit model (an illustration, as in the episode): the
+   baseline curve in steel, and the same curve with one resonance moved lower, in yellow, where a winding has moved. */
+function artFra() {
+  function db(f, shift) {
+    var r = [[0.12, 0.35], [0.42, 0.22], [0.72, 0.18]], v = -0.25 - 0.35 * f;
+    for (var i = 0; i < r.length; i++) { var c = r[i][0] - (i === 1 ? shift : 0), d = (f - c) / 0.035; v -= r[i][1] / (1 + d * d); }
+    return v;
+  }
+  function line(shift) { var p = []; for (var i = 0; i <= 60; i++) { var f = i / 60; p.push(f1(156 + f * 144) + ',' + f1(52 - db(f, shift) * 82)); } return p.join(' '); }
+  return '<path class="m-f" d="M156 22V146H300"/>' +
+    '<polyline class="m-l" points="' + line(0) + '"/>' +
+    '<polyline class="m-y" points="' + line(0.06) + '"/>' +
+    '<text class="m-t" x="300" y="34" text-anchor="end">dB</text>' +
+    '<text class="m-t m-ty" x="' + f1(156 + 0.36 * 144) + '" y="140" text-anchor="middle">moved</text>';
+}
+var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra };
 function motifArt(name) { return (ART[name] || artBay)(); }
 
 /* ---------- the home page drawing: the three areas as feeder bays on a 380 kV busbar ---------- */
@@ -1278,7 +1295,7 @@ var RENDER = {
   curve: function (data, b, ctx, page) { return bCurve(data, b, ctx, page); }, clock: function (data, b, ctx, page) { return bClock(data, b, ctx, page); },
   charge: function (data, b, ctx, page) { return bCharge(data, b, ctx, page); }, pd: function (data, b, ctx, page) { return bPd(data, b, ctx, page); },
   plate: function (data, b, ctx, page) { return bPlate(data, b, ctx, page); }, sheath: function (data, b, ctx, page) { return bSheath(data, b, ctx, page); },
-  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); },
+  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); },
   tools: function (data, b, ctx, page) { return bTools(data, b, ctx, page); }
 };
 /* The bar the owner sees on each section in edit mode. */
@@ -2742,6 +2759,176 @@ BENCH_TEXT.bias = {
     '4.6.2: during CT saturation, within the effective range of current and beyond it within the operating range, the relay shall operate for internal faults and remain stable for external faults. The words "right" and "missed" on this bench compare the example with that aim; the bench is not a test of the standard.',
     'An illustration with assumed values, not text of the standard: the characteristic (the start current, then one straight line at the restraint percentage) is the example drawn for the episode. Figure 4 of the standard shows a typical biased characteristic with two restraint percentages, K1 and K2; it is not drawn here. The currents are in per unit after compensation, at two ends, in phase or in opposition; a mismatch or a saturated CT is shown as the CT at end 2 reporting a share of its current.',
     'The start values are the episode\'s external fault: 10 pu passing through and a 3 % mismatch. For its internal fault set 1 pu passing through, 0.5 pu fed from end 1 and no mismatch; for its saturated CT set 10 pu, no mismatch and 60 % reported. No value here is a setting for any relay: the manufacturer declares the characteristic, how the two currents are derived and every setting parameter, with guidance (4.4.2).'
+  ]
+};
+
+/* ---------- the bench for episode 22: transformer SFRA, IEC 60076-18:2012 ----------
+   Read on 10 December 2026 (the Day 22 fact-check table in the Week 4 document):
+   4.1 and note 2: the response is measured across 50 Ω; amplitude = 20 × log10(Vout/Vin) in dB.
+   4.3.4: instrument check when in doubt: channels joined, 0 dB ± 0,3 dB; source and reference joined, response open, less than −90 dB.
+   4.5 (EN sample, one copy, read three times): lowest frequency at or below 20 Hz; minimum highest frequency 1 MHz for a highest voltage above
+   72,5 kV, 2 MHz at or below; at least 2 MHz recommended for all; below 100 Hz intervals not exceeding 10 Hz; above 100 Hz at least 200
+   measurements in each decade, evenly spaced on a linear or logarithmic scale.
+   5.1.1 (EN sample, one copy): minimum dynamic range of the measuring instrument +10 dB to −90 dB.
+   Part 2's divider and all of part 3 are the episode's illustrations from a circuit model, not text or figures of the standard. */
+
+BENCH_NUM.qu = [1, 800, 0.5, 420]; BENCH_NUM.ql = [1, 100, 1, 20]; BENCH_NUM.qh = [0.5, 10, 0.1, 2]; BENCH_NUM.qs = [1, 50, 1, 10]; BENCH_NUM.qn = [20, 1000, 10, 200];
+BENCH_NUM.qd = [-110, 20, 0.5, -20]; BENCH_NUM.qz = [0, 100000, 50, 450];
+BENCH_NUM.qi = [0.5, 50, 0.5, 5]; BENCH_NUM.qk = [0.05, 5, 0.05, 0.35]; BENCH_NUM.qc = [-50, 100, 1, 20]; BENCH_NUM.qp = [10, 1000, 10, 20];
+TOOL_KEYS.fra = ['qu', 'ql', 'qh', 'qs', 'qn', 'qd', 'qz', 'qi', 'qk', 'qc', 'qp'];
+BENCH_SHOW.qu = function (b) { return tidy(b.qu) + ' kV'; }; BENCH_SHOW.ql = function (b) { return b.ql + ' Hz'; }; BENCH_SHOW.qh = function (b) { return tidy(b.qh) + ' MHz'; };
+BENCH_SHOW.qs = function (b) { return b.qs + ' Hz'; }; BENCH_SHOW.qn = function (b) { return String(b.qn); }; BENCH_SHOW.qd = function (b) { return tidy(b.qd) + ' dB'; };
+BENCH_SHOW.qz = function (b) { return fNum(b.qz) + ' Ω'; }; BENCH_SHOW.qi = function (b) { return tidy(b.qi) + ' mH'; }; BENCH_SHOW.qk = function (b) { return tidy(b.qk) + ' nF'; };
+BENCH_SHOW.qc = function (b) { return (b.qc > 0 ? '+' : b.qc < 0 ? '−' : '') + Math.abs(b.qc) + ' %'; }; BENCH_SHOW.qp = function (b) { return String(b.qp); };
+function fNum(x) { return Math.round(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function f4(x) { var d = x >= 100 ? 1 : x >= 10 ? 2 : 3; return String(parseFloat((Math.round(x * Math.pow(10, d) + 1e-6) / Math.pow(10, d)).toFixed(d))); }
+function fHz(f) { return f >= 1e6 ? f4(f / 1e6) + ' MHz' : f >= 1e3 ? f4(f / 1e3) + ' kHz' : f4(f) + ' Hz'; }
+function fTick(f) { return f >= 1e6 ? fBi(f / 1e6) + ' MHz' : f >= 1e3 ? fBi(f / 1e3) + ' kHz' : fBi(f) + ' Hz'; }
+function fDb(x) { return (x < 0 ? '−' : x > 0 ? '+' : '') + Math.abs(x).toFixed(1) + ' dB'; }
+
+/* part 1: the frequency range and points of 4.5 */
+function fraSweep(b) {
+  var hiMin = b.qu > 72.5 ? 1 : 2, below = b.ql < 100 ? Math.floor((100 - b.ql) / b.qs + 1e-9) + 1 : 1;
+  var dec = Math.log10(b.qh * 1e6 / 100), above = Math.ceil(b.qn * dec - 1e-9);
+  return {
+    hiMin: hiMin, below: below, above: above, total: below + above, decades: dec, ratio: Math.pow(10, 1 / b.qn),
+    okLow: b.ql <= 20, okHigh: b.qh >= hiMin, okRec: b.qh >= 2, okStep: b.qs <= 10, okPts: b.qn >= 200
+  };
+}
+/* part 2: decibels, the instrument's range, and the divider of the illustration */
+function fraDb(b) {
+  var ratio = Math.pow(10, b.qd / 20), div = 50 / (b.qz + 50);
+  return { ratio: ratio, inRange: b.qd <= 10 && b.qd >= -90, div: div, divDb: 20 * Math.log10(div) };
+}
+/* part 3: one resonance of the model: R 200 kΩ, L and C in parallel, in series with 30 Ω, response across 50 Ω */
+function fraDbAt(f, L, C) {
+  var w = 2 * Math.PI * f, gr = 1 / 200e3, gi = w * C - 1 / (w * L), den = gr * gr + gi * gi;
+  var zr = 30 + 50 + gr / den, zi = -gi / den;
+  return 20 * Math.log10(50 / Math.sqrt(zr * zr + zi * zi));
+}
+function fraRes(b) {
+  var L = b.qi * 1e-3, C = b.qk * 1e-9, C2 = C * (1 + b.qc / 100);
+  var f0 = 1 / (2 * Math.PI * Math.sqrt(L * C)), f1 = 1 / (2 * Math.PI * Math.sqrt(L * C2));
+  function sampled(Cx, fc) {           /* the lowest point a sweep of qp points per decade, from 100 Hz, finds near the dip */
+    var k0 = Math.floor(b.qp * Math.log10(fc / 3 / 100)), k1 = Math.ceil(b.qp * Math.log10(fc * 3 / 100)), best = null;
+    for (var k = Math.max(0, k0); k <= k1; k++) { var f = 100 * Math.pow(10, k / b.qp), v = fraDbAt(f, L, Cx); if (!best || v < best.db) best = { f: f, db: v }; }
+    return best;
+  }
+  return { L: L, C: C, C2: C2, f0: f0, f1: f1, shift: (f1 / f0 - 1) * 100, min0: fraDbAt(f0, L, C), min1: fraDbAt(f1, L, C2), s0: sampled(C, f0), s1: sampled(C2, f1) };
+}
+function fraCalc(b) { return { sweep: fraSweep(b), db: fraDb(b), res: fraRes(b) }; }
+
+function fraOk(ok, yes, no) { return ok ? yes : '<span class="warn">' + no + '</span>'; }
+function fraOutA(b) {
+  var r = fraSweep(b);
+  var o = '<div class="bench-read">' + bigRead('Measurement points in the sweep', fNum(r.total), '', fNum(r.below) + ' from ' + b.ql + ' Hz to 100 Hz, ' + fNum(r.above) + ' above 100 Hz') +
+    '<div class="read-side"><span class="read-l">Highest frequency at least</span><span class="read-t">' + r.hiMin + ' MHz <small>(' + (b.qu > 72.5 ? 'above' : 'at or below') + ' 72.5 kV)</small></span>' +
+    '<span class="read-l gap">Each point above 100 Hz</span><span class="read-t">× ' + r.ratio.toFixed(5) + ' <small>(' + fBi((r.ratio - 1) * 100) + ' % higher)</small></span></div></div>';
+  o += '<div class="tbl kv"><table><caption>Your sweep against 4.5</caption><tbody>' + kvRows([
+    ['Lowest frequency, at or below 20 Hz', fraOk(r.okLow, b.ql + ' Hz: met', b.ql + ' Hz: above 20 Hz')],
+    ['Highest frequency, at least ' + r.hiMin + ' MHz', fraOk(r.okHigh, tidy(b.qh) + ' MHz: met', tidy(b.qh) + ' MHz: below ' + r.hiMin + ' MHz')],
+    ['At least 2 MHz, recommended for all', r.okRec ? tidy(b.qh) + ' MHz: as recommended' : tidy(b.qh) + ' MHz: below the recommended 2 MHz'],
+    ['Below 100 Hz, steps of at most 10 Hz', fraOk(r.okStep, b.qs + ' Hz: met', b.qs + ' Hz: larger than 10 Hz')],
+    ['Above 100 Hz, at least 200 points in each decade', fraOk(r.okPts, b.qn + ' per decade: met', b.qn + ' per decade: fewer than 200')],
+    ['Decades above 100 Hz', fBi(r.decades)]
+  ]) + '</tbody></table></div>';
+  return o;
+}
+function fraOutB(b) {
+  var r = fraDb(b), one = r.ratio < 1 ? '1 in ' + fNum(1 / r.ratio) : fBi(r.ratio) + ' times';
+  var o = '<div class="bench-read">' + bigRead('Vout ÷ Vin at ' + tidy(b.qd) + ' dB', r.ratio >= 0.001 ? fBi(r.ratio) : r.ratio.toExponential(2).replace('e', ' × 10^').replace('^-', '^−'), '', one) +
+    '<div class="read-side"><span class="read-l">Instrument range of 5.1.1</span><span class="read-t">+10 dB to −90 dB</span>' +
+    '<span class="read-l gap">This reading</span><span class="read-t">' + (r.inRange ? 'inside it' : '<span class="warn">outside it</span>') + '</span></div></div>';
+  o += '<p class="eq"><span>dB = 20 × log<sub>10</sub>(V<sub>out</sub> ÷ V<sub>in</sub>)</span><span>V<sub>out</sub> ÷ V<sub>in</sub> = 10<sup>dB ÷ 20</sup></span></p>';
+  o += '<div class="tbl kv"><table><caption>The instrument checks of 4.3.4</caption><tbody>' + kvRows([
+    ['Reference and response channels joined', '0 dB ± 0.3 dB <small>(a ratio of 0.966 to 1.035)</small>'],
+    ['Source and reference joined, response open', 'less than −90 dB <small>(below 1 in 31,623)</small>']
+  ]) + '</tbody></table></div>';
+  o += '<div class="tbl kv"><table><caption>The divider: an illustration, not text of the standard</caption><tbody>' + kvRows([
+    ['The path between the terminals, drawn as one impedance', fNum(b.qz) + ' Ω'],
+    ['In series with the 50 Ω of the response channel', 'V<sub>out</sub> ÷ V<sub>in</sub> = 50 ÷ (' + fNum(b.qz) + ' + 50) = ' + (r.div >= 0.001 ? fBi(r.div) : r.div.toExponential(2))],
+    ['In decibels', fDb(r.divDb)]
+  ]) + '</tbody></table></div>';
+  return o;
+}
+function fraChart(b, r) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 300 : 340, L = nar ? 46 : 58, T = 14, B = 44, R = nar ? 12 : 22, pw = W - L - R, ph = H - T - B;
+  var fa = Math.min(r.f0, r.f1) / 4, fb = Math.max(r.f0, r.f1) * 3, la = Math.log10(fa), lb = Math.log10(fb);
+  var pts0 = [], pts1 = [], lo = 0, hi = -200, n = 220, i, f, v;
+  for (i = 0; i <= n; i++) {
+    f = Math.pow(10, la + (lb - la) * i / n);
+    v = fraDbAt(f, r.L, r.C); pts0.push([f, v]); lo = Math.min(lo, v); hi = Math.max(hi, v);
+    v = fraDbAt(f, r.L, r.C2); pts1.push([f, v]); lo = Math.min(lo, v); hi = Math.max(hi, v);
+  }
+  lo = Math.min(lo, r.min0, r.min1);
+  var ya = Math.floor((lo - 4) / 10) * 10, yb = Math.ceil((hi + 2) / 10) * 10;
+  function X(f) { return L + (Math.log10(f) - la) / (lb - la) * pw; }
+  function Y(d) { return T + (yb - d) / (yb - ya) * ph; }
+  var o = '<svg class="bc cp fr' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Frequency response near one resonance of the model, in dB against frequency on a log axis. The resonance is at ' +
+    fHz(r.f0) + '; with the capacitance changed it moves to ' + fHz(r.f1) + '.">';
+  for (var d = ya; d <= yb; d += 10) o += '<path class="bc-grid" d="M' + L + ' ' + f1(Y(d)) + 'H' + (L + pw) + '"/><text class="bc-ax" x="' + (L - 8) + '" y="' + f1(Y(d) + 4) + '" text-anchor="end">' + (d < 0 ? '−' + (-d) : d) + '</text>';
+  for (var e = Math.ceil(la); e <= Math.floor(lb); e++) for (var m = 1; m <= 9; m++) {
+    f = m * Math.pow(10, e); if (f < fa || f > fb) continue;
+    o += '<path class="bc-grid' + (m === 1 ? '' : ' minor') + '" d="M' + f1(X(f)) + ' ' + T + 'V' + (T + ph) + '"/>';
+    if (m === 1 || (!nar && (m === 2 || m === 5))) o += '<text class="bc-ax" x="' + f1(X(f)) + '" y="' + (T + ph + 17) + '" text-anchor="middle">' + fTick(f).replace(' ', ' ') + '</text>';
+  }
+  pts0.push([r.f0, r.min0]); pts1.push([r.f1, r.min1]); pts0.sort(function (a, c) { return a[0] - c[0]; }); pts1.sort(function (a, c) { return a[0] - c[0]; });
+  function poly(p, cls) { return '<polyline class="' + cls + '" points="' + p.map(function (q) { return f1(X(q[0])) + ',' + f1(Y(q[1])); }).join(' ') + '"/>'; }
+  o += poly(pts0, 'fr-base') + poly(pts1, 'fr-moved');
+  /* the points a sweep of qp per decade would measure on the baseline */
+  var k0 = Math.ceil(b.qp * Math.log10(fa / 100)), k1 = Math.floor(b.qp * Math.log10(fb / 100)), dots = '';
+  if (k1 - k0 < 400) for (var k = Math.max(0, k0); k <= k1; k++) { f = 100 * Math.pow(10, k / b.qp); dots += '<circle class="fr-pt" cx="' + f1(X(f)) + '" cy="' + f1(Y(fraDbAt(f, r.L, r.C))) + '" r="' + (b.qp > 100 ? 1.6 : 3) + '"/>'; }
+  o += dots + '<rect class="bc-frame" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '"/>';
+  o += '<text class="bc-ax dim" x="' + f1(L + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Frequency (log scale)</text><text class="bc-ax dim" x="' + (L + 8) + '" y="' + (T + 16) + '">dB</text>';
+  return o + '</svg>';
+}
+function fraOutC(b) {
+  var r = fraRes(b);
+  var o = '<div class="bench-read">' + bigRead('The resonance moves to', f4(r.f1 / 1e3), 'kHz', 'from ' + fHz(r.f0) + ': ' + (r.shift < 0 ? fBi(-r.shift) + ' % lower' : fBi(r.shift) + ' % higher')) +
+    '<div class="read-side"><span class="read-l">Depth of the dip</span><span class="read-t">' + fDb(r.min0) + '</span>' +
+    '<span class="read-l gap">Lowest point found with ' + b.qp + ' per decade</span><span class="read-t">' + fDb(r.s0.db) + ' <small>at ' + fHz(r.s0.f) + '</small></span></div></div>';
+  o += '<p class="eq"><span>f = 1 ÷ (2π √(L C))</span><span>C × ' + fBi(1 + b.qc / 100) + ' → f × ' + (1 / Math.sqrt(1 + b.qc / 100)).toFixed(4) + '</span></p>';
+  o += '<div class="bench-chart">' + fraChart(b, r) + '</div>' + chartKey([['key-other', 'Baseline'], ['key-sel', 'Capacitance changed ' + BENCH_SHOW.qc(b)], ['key-pts', b.qp + ' points per decade, from 100 Hz']]);
+  o += '<div class="tbl kv"><table><caption>The model: an illustration, not a transformer and not a figure of the standard</caption><tbody>' + kvRows([
+    ['Resonance of the baseline', fHz(r.f0) + ' <small>(L ' + tidy(b.qi) + ' mH, C ' + tidy(b.qk) + ' nF)</small>'],
+    ['After the change', fHz(r.f1) + ' <small>(C ' + fBi(b.qk * (1 + b.qc / 100)) + ' nF)</small>'],
+    ['True bottom of the dip, baseline and changed', fDb(r.min0) + ' and ' + fDb(r.min1)],
+    ['Lowest measured point, baseline', fDb(r.s0.db) + ' at ' + fHz(r.s0.f) + (r.s0.db - r.min0 > 3 ? ' <span class="warn">the dip looks ' + fBi(r.s0.db - r.min0) + ' dB shallower</span>' : '')],
+    ['Lowest measured point, changed', fDb(r.s1.db) + ' at ' + fHz(r.s1.f)]
+  ]) + '</tbody></table></div>';
+  return o;
+}
+function bFra(data, b, ctx, page) {
+  var s = ctx.bench || benchDefaults();
+  function part(n, title, small, controls, id, out) {
+    return '<div class="tool-part"><h3><b>' + n + '</b>' + title + (small ? ' <small>' + small + '</small>' : '') + '</h3><div class="tool-grid"><form class="controls" autocomplete="off">' + controls +
+      '</form><div class="tool-out" id="' + id + '" aria-live="polite">' + out + '</div></div></div>';
+  }
+  return '<section class="sec tight"><div class="wrap">' + toolCrumbs(data, b, page) + '<div class="tool" id="tool-fra">' + toolHead(data, b, ctx, 'IEC 60076-18', page) +
+    part(1, 'The frequency range and the points', '4.5',
+      benchSlider(s, 'qu', 'Highest voltage of the transformer') + benchSlider(s, 'ql', 'Lowest frequency') + benchSlider(s, 'qh', 'Highest frequency') +
+      benchSlider(s, 'qs', 'Step below 100 Hz') + benchSlider(s, 'qn', 'Points in each decade above 100 Hz'), 'fra-out-a', fraOutA(s)) +
+    part(2, 'Decibels and the instrument', '4.1, 4.3.4, 5.1.1',
+      benchSlider(s, 'qd', 'A reading') + benchSlider(s, 'qz', 'Impedance between the terminals (illustration)'), 'fra-out-b', fraOutB(s)) +
+    part(3, 'Why a moved winding shows', 'an illustration, not text of the standard',
+      benchSlider(s, 'qi', 'Inductance L') + benchSlider(s, 'qk', 'Capacitance C') + benchSlider(s, 'qc', 'Change of that capacitance') +
+      benchSlider(s, 'qp', 'Points in each decade') + benchReset('fra'), 'fra-out-c', fraOutC(s)) +
+    listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+BENCH_OUTS.fra = [['fra-out-a', fraOutA], ['fra-out-b', fraOutB], ['fra-out-c', fraOutC]];
+
+/* The starting text of the tool. It is content, so the owner can change it. */
+BENCH_TEXT.fra = {
+  eyebrow: 'IEC 60076-18:2012 · 4.1 · 4.3.4 · 4.5 · 5.1.1',
+  title: 'The SFRA curve: points, decibels and a moved resonance',
+  text: 'Plan a sweep and check it against the frequency range and points of 4.5. Turn decibels into a voltage ratio and see the instrument\'s range. Then, on a circuit model, change one capacitance and watch its resonance move, and see how many points it takes to find the bottom of a dip.',
+  notes: [
+    'IEC 60076-18:2012, 4.1: a low voltage signal is applied to one terminal with respect to the tank; the voltage there is the reference, Vin; the response, Vout, is measured at a second terminal across 50 Ω. Note 2: the amplitude in dB is 20 × log10(Vout/Vin).',
+    '4.5: the lowest frequency is at or below 20 Hz; the highest is at least 1 MHz for a highest voltage above 72.5 kV and 2 MHz at or below it, and at least 2 MHz is recommended for all. Below 100 Hz the intervals do not exceed 10 Hz; above 100 Hz there are at least 200 measurements in each decade, evenly spaced on a linear or logarithmic scale. 4.5 and 5.1.1 were read in the sample text of the identical EN 60076-18:2012, one copy.',
+    '4.3.4: when the instrument is in doubt, it is checked with the channels joined (0 dB ± 0.3 dB) and with the source and reference joined and the response open (less than −90 dB), or by the manufacturer\'s procedure. 5.1.1: the minimum dynamic range of the instrument is +10 dB to −90 dB.',
+    'The number of points counts every step from the lowest frequency to 100 Hz and a log-spaced sweep above it. The standard allows linear spacing too; this is one way to meet it, not the only one.',
+    'Part 2\'s divider and all of part 3 are illustrations from the episode\'s circuit model, not a transformer and not text or figures of the standard: one resonance (L and C in parallel with 200 kΩ, in series with 30 Ω, response across 50 Ω). Its start values give the episode\'s numbers: 120.3 kHz, moving 8.7 % lower to 109.8 kHz when the capacitance rises 20 %; a dip of −72.0 dB that 20 points per decade find only as −58.2 dB.',
+    'The interpretation of a result is not part of the normative text (clause 1); informative Annex B gives guidance. This bench states no pass or fail for any curve.'
   ]
 };
 
@@ -4658,7 +4845,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     buildDocument: buildDocument, normalize: normalize, validate: validate, fnv: fnv, parseRoute: parseRoute, renderShell: renderShell,
     parseRef: parseRef, refIndex: refIndex, parseChapters: parseChapters, chaptersText: chaptersText, opTime: opTime, tolMult: tolMult,
-    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
+    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
     toolPages: toolPages, toolEpisode: toolEpisode, toolOfVideo: toolOfVideo, toolHref: toolHref, TOOL_KINDS: TOOL_KINDS, TOOL_EP: TOOL_EP, SHARE_TO: SHARE_TO,
     parseSymbol: parseSymbol, parseTime: parseTime, fmtTime: fmtTime, slugify: slugify, siteStats: siteStats, filterVideos: filterVideos,
     libraryVideos: libraryVideos, newBlock: newBlock, BLOCKS: BLOCKS, fill: fill, hrefOf: hrefOf, accentVars: accentVars,
