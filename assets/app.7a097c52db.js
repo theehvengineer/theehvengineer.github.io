@@ -157,12 +157,12 @@ function bayGlyph(cls) {
    Schema 2: the site is a list of pages, each page a list of sections ("blocks").
    Everything a visitor reads lives in this data, so the Studio can change all of it. */
 var AREA_COLORS = { blue: 'var(--blue)', orange: 'var(--orange)', green: 'var(--green)', yellow: 'var(--yellow)', red: 'var(--red)' };
-var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra'];
+var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip'];
 var MOTIF_NAMES = {
   bay: 'Feeder bay (general)', curve: 'Inverse-time curves', clock: 'Clock number', knee: 'Excitation curve',
   spike: 'Voltage spikes', plate: 'CT nameplate', ramp: 'Voltage along a cable', links: 'Link box',
   diff: 'Differential zone', polarity: 'CT polarity', gis: 'GIS enclosure', charge: 'Cable capacitance and shunt reactor',
-  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding'
+  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits'
 };
 /* Interface wording. Each can be changed under Studio, Site, Wording. */
 var LABELS = {
@@ -261,14 +261,15 @@ var BLOCKS = {
   knee: { name: 'Tool: CT knee point', about: 'Two knee points on one excitation curve: the IEC definition and the IEEE tangent (IEC 61869-2, IEEE Std C57.13, IEEE Std C37.110).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   bias: { name: 'Tool: differential bias', about: 'The bias characteristic of a differential relay on the bias-differential plane (IEC 60255-187-1).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   fra: { name: 'Tool: transformer SFRA', about: 'The frequency range and points, decibels and a moved resonance of a frequency response measurement (IEC 60076-18).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  trip: { name: 'Tool: trip coil voltage', about: 'The voltage limits of the releases of a switching device, and why they are measured at the terminals (IEC 62271-1).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   tools: { name: 'Bench index', about: 'One card for every interactive tool on the site, with a link to its page.', f: { eyebrow: 's', title: 's' } },
   standards: { name: 'Standards index', about: 'Every document the videos cite, with the episodes that cite it.', f: { note: 's' } }
 };
-var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'tools'];
+var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tools'];
 /* The interactive tools. Each one is a kind of section. The episode it belongs to and the drawing on its card are fixed here. */
-var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra'];
-var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22 };
-var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra' };
+var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip'];
+var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23 };
+var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip' };
 function normButtons(x, strict) {
   var out = arr(x).map(function (b) { b = obj(b); return { label: str(b.label), to: str(b.to).trim(), pri: !!b.pri }; });
   return strict ? out.filter(function (b) { return b.label.trim(); }) : out;
@@ -350,6 +351,7 @@ function newBlock(type) {
     knee: clone(BENCH_TEXT.knee),
     bias: clone(BENCH_TEXT.bias),
     fra: clone(BENCH_TEXT.fra),
+    trip: clone(BENCH_TEXT.trip),
     tools: { eyebrow: '', title: '' },
     standards: { note: '' }
   }[type] || {};
@@ -841,7 +843,21 @@ function artFra() {
     '<text class="m-t" x="300" y="34" text-anchor="end">dB</text>' +
     '<text class="m-t m-ty" x="' + f1(156 + 0.36 * 144) + '" y="140" text-anchor="middle">moved</text>';
 }
-var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra };
+/* A voltage scale in per cent of Ua with the limits of IEC 62271-1, 6.9: the opening release's band from 70 % to 110 % in yellow, the closing
+   release's from 85 %, the 35 % of the under-voltage release, and a coil with its plunger. */
+function artTrip() {
+  var Y = function (p) { return 146 - (p - 20) * 1.1; };
+  return '<path class="m-f" d="M236 22V146"/>' +
+    '<path class="m-y" d="M236 ' + f1(Y(70)) + 'V' + f1(Y(110)) + '" style="stroke-width:8"/>' +
+    '<path class="m-l" d="M250 ' + f1(Y(85)) + 'V' + f1(Y(110)) + '" style="stroke-width:5"/>' +
+    '<path class="m-f" d="M228 ' + f1(Y(35)) + 'H244"/>' +
+    '<text class="m-t m-ty" x="226" y="' + f1(Y(70) + 4) + '" text-anchor="end">70 %</text>' +
+    '<text class="m-t" x="226" y="' + f1(Y(110) + 4) + '" text-anchor="end">110 %</text>' +
+    '<text class="m-t" x="226" y="' + f1(Y(35) + 4) + '" text-anchor="end">35 %</text>' +
+    '<rect class="m-l" x="164" y="58" width="34" height="56" rx="4"/><path class="m-f" d="M164 66H198M164 76H198M164 86H198M164 96H198M164 106H198"/>' +
+    '<rect class="m-yf" x="175" y="34" width="12" height="40"/>';
+}
+var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip };
 function motifArt(name) { return (ART[name] || artBay)(); }
 
 /* ---------- the home page drawing: the three areas as feeder bays on a 380 kV busbar ---------- */
@@ -1295,7 +1311,7 @@ var RENDER = {
   curve: function (data, b, ctx, page) { return bCurve(data, b, ctx, page); }, clock: function (data, b, ctx, page) { return bClock(data, b, ctx, page); },
   charge: function (data, b, ctx, page) { return bCharge(data, b, ctx, page); }, pd: function (data, b, ctx, page) { return bPd(data, b, ctx, page); },
   plate: function (data, b, ctx, page) { return bPlate(data, b, ctx, page); }, sheath: function (data, b, ctx, page) { return bSheath(data, b, ctx, page); },
-  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); },
+  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); },
   tools: function (data, b, ctx, page) { return bTools(data, b, ctx, page); }
 };
 /* The bar the owner sees on each section in edit mode. */
@@ -2929,6 +2945,170 @@ BENCH_TEXT.fra = {
     'The number of points counts every step from the lowest frequency to 100 Hz and a log-spaced sweep above it. The standard allows linear spacing too; this is one way to meet it, not the only one.',
     'Part 2\'s divider and all of part 3 are illustrations from the episode\'s circuit model, not a transformer and not text or figures of the standard: one resonance (L and C in parallel with 200 kΩ, in series with 30 Ω, response across 50 Ω). Its start values give the episode\'s numbers: 120.3 kHz, moving 8.7 % lower to 109.8 kHz when the capacitance rises 20 %; a dip of −72.0 dB that 20 points per decade find only as −58.2 dB.',
     'The interpretation of a result is not part of the normative text (clause 1); informative Annex B gives guidance. This bench states no pass or fail for any curve.'
+  ]
+};
+
+/* ---------- the bench for episode 23: the trip coil at 70 %, IEC 62271-1:2017+AMD1:2021 ----------
+   Read on 12 December 2026 (the Day 23 fact-check table in the Week 4 document):
+   5.9 and Table 6: rated supply voltage Ua, DC values 24, 48, 60, 110, 125, 220, 250 V.
+   6.4.1 as replaced by AMD1:2021: auxiliary and control circuits operate normally between 85 % and 110 % of Ua, measured during operation at their
+   supply terminals; DC ripple not more than 5 % of Ua; specific conditions for releases in 6.9.
+   6.9.2: shunt closing release 85 % to 110 % at its input terminals. 6.9.3: shunt opening release 70 % (DC) or 85 % (AC) to 110 % at its input
+   terminals, under all operating conditions up to the rated short-circuit breaking current, if any; no lower limit of non-operation is given.
+   6.9.5: under-voltage release: opens and prevents closing below 35 %; may operate between 70 % and 35 %; does not open above 70 %; closing
+   possible at 85 % or more.
+   Parts 2 and 3 are the episode's illustrations with assumed values (a resistive coil, wiring resistance, a current rise with one time constant
+   and a threshold), not text of the standard. DC only: the AC values of Table 7 were not used. */
+
+BENCH_PICK.rv = ['24', '48', '60', '110', '125', '220', '250']; BENCH_START.rv = '110';
+BENCH_NUM.rp = [20, 130, 1, 70]; BENCH_NUM.rs = [20, 130, 1, 70]; BENCH_NUM.ri = [0.2, 10, 0.1, 2]; BENCH_NUM.rw = [0, 40, 0.5, 8];
+BENCH_NUM.rt = [1, 100, 1, 20]; BENCH_NUM.rh = [0.1, 5, 0.1, 1];
+TOOL_KEYS.trip = ['rv', 'rp', 'rs', 'ri', 'rw', 'rt', 'rh'];
+function tripUa(b) { return parseFloat(b.rv); }
+function fV(x) { return fBi(x) + ' V'; }
+BENCH_SHOW.rp = function (b) { return b.rp + ' % · ' + fV(tripUa(b) * b.rp / 100); }; BENCH_SHOW.rs = function (b) { return b.rs + ' % · ' + fV(tripUa(b) * b.rs / 100); };
+BENCH_SHOW.ri = function (b) { return tidy(b.ri) + ' A'; }; BENCH_SHOW.rw = function (b) { return tidy(b.rw) + ' Ω'; };
+BENCH_SHOW.rt = function (b) { return b.rt + ' ms'; }; BENCH_SHOW.rh = function (b) { return tidy(b.rh) + ' A'; };
+BENCH_REDRAW.rv = 1;
+
+/* part 1: where a voltage at the terminals stands against 6.4.1 and 6.9 */
+function tripLimits(b) {
+  var Ua = tripUa(b), p = b.rp;
+  function band(lo) { return p >= lo && p <= 110 ? 'in' : p > 110 ? 'above' : 'below'; }
+  var uv = p < 35 ? 'open' : p <= 70 ? 'may' : 'hold';
+  return {
+    Ua: Ua, V: Ua * p / 100, general: band(85), closing: band(85), opening: band(70), uv: uv, uvClose: p >= 85,
+    v35: Ua * 0.35, v70: Ua * 0.7, v85: Ua * 0.85, v110: Ua * 1.1, ripple: Ua * 0.05
+  };
+}
+/* part 2: the wiring between supply and coil (illustration): a resistive coil that draws the rated current at Ua */
+function tripWiring(b) {
+  var Ua = tripUa(b), R = Ua / b.ri, Vs = Ua * b.rs / 100, I = Vs / (R + b.rw), Vc = I * R;
+  return { R: R, Vs: Vs, I: I, Vc: Vc, pc: Vc / Ua * 100, drop: I * b.rw, need70: 0.7 * Ua * (R + b.rw) / R, needPc: 70 * (R + b.rw) / R };
+}
+/* part 3: the current rise in the coil (illustration): i(t) = V/R × (1 − e^(−t/τ)); the voltage is the one at the terminals in part 1 */
+function tripRise(b) {
+  var Ua = tripUa(b), R = Ua / b.ri, tau = b.rt / 1000;
+  function at(V) { var fin = V / R; return { fin: fin, t: fin > b.rh ? -tau * Math.log(1 - b.rh / fin) : Infinity }; }
+  var full = at(Ua), part = at(Ua * b.rp / 100);
+  return { R: R, tau: tau, full: full, part: part, pull: Math.pow(b.rp / 100, 2) };
+}
+function tripCalc(b) { return { limits: tripLimits(b), wiring: tripWiring(b), rise: tripRise(b) }; }
+
+function tripVerdict(state, must) {
+  if (state === 'in') return must;
+  if (state === 'below') return '<span class="warn">below its range: no requirement here</span>';
+  return '<span class="warn">above its range of 110 %</span>';
+}
+function tripOutA(b) {
+  var r = tripLimits(b), Ua = r.Ua;
+  var o = '<div class="bench-read">' + bigRead('At the terminals of the trip coil', fBi(r.V), 'V', b.rp + ' % of U<sub>a</sub> = ' + tidy(Ua) + ' V DC · ' +
+    (r.opening === 'in' ? 'it must open the breaker (6.9.3)' : r.opening === 'below' ? 'below 70 %: 6.9.3 sets no requirement' : 'above 110 %')) +
+    '<div class="read-side"><span class="read-l">Trip coil range, DC</span><span class="read-t">' + fV(r.v70) + ' to ' + fV(r.v110) + '</span>' +
+    '<span class="read-l gap">Closing coil range</span><span class="read-t">' + fV(r.v85) + ' to ' + fV(r.v110) + '</span></div></div>';
+  o += '<div class="bench-chart">' + tripScale(b, r) + '</div>';
+  o += '<div class="tbl kv wrap"><table><caption>At ' + fV(r.V) + ' (' + b.rp + ' %), measured at the terminals during operation</caption><tbody>' + kvRows([
+    ['Auxiliary and control circuits, 85 % to 110 % (6.4.1)', tripVerdict(r.general, 'operate normally')],
+    ['Shunt closing release, 85 % to 110 % (6.9.2)', tripVerdict(r.closing, 'must operate correctly')],
+    ['Shunt opening release (trip coil), 70 % to 110 % DC (6.9.3)', tripVerdict(r.opening, 'must operate correctly, in every operating condition up to the rated short-circuit breaking current')],
+    ['Under-voltage release (6.9.5)', r.uv === 'open' ? 'below 35 %: it opens the breaker and prevents closing' : r.uv === 'may' ? 'between 35 % and 70 %: it may operate' : 'above 70 %: it must not open the breaker'],
+    ['Closing with an under-voltage release', r.uvClose ? 'possible: 85 % or more (6.9.5)' : 'possible from 85 % (6.9.5); ' + b.rp + ' % is below that'],
+    ['DC ripple allowed (6.4.1)', 'not more than 5 % of U<sub>a</sub> = ' + fV(r.ripple)]
+  ]) + '</tbody></table></div>';
+  return o;
+}
+function tripScale(b, r) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, lab = nar ? 92 : 150, L = 10 + lab, R = nar ? 12 : 20, pw = W - L - R, gap = nar ? 30 : 30, y0 = 46;
+  var H = y0 + gap * 4 + 22;
+  function X(p) { return L + p / 130 * pw; }
+  var rows = [[nar ? 'Trip coil' : 'Trip coil (opening)', 70, 110, 'tr-open'], [nar ? 'Closing coil' : 'Closing coil', 85, 110, 'tr-close'], [nar ? 'Auxiliary' : 'Auxiliary circuits', 85, 110, 'tr-gen']];
+  var o = '<svg class="bc cp tr' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Scale of the voltage in per cent of Ua with the ranges of 6.4.1 and 6.9 and the voltage you set, ' + b.rp + ' %.">';
+  for (var p = 0; p <= 130; p += 10) o += '<path class="bc-grid' + (p % 50 ? ' minor' : '') + '" d="M' + f1(X(p)) + ' 26V' + (y0 + gap * 3 + 10) + '"/>';
+  (nar ? [0, 35, 70, 110] : [0, 35, 50, 70, 85, 100, 110]).forEach(function (q) { o += '<text class="bc-ax" x="' + f1(X(q)) + '" y="18" text-anchor="middle">' + q + '</text>'; });
+  rows.forEach(function (row, i) {
+    var y = y0 + i * gap;
+    o += '<text class="bc-ax" x="10" y="' + (y + 5) + '">' + row[0] + '</text><rect class="' + row[3] + '" x="' + f1(X(row[1])) + '" y="' + (y - 8) + '" width="' + f1(X(row[2]) - X(row[1])) + '" height="16"/>';
+  });
+  var yu = y0 + 3 * gap;
+  o += '<text class="bc-ax" x="10" y="' + (yu + 5) + '">' + (nar ? 'Under-volt.' : 'Under-voltage') + '</text>' +
+    '<rect class="tr-uvo" x="' + f1(X(0)) + '" y="' + (yu - 8) + '" width="' + f1(X(35) - X(0)) + '" height="16"/><rect class="tr-uvm" x="' + f1(X(35)) + '" y="' + (yu - 8) + '" width="' + f1(X(70) - X(35)) + '" height="16"/>';
+  if (!nar) o += '<text class="tr-in" x="' + f1(X(17.5)) + '" y="' + (yu + 4) + '" text-anchor="middle">opens</text><text class="tr-in" x="' + f1(X(52.5)) + '" y="' + (yu + 4) + '" text-anchor="middle">may open</text><text class="tr-in dim" x="' + f1(X(90)) + '" y="' + (yu + 4) + '" text-anchor="middle">must not open</text>';
+  var px = X(Math.min(130, b.rp));
+  o += '<path class="tr-now" d="M' + f1(px) + ' 26V' + (yu + 12) + '"/><text class="cp-v tr-lv" x="' + f1(Math.min(Math.max(px, L + 24), L + pw - 24)) + '" y="' + (H - 4) + '" text-anchor="middle">' + fV(r.V) + '</text>';
+  if (!nar) o += '<text class="bc-ax dim" x="10" y="18">% of U<tspan baseline-shift="sub" font-size="70%">a</tspan></text>';
+  return o + '</svg>';
+}
+function tripOutB(b) {
+  var r = tripWiring(b), Ua = tripUa(b);
+  var o = '<div class="bench-read">' + bigRead('At the coil, while it draws current', fBi(r.Vc), 'V', fBi(r.pc) + ' % of U<sub>a</sub>, from ' + fV(r.Vs) + ' at the supply') +
+    '<div class="read-side"><span class="read-l">Lost in the wiring</span><span class="read-t">' + fV(r.drop) + '</span>' +
+    '<span class="read-l gap">Supply needed for 70 % at the coil</span><span class="read-t">' + fV(r.need70) + ' <small>(' + fBi(r.needPc) + ' %)</small></span></div></div>';
+  o += '<p class="eq"><span>R<sub>coil</sub> = ' + tidy(Ua) + ' V ÷ ' + tidy(b.ri) + ' A = ' + fBi(r.R) + ' Ω</span><span>I = ' + fBi(r.Vs) + ' ÷ (' + fBi(r.R) + ' + ' + tidy(b.rw) + ') = ' + fBi(r.I) + ' A</span><span>V<sub>coil</sub> = I × R<sub>coil</sub></span></p>';
+  o += '<div class="tbl kv"><table><caption>An illustration with assumed values, not text of the standard</caption><tbody>' + kvRows([
+    ['Supply, at the battery or distribution board', fV(r.Vs) + ' (' + b.rs + ' %)'],
+    ['Current while the coil is energised', fBi(r.I) + ' A'],
+    ['At the coil terminals', fV(r.Vc) + ' (' + fBi(r.pc) + ' %)' + (r.pc < 70 ? ' <span class="warn">below the 70 % that 6.9.3 measures at the terminals</span>' : '')],
+    ['The same wiring with the supply at 100 %', fV(Ua * r.R / (r.R + b.rw)) + ' at the coil (' + fBi(100 * r.R / (r.R + b.rw)) + ' %)']
+  ]) + '</tbody></table></div>';
+  return o;
+}
+function tripChart(b, r) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 290 : 320, L = nar ? 42 : 52, T = 14, B = 42, R = nar ? 12 : 22, pw = W - L - R, ph = H - T - B;
+  var tmax = 5 * r.tau * 1000, imax = Math.max(r.full.fin, b.rh) * 1.2;
+  function X(t) { return L + t / tmax * pw; }
+  function Y(i) { return T + ph - i / imax * ph; }
+  var o = '<svg class="bc cp tc' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Current in the coil against time after the trip command, at 100 % and at ' + b.rp + ' % of Ua, with the threshold.">';
+  var step = tmax <= 50 ? 10 : tmax <= 100 ? 20 : tmax <= 250 ? 50 : 100;
+  for (var t = 0; t <= tmax + 1e-9; t += step) o += '<path class="bc-grid" d="M' + f1(X(t)) + ' ' + T + 'V' + (T + ph) + '"/><text class="bc-ax" x="' + f1(X(t)) + '" y="' + (T + ph + 17) + '" text-anchor="middle">' + t + '</text>';
+  var istep = imax <= 1.2 ? 0.2 : imax <= 3 ? 0.5 : imax <= 6 ? 1 : 2;
+  for (var i = 0; i <= imax + 1e-9; i += istep) o += '<path class="bc-grid" d="M' + L + ' ' + f1(Y(i)) + 'H' + (L + pw) + '"/><text class="bc-ax" x="' + (L - 8) + '" y="' + f1(Y(i) + 4) + '" text-anchor="end">' + tidy(+i.toFixed(1)) + '</text>';
+  function curve(fin, cls) { var p = []; for (var k = 0; k <= 80; k++) { var tt = tmax * k / 80; p.push(f1(X(tt)) + ',' + f1(Y(fin * (1 - Math.exp(-tt / 1000 / r.tau))))); } return '<polyline class="' + cls + '" points="' + p.join(' ') + '"/>'; }
+  o += '<path class="tc-thr" d="M' + L + ' ' + f1(Y(b.rh)) + 'H' + (L + pw) + '"/>' + curve(r.full.fin, 'tc-full') + curve(r.part.fin, 'tc-part');
+  [[r.full, 'tc-dot'], [r.part, 'tc-dot part']].forEach(function (q) { if (isFinite(q[0].t) && q[0].t * 1000 <= tmax) o += '<circle class="' + q[1] + '" cx="' + f1(X(q[0].t * 1000)) + '" cy="' + f1(Y(b.rh)) + '" r="5"/>'; });
+  o += '<rect class="bc-frame" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '"/>';
+  o += '<text class="bc-ax dim" x="' + f1(L + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Time after the trip command, ms</text><text class="bc-ax dim" x="' + (L + 8) + '" y="' + (T + 16) + '">A</text>';
+  return o + '</svg>';
+}
+function tripOutC(b) {
+  var r = tripRise(b), Ua = tripUa(b);
+  function tt(x) { return isFinite(x.t) ? fBi(x.t * 1000) + ' ms' : 'never: ' + fBi(x.fin) + ' A is not above the threshold'; }
+  var o = '<div class="bench-read">' + bigRead('Threshold reached at ' + b.rp + ' %', isFinite(r.part.t) ? fBi(r.part.t * 1000) : '–', isFinite(r.part.t) ? 'ms' : '', isFinite(r.part.t) ? 'at 100 %: ' + tt(r.full) : 'the current stops at ' + fBi(r.part.fin) + ' A') +
+    '<div class="read-side"><span class="read-l">Final current at ' + b.rp + ' %</span><span class="read-t">' + fBi(r.part.fin) + ' A</span>' +
+    '<span class="read-l gap">Pull, against 100 %</span><span class="read-t">' + fBi(r.pull * 100) + ' % <small>(' + (b.rp / 100).toFixed(2) + '²)</small></span></div></div>';
+  o += '<p class="eq"><span>i(t) = V ÷ R × (1 − e<sup>−t/τ</sup>)</span><span>τ = L ÷ R = ' + b.rt + ' ms</span></p>';
+  o += '<div class="bench-chart">' + tripChart(b, r) + '</div>' + chartKey([['key-sel', 'At 100 % of U<sub>a</sub> (' + fV(Ua) + ')'], ['key-other', 'At ' + b.rp + ' % (' + fV(Ua * b.rp / 100) + ')'], ['key-fix', 'Threshold that frees the latch (assumed)']]);
+  return o;
+}
+function bTrip(data, b, ctx, page) {
+  var s = ctx.bench || benchDefaults();
+  function part(n, title, small, controls, id, out) {
+    return '<div class="tool-part"><h3><b>' + n + '</b>' + title + (small ? ' <small>' + small + '</small>' : '') + '</h3><div class="tool-grid"><form class="controls" autocomplete="off">' + controls +
+      '</form><div class="tool-out" id="' + id + '" aria-live="polite">' + out + '</div></div></div>';
+  }
+  return '<section class="sec tight"><div class="wrap">' + toolCrumbs(data, b, page) + '<div class="tool" id="tool-trip">' + toolHead(data, b, ctx, 'IEC 62271-1', page) +
+    part(1, 'The limits of each release', '5.9, 6.4.1, 6.9',
+      '<div><span class="ctl-l">Rated supply voltage U<sub>a</sub>, DC (Table 6)</span>' + benchPick(s, 'rv', BENCH_PICK.rv.map(function (v) { return [v, v + ' V']; }), 'n4 txt') + '</div>' +
+      benchSlider(s, 'rp', 'Voltage at the coil terminals'), 'trip-out-a', tripOutA(s)) +
+    part(2, 'Why at the input terminals: the wiring', 'an illustration, not text of the standard',
+      benchSlider(s, 'rs', 'Voltage at the supply') + benchSlider(s, 'ri', 'Coil current at U<sub>a</sub>') + benchSlider(s, 'rw', 'Wiring resistance, out and back'), 'trip-out-b', tripOutB(s)) +
+    part(3, 'The current rise', 'an illustration, not text of the standard',
+      benchSlider(s, 'rt', 'Time constant of the coil') + benchSlider(s, 'rh', 'Current that frees the latch') + benchReset('trip'), 'trip-out-c', tripOutC(s)) +
+    listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+BENCH_OUTS.trip = [['trip-out-a', tripOutA], ['trip-out-b', tripOutB], ['trip-out-c', tripOutC]];
+
+/* The starting text of the tool. It is content, so the owner can change it. */
+BENCH_TEXT.trip = {
+  eyebrow: 'IEC 62271-1:2017+AMD1:2021 · 5.9 · 6.4.1 · 6.9',
+  title: 'The trip coil at 70 %',
+  text: 'Choose the rated supply voltage and a voltage at the coil terminals, and see what IEC 62271-1 asks of each release there. Then see why the standard measures at the terminals: the wiring between supply and coil, and how the coil current rises at a lower voltage.',
+  notes: [
+    'IEC 62271-1:2017, 5.9 and Table 6: the rated supply voltage Ua of auxiliary and control circuits; DC values 24, 48, 60, 110, 125, 220 and 250 V. This bench uses the DC values; the AC values of Table 7 are not used.',
+    '6.4.1, as replaced by Amendment 1:2021: auxiliary and control circuits operate normally between 85 % and 110 % of Ua, measured during operation at their supply terminals; DC ripple not more than 5 % of Ua; the specific conditions for releases are in 6.9.',
+    '6.9.2: a shunt closing release operates correctly between 85 % and 110 % of its rated supply voltage, measured at its input terminals. 6.9.3: a shunt opening release (the trip coil) operates correctly between 70 % (DC) or 85 % (AC) and 110 %, measured at its input terminals, under all operating conditions of the switching device up to its rated short-circuit breaking current, if any. 6.9.3 gives no voltage below which the release must not operate.',
+    '6.9.5: an under-voltage release opens the switching device and prevents closing below 35 %; it may operate between 70 % and 35 %; it does not open above 70 %; closing is possible at 85 % or more.',
+    'Parts 2 and 3 are the episode\'s illustrations with assumed values, not text of the standard: a coil that is a plain resistance drawing its rated current at Ua (2 A at 110 V: 55 Ω), 8 Ω of wiring out and back, a time constant of 20 ms and a latch freed at 1 A. They give the episode\'s numbers: 96 V at the coil from a 110 V supply, 67.2 V from 77 V, 88.2 V needed for 77 V at the coil; 13.9 ms to the threshold at 110 V and 25.1 ms at 77 V.',
+    'How the standard tests it: the type test of 7.10.2 functions the auxiliary and control circuits at the upper and lower limits of 6.4.1; routine functional tests are made where the product standard calls for them (8.3.2). For AC circuit-breakers that is IEC 62271-100. No value here is a setting or a test procedure for any breaker.'
   ]
 };
 
@@ -4845,7 +5025,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     buildDocument: buildDocument, normalize: normalize, validate: validate, fnv: fnv, parseRoute: parseRoute, renderShell: renderShell,
     parseRef: parseRef, refIndex: refIndex, parseChapters: parseChapters, chaptersText: chaptersText, opTime: opTime, tolMult: tolMult,
-    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
+    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
     toolPages: toolPages, toolEpisode: toolEpisode, toolOfVideo: toolOfVideo, toolHref: toolHref, TOOL_KINDS: TOOL_KINDS, TOOL_EP: TOOL_EP, SHARE_TO: SHARE_TO,
     parseSymbol: parseSymbol, parseTime: parseTime, fmtTime: fmtTime, slugify: slugify, siteStats: siteStats, filterVideos: filterVideos,
     libraryVideos: libraryVideos, newBlock: newBlock, BLOCKS: BLOCKS, fill: fill, hrefOf: hrefOf, accentVars: accentVars,

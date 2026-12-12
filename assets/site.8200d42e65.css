@@ -791,3 +791,12 @@ body.has-pubbar .drawer-b.studio{padding-bottom:130px}
 .fr-pt{fill:var(--blue)}
 .cp .bc-grid.minor{opacity:.45}
 .chart-key .kp>.key-pts{width:8px;height:8px;margin-top:3px;border:0;border-radius:50%;background:var(--blue)}
+.tr-open{fill:var(--yellow)}.tr-close{fill:var(--steel)}.tr-gen{fill:var(--steel);opacity:.55}
+.tr-uvo{fill:var(--orange);opacity:.85}.tr-uvm{fill:var(--orange);opacity:.35}
+.tr-now{fill:none;stroke:var(--fg);stroke-width:2;stroke-dasharray:4 3}
+.cp.nar .tr-lv{font-size:14px}
+.tc-full{fill:none;stroke:var(--yellow);stroke-width:2.5}.tc-part{fill:none;stroke:var(--steel);stroke-width:2.5}
+.tc-thr{fill:none;stroke:var(--blue);stroke-width:2;stroke-dasharray:7 5}
+.tc-dot{fill:var(--yellow);stroke:var(--fg);stroke-width:1.5}.tc-dot.part{fill:var(--steel)}
+.tbl.kv.wrap td{white-space:normal;overflow-wrap:anywhere;width:46%}
+.tr-in{font:600 12px/1 var(--mono);fill:var(--ink)}.tr-in.dim{fill:var(--muted)}
