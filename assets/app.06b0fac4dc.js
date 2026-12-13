@@ -157,12 +157,12 @@ function bayGlyph(cls) {
    Schema 2: the site is a list of pages, each page a list of sections ("blocks").
    Everything a visitor reads lives in this data, so the Studio can change all of it. */
 var AREA_COLORS = { blue: 'var(--blue)', orange: 'var(--orange)', green: 'var(--green)', yellow: 'var(--yellow)', red: 'var(--red)' };
-var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip'];
+var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester'];
 var MOTIF_NAMES = {
   bay: 'Feeder bay (general)', curve: 'Inverse-time curves', clock: 'Clock number', knee: 'Excitation curve',
   spike: 'Voltage spikes', plate: 'CT nameplate', ramp: 'Voltage along a cable', links: 'Link box',
   diff: 'Differential zone', polarity: 'CT polarity', gis: 'GIS enclosure', charge: 'Cable capacitance and shunt reactor',
-  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits'
+  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages'
 };
 /* Interface wording. Each can be changed under Studio, Site, Wording. */
 var LABELS = {
@@ -262,14 +262,15 @@ var BLOCKS = {
   bias: { name: 'Tool: differential bias', about: 'The bias characteristic of a differential relay on the bias-differential plane (IEC 60255-187-1).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   fra: { name: 'Tool: transformer SFRA', about: 'The frequency range and points, decibels and a moved resonance of a frequency response measurement (IEC 60076-18).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   trip: { name: 'Tool: trip coil voltage', about: 'The voltage limits of the releases of a switching device, and why they are measured at the terminals (IEC 62271-1).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  tov: { name: 'Tool: surge arrester Ur and Uc', about: 'The nameplate, the operating duty test and an overvoltage against Uc and Ur of a metal-oxide surge arrester (IEC 60099-4).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   tools: { name: 'Bench index', about: 'One card for every interactive tool on the site, with a link to its page.', f: { eyebrow: 's', title: 's' } },
   standards: { name: 'Standards index', about: 'Every document the videos cite, with the episodes that cite it.', f: { note: 's' } }
 };
-var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tools'];
+var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'tools'];
 /* The interactive tools. Each one is a kind of section. The episode it belongs to and the drawing on its card are fixed here. */
-var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip'];
-var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23 };
-var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip' };
+var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov'];
+var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24 };
+var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester' };
 function normButtons(x, strict) {
   var out = arr(x).map(function (b) { b = obj(b); return { label: str(b.label), to: str(b.to).trim(), pri: !!b.pri }; });
   return strict ? out.filter(function (b) { return b.label.trim(); }) : out;
@@ -352,6 +353,7 @@ function newBlock(type) {
     bias: clone(BENCH_TEXT.bias),
     fra: clone(BENCH_TEXT.fra),
     trip: clone(BENCH_TEXT.trip),
+    tov: clone(BENCH_TEXT.tov),
     tools: { eyebrow: '', title: '' },
     standards: { note: '' }
   }[type] || {};
@@ -857,7 +859,15 @@ function artTrip() {
     '<rect class="m-l" x="164" y="58" width="34" height="56" rx="4"/><path class="m-f" d="M164 66H198M164 76H198M164 86H198M164 96H198M164 106H198"/>' +
     '<rect class="m-yf" x="175" y="34" width="12" height="40"/>';
 }
-var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip };
+/* A metal-oxide arrester between line and earth: a stack of MO blocks, and beside it a voltage scale with Uc (continuous) and Ur (10 s). */
+function artArrester() {
+  var o = '<path class="m-l" d="M182 22V36M182 128V140M170 140H194M174 145H190M178 150H186"/>';
+  for (var i = 0; i < 5; i++) o += '<rect class="' + (i === 2 ? 'm-yf' : 'm-l') + '" x="170" y="' + (38 + i * 18) + '" width="24" height="15" rx="2"/>';
+  return o + '<path class="m-f" d="M226 22V146"/>' +
+    '<path class="m-l" d="M220 92H300"/><text class="m-t" x="300" y="86" text-anchor="end">Uc</text>' +
+    '<path class="m-y" d="M220 58H300" style="stroke-width:4"/><text class="m-t m-ty" x="300" y="52" text-anchor="end">Ur · 10 s</text>';
+}
+var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester };
 function motifArt(name) { return (ART[name] || artBay)(); }
 
 /* ---------- the home page drawing: the three areas as feeder bays on a 380 kV busbar ---------- */
@@ -1311,7 +1321,7 @@ var RENDER = {
   curve: function (data, b, ctx, page) { return bCurve(data, b, ctx, page); }, clock: function (data, b, ctx, page) { return bClock(data, b, ctx, page); },
   charge: function (data, b, ctx, page) { return bCharge(data, b, ctx, page); }, pd: function (data, b, ctx, page) { return bPd(data, b, ctx, page); },
   plate: function (data, b, ctx, page) { return bPlate(data, b, ctx, page); }, sheath: function (data, b, ctx, page) { return bSheath(data, b, ctx, page); },
-  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); },
+  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); },
   tools: function (data, b, ctx, page) { return bTools(data, b, ctx, page); }
 };
 /* The bar the owner sees on each section in edit mode. */
@@ -2945,6 +2955,172 @@ BENCH_TEXT.fra = {
     'The number of points counts every step from the lowest frequency to 100 Hz and a log-spaced sweep above it. The standard allows linear spacing too; this is one way to meet it, not the only one.',
     'Part 2\'s divider and all of part 3 are illustrations from the episode\'s circuit model, not a transformer and not text or figures of the standard: one resonance (L and C in parallel with 200 kΩ, in series with 30 Ω, response across 50 Ω). Its start values give the episode\'s numbers: 120.3 kHz, moving 8.7 % lower to 109.8 kHz when the capacitance rises 20 %; a dip of −72.0 dB that 20 points per decade find only as −58.2 dB.',
     'The interpretation of a result is not part of the normative text (clause 1); informative Annex B gives guidance. This bench states no pass or fail for any curve.'
+  ]
+};
+
+/* ---------- the bench for episode 24: Ur and Uc of a surge arrester, IEC 60099-4:2014 ----------
+   Read on 13 December 2026 (the Day 24 fact-check table in the Week 4 document; full-text copy of the 2014 edition, with IEC TR 60099-10:2024):
+   3.10 Uc: the r.m.s. power-frequency voltage that may be applied between the terminals continuously.
+   3.54 Ur: the highest r.m.s. power-frequency overvoltage permitted for 10 s, as verified in the TOV test and the operating duty test;
+   note 1: the reference parameter. 3.73 Wth in kJ per kV of Ur. 4.1 nameplate. 4.2 Table 1: SH 20 kA, 10 kJ/kV; SM 10 kA, 7 kJ/kV;
+   SL 10 kA, 4 kJ/kV; DH 10 kA, 1.1 C; DM 5 kA, 0.7 C; DL 2.5 kA, 0.45 C (minimum values). 5.1 Table 2: preferred rated voltages
+   3 to 30 kV in 1, 30 to 54 in 3, 54 to 96 in 6, 96 to 288 in 12, 288 to 396 in 18, 396 to 900 in 24; other values may be accepted.
+   8.7 operating duty test: preheat to at least 60 °C (Us up to 800 kV); Wth within 3 min (station) or Qth within 1 min (distribution);
+   within 100 ms Ur for 10 s; then Uc for at least 30 min; 8.7.2.4 passed if thermal recovery, no physical damage, residual voltage at In
+   changed by no more than ±5 %. 6.12 and 8.8: the manufacturer's TOV characteristic; the TOV test covers 0.1 s to 3 600 s; with prior
+   duty the 10 s value is at least Ur.
+   Not used, because it was not read or is not in this standard: any ratio between Uc and Ur, any relation to Us, Um or the earth-fault
+   factor (IEC 60099-5), and any shape of the TOV curve. */
+
+var TOV_CLASS = { SH: ['Station', 'high', 20, 10, 'Wth'], SM: ['Station', 'medium', 10, 7, 'Wth'], SL: ['Station', 'low', 10, 4, 'Wth'],
+  DH: ['Distribution', 'high', 10, 1.1, 'Qth'], DM: ['Distribution', 'medium', 5, 0.7, 'Qth'], DL: ['Distribution', 'low', 2.5, 0.45, 'Qth'] };
+function tovPreferred() {
+  var v = [], runs = [[3, 30, 1], [30, 54, 3], [54, 96, 6], [96, 288, 12], [288, 396, 18], [396, 900, 24]];
+  runs.forEach(function (r) { for (var x = r[0]; x <= r[1] + 1e-9; x += r[2]) if (v.indexOf(x) < 0) v.push(x); });
+  return v;
+}
+var TOV_PREF = tovPreferred();
+BENCH_NUM.ur = [3, 900, 1, 360]; BENCH_NUM.uc = [1, 900, 1, 288]; BENCH_PICK.ul = ['SH', 'SM', 'SL', 'DH', 'DM', 'DL']; BENCH_START.ul = 'SM';
+BENCH_NUM.ud = [-10, 10, 0.5, 3]; BENCH_PICK.ut = ['falls', 'rises']; BENCH_START.ut = 'falls'; BENCH_PICK.ug = ['none', 'damage']; BENCH_START.ug = 'none';
+BENCH_NUM.uv = [1, 1200, 1, 360]; BENCH_PICK.uw = ['0.1', '1', '10', '100', '1000', '3600']; BENCH_START.uw = '10';
+TOOL_KEYS.tov = ['ur', 'uc', 'ul', 'ud', 'ut', 'ug', 'uv', 'uw'];
+function fKV(x) { return fBi(x) + ' kV'; }
+BENCH_SHOW.ur = function (b) { return b.ur + ' kV'; }; BENCH_SHOW.uc = function (b) { return b.uc + ' kV'; };
+BENCH_SHOW.ud = function (b) { return (b.ud > 0 ? '+' : b.ud < 0 ? '−' : '') + tidy(Math.abs(b.ud)) + ' %'; }; BENCH_SHOW.uv = function (b) { return b.uv + ' kV'; };
+
+/* part 1: the nameplate */
+function tovPlate(b) {
+  var c = TOV_CLASS[b.ul], pref = TOV_PREF.indexOf(b.ur) >= 0, near = null;
+  if (!pref) { var lo = null, hi = null; TOV_PREF.forEach(function (x) { if (x < b.ur) lo = x; if (x > b.ur && hi === null) hi = x; }); near = [lo, hi]; }
+  return {
+    cls: c, pref: pref, near: near, count: TOV_PREF.length, peakR: Math.SQRT2 * b.ur, peakC: Math.SQRT2 * b.uc,
+    station: c[4] === 'Wth', energy: c[4] === 'Wth' ? c[3] * b.ur : null, charge: c[4] === 'Qth' ? c[3] : null, In: c[2]
+  };
+}
+/* part 2: the operating duty test and its three criteria (8.7, 8.7.2.4) */
+function tovDuty(b) {
+  var station = TOV_CLASS[b.ul][4] === 'Wth', okRes = Math.abs(b.ud) <= 5, okTh = b.ut === 'falls', okDm = b.ug === 'none';
+  return { station: station, window: station ? '3 min' : '1 min', okRes: okRes, okTh: okTh, okDm: okDm, pass: okRes && okTh && okDm };
+}
+/* part 3: an overvoltage against Uc and the one point the standard fixes on the TOV curve */
+function tovOver(b) {
+  var t = parseFloat(b.uw), cont = b.uv <= b.uc, tenOk = t === 10 && b.uv <= b.ur;
+  return { t: t, cont: cont, tenOk: tenOk, inTest: t >= 0.1 && t <= 3600, above: b.uv - b.uc, pc: b.uv / b.ur * 100 };
+}
+function tovCalc(b) { return { plate: tovPlate(b), duty: tovDuty(b), over: tovOver(b) }; }
+
+function tovOutA(b) {
+  var r = tovPlate(b), c = r.cls;
+  var o = '<div class="bench-read">' + bigRead('Rated voltage U<sub>r</sub>, permitted for 10 s', String(b.ur), 'kV', 'peak √2 × ' + b.ur + ' = ' + fKV(r.peakR) + ' · ' +
+    (r.pref ? 'a preferred value of Table 2' : 'not in Table 2: other values may be accepted (5.1)')) +
+    '<div class="read-side"><span class="read-l">Continuous operating voltage U<sub>c</sub></span><span class="read-t">' + b.uc + ' kV <small>(peak ' + fKV(r.peakC) + ')</small></span>' +
+    '<span class="read-l gap">' + (r.station ? 'Thermal energy rating, at least' : 'Thermal charge rating, at least') + '</span><span class="read-t">' +
+    (r.station ? fNum(r.energy) + ' kJ <small>(' + c[3] + ' kJ/kV × ' + b.ur + ' kV)</small>' : c[3] + ' C') + '</span></div></div>';
+  o += '<div class="tbl kv wrap"><table><caption>The nameplate (4.1) and the class (4.2, Table 1)</caption><tbody>' + kvRows([
+    ['Designation', b.ul + ': ' + c[0].toLowerCase() + ' class, ' + c[1] + ' duty'],
+    ['Nominal discharge current I<sub>n</sub>', c[2] + ' kA <small>(8/20 µs)</small>'],
+    [r.station ? 'W<sub>th</sub>, minimum (Table 1)' : 'Q<sub>th</sub>, minimum (Table 1)', r.station ? c[3] + ' kJ per kV of U<sub>r</sub>' : c[3] + ' C'],
+    ['U<sub>r</sub> in Table 2', r.pref ? 'yes: one of the ' + r.count + ' preferred values' : 'no; the nearest preferred values are ' + (r.near[0] !== null ? r.near[0] + ' kV' : '–') + ' and ' + (r.near[1] !== null ? r.near[1] + ' kV' : '–')],
+    ['Also on the plate (4.1)', 'rated short-circuit current, manufacturer and type, year, serial number']
+  ]) + '</tbody></table></div>';
+  return o;
+}
+function tovSeq(b, r) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 250 : 230, L = nar ? 10 : 16, R = nar ? 10 : 16, T = 36, B = 52, pw = W - L - R, ph = H - T - B;
+  var dl = nar ? '≤ ' + r.window : (r.station ? 'W' : 'Q') + '<tspan baseline-shift="sub" font-size="70%">th</tspan> ≤ ' + r.window;
+  var seg = r.station ? [['Preheat', nar ? '60 °C' : '≥ 60 °C', 0, 1], ['Duty', dl, 0, 1], ['U<tspan baseline-shift="sub" font-size="70%">r</tspan>', '10 s', b.ur, 1], ['U<tspan baseline-shift="sub" font-size="70%">c</tspan>', '≥ 30 min', b.uc, 2]]
+    : [['Preheat', nar ? '60 °C' : '≥ 60 °C', 0, 1], ['Duty', dl, 0, 1], ['U<tspan baseline-shift="sub" font-size="70%">r</tspan>', '10 s', b.ur, 1], ['U<tspan baseline-shift="sub" font-size="70%">c</tspan>', '≥ 30 min', b.uc, 2]];
+  var tot = 5, top = Math.max(b.ur, b.uc) * 1.15, x = L, o = '<svg class="bc cp tv' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The steps of the operating duty test: preheat, the duty, Ur for 10 seconds within 100 milliseconds, then Uc for at least 30 minutes. Not to scale in time.">';
+  function Y(v) { return T + ph - v / top * ph; }
+  o += '<path class="bc-grid" d="M' + L + ' ' + (T + ph) + 'H' + (L + pw) + '"/>';
+  var pts = [];
+  seg.forEach(function (s, i) {
+    var w = pw * s[3] / tot, cls = i === 2 ? 'tv-ur' : i === 3 ? 'tv-uc' : 'tv-pre';
+    if (s[2] > 0) o += '<rect class="' + cls + '" x="' + f1(x) + '" y="' + f1(Y(s[2])) + '" width="' + f1(w) + '" height="' + f1(T + ph - Y(s[2])) + '"/>';
+    else o += '<rect class="' + cls + '" x="' + f1(x) + '" y="' + f1(T + ph - 12) + '" width="' + f1(w) + '" height="12"/>';
+    o += '<text class="bc-ax" x="' + f1(x + w / 2) + '" y="' + (T + ph + 18) + '" text-anchor="middle">' + s[0] + '</text><text class="bc-ax dim" x="' + f1(x + w / 2) + '" y="' + (T + ph + 36) + '" text-anchor="middle">' + s[1] + '</text>';
+    if (s[2] > 0) o += '<text class="cp-v tv-lv" x="' + f1(x + w / 2) + '" y="' + f1(Y(s[2]) - 8) + '" text-anchor="middle">' + s[2] + ' kV</text>';
+    if (i === 1) o += '<text class="bc-ax dim" x="' + f1(x + w) + '" y="' + (T - 18) + '" text-anchor="middle">≤ 100 ms</text><path class="tv-gap" d="M' + f1(x + w) + ' ' + (T - 12) + 'V' + (T + ph) + '"/>';
+    x += w;
+  });
+  return o + '</svg>';
+}
+function tovOutB(b) {
+  var r = tovDuty(b);
+  var o = '<div class="bench-read">' + bigRead('The operating duty test', r.pass ? 'Passed' : 'Failed', '', r.pass ? 'all three criteria of 8.7.2.4 met' : 'one or more criteria of 8.7.2.4 not met') +
+    '<div class="read-side"><span class="read-l">Applied in the test</span><span class="read-t">U<sub>r</sub> ' + b.ur + ' kV for 10 s, then U<sub>c</sub> ' + b.uc + ' kV for at least 30 min</span></div></div>';
+  o += '<div class="bench-chart">' + tovSeq(b, r) + '</div><p class="chart-note">The steps of 8.7, not to scale in time.</p>';
+  o += '<div class="tbl kv wrap"><table><caption>Passed if (8.7.2.4)</caption><tbody>' + kvRows([
+    ['Thermal recovery: the temperature falls at U<sub>c</sub>', r.okTh ? 'yes' : '<span class="warn">no: it keeps rising, thermal runaway, a failure</span>'],
+    ['No evidence of physical damage', r.okDm ? 'none found' : '<span class="warn">damage found</span>'],
+    ['Residual voltage at I<sub>n</sub>, change before to after', BENCH_SHOW.ud(b) + (r.okRes ? ': within ±5 %' : ' <span class="warn">more than ±5 %</span>')]
+  ]) + '</tbody></table></div>';
+  return o;
+}
+function tovChart(b, r) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 290 : 320, L = nar ? 46 : 58, T = 16, B = 44, R = nar ? 12 : 22, pw = W - L - R, ph = H - T - B;
+  var la = -1.3, lb = 3.7, top = Math.ceil(Math.max(b.uv, b.ur, b.uc) * 1.25 / 100) * 100;
+  function X(t) { return L + (Math.log10(t) - la) / (lb - la) * pw; }
+  function Y(v) { return T + ph - v / top * ph; }
+  var o = '<svg class="bc cp tg' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Overvoltage against duration on a log time axis: Uc as the continuous level, Ur at 10 seconds, and your overvoltage.">';
+  o += '<rect class="tg-test" x="' + f1(X(0.1)) + '" y="' + T + '" width="' + f1(X(3600) - X(0.1)) + '" height="' + ph + '"/>';
+  var step = top / 5;
+  for (var v = 0; v <= top + 1e-9; v += step) o += '<path class="bc-grid" d="M' + L + ' ' + f1(Y(v)) + 'H' + (L + pw) + '"/><text class="bc-ax" x="' + (L - 8) + '" y="' + f1(Y(v) + 4) + '" text-anchor="end">' + fBi(v) + '</text>';
+  [0.1, 1, 10, 100, 1000, 3600].forEach(function (t) { o += '<path class="bc-grid" d="M' + f1(X(t)) + ' ' + T + 'V' + (T + ph) + '"/>'; if (!nar || t !== 1000) o += '<text class="bc-ax" x="' + f1(X(t)) + '" y="' + (T + ph + 17) + '" text-anchor="middle">' + (t < 1 ? '0.1' : fNum(t)) + '</text>'; });
+  o += '<path class="tg-uc" d="M' + L + ' ' + f1(Y(b.uc)) + 'H' + (L + pw) + '"/><text class="bc-ax" x="' + (L + pw - 6) + '" y="' + f1(Y(b.uc) - 7) + '" text-anchor="end">U<tspan baseline-shift="sub" font-size="70%">c</tspan>: continuous</text>';
+  o += '<circle class="tg-ur" cx="' + f1(X(10)) + '" cy="' + f1(Y(b.ur)) + '" r="11"/><text class="bc-ax" x="' + f1(X(10) + 12) + '" y="' + f1(Y(b.ur) - 8) + '">U<tspan baseline-shift="sub" font-size="70%">r</tspan> at 10 s (8.8)</text>';
+  o += '<circle class="tg-you" cx="' + f1(X(r.t)) + '" cy="' + f1(Y(b.uv)) + '" r="6"/>';
+  o += '<rect class="bc-frame" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '"/>';
+  o += '<text class="bc-ax dim" x="' + f1(L + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Duration, s (log scale)</text><text class="bc-ax dim" x="' + (L + 8) + '" y="' + (T + 16) + '">kV</text>';
+  return o + '</svg>';
+}
+function tovOutC(b) {
+  var r = tovOver(b), head, sub;
+  if (r.cont) { head = 'At or below U<sub>c</sub>'; sub = 'it may stay on the arrester continuously (3.10)'; }
+  else if (r.tenOk) { head = 'Within U<sub>r</sub> for 10 s'; sub = 'with prior duty, the 10 s value of the TOV curve is at least U<sub>r</sub> (8.8)'; }
+  else { head = 'Read the manufacturer\'s TOV curve'; sub = 'the standard fixes only its 10 s point (6.12, 8.8)'; }
+  var word = r.cont ? 'Continuous' : r.tenOk ? 'Within U<sub>r</sub>' : 'TOV curve';
+  var o = '<div class="bench-read">' + bigRead('An overvoltage of ' + b.uv + ' kV for ' + (r.t < 1 ? '0.1' : fNum(r.t)) + ' s', word, '', head + ': ' + sub) +
+    '<div class="read-side"><span class="read-l">Above U<sub>c</sub> by</span><span class="read-t">' + (r.above > 0 ? b.uv - b.uc + ' kV' : 'nothing') + '</span>' +
+    '<span class="read-l gap">Against U<sub>r</sub></span><span class="read-t">' + fBi(r.pc) + ' %</span></div></div>';
+  o += '<div class="bench-chart">' + tovChart(b, r) + '</div>' + chartKey([['key-other', 'U<sub>c</sub>, continuous'], ['key-ring', 'U<sub>r</sub> at 10 s'], ['key-you', 'Your overvoltage'], ['key-test', 'The TOV test, 0.1 s to 3 600 s']]);
+  o += '<p class="chart-note">No curve is drawn: the shape of the TOV characteristic is the manufacturer\'s (6.12), given without prior duty and, for I<sub>n</sub> of 10 kA or more, with prior duty. The standard fixes only that, with prior duty, its 10 s value is at least U<sub>r</sub>.</p>';
+  return o;
+}
+function bTov(data, b, ctx, page) {
+  var s = ctx.bench || benchDefaults();
+  function part(n, title, small, controls, id, out) {
+    return '<div class="tool-part"><h3><b>' + n + '</b>' + title + (small ? ' <small>' + small + '</small>' : '') + '</h3><div class="tool-grid"><form class="controls" autocomplete="off">' + controls +
+      '</form><div class="tool-out" id="' + id + '" aria-live="polite">' + out + '</div></div></div>';
+  }
+  return '<section class="sec tight"><div class="wrap">' + toolCrumbs(data, b, page) + '<div class="tool" id="tool-tov">' + toolHead(data, b, ctx, 'IEC 60099-4', page) +
+    part(1, 'The nameplate', '3.10, 3.54, 4.1, 4.2, 5.1',
+      benchSlider(s, 'ur', 'Rated voltage U<sub>r</sub>') + benchSlider(s, 'uc', 'Continuous operating voltage U<sub>c</sub>') +
+      '<div><span class="ctl-l">Class (Table 1)</span>' + benchPick(s, 'ul', BENCH_PICK.ul.map(function (k) { return [k, k]; }), 'n3 txt') + '</div>', 'tov-out-a', tovOutA(s)) +
+    part(2, 'The operating duty test', '8.7',
+      '<div><span class="ctl-l">Temperature at U<sub>c</sub></span>' + benchPick(s, 'ut', [['falls', 'Falls'], ['rises', 'Keeps rising']], 'n2 txt') + '</div>' +
+      '<div><span class="ctl-l">After the test</span>' + benchPick(s, 'ug', [['none', 'No damage'], ['damage', 'Damage']], 'n2 txt') + '</div>' +
+      benchSlider(s, 'ud', 'Change of the residual voltage at I<sub>n</sub>'), 'tov-out-b', tovOutB(s)) +
+    part(3, 'An overvoltage on site', '3.10, 6.12, 8.8',
+      benchSlider(s, 'uv', 'Power-frequency overvoltage') +
+      '<div><span class="ctl-l">Its duration</span>' + benchPick(s, 'uw', BENCH_PICK.uw.map(function (t) { return [t, (t === '0.1' ? '0.1' : fNum(+t)) + ' s']; }), 'n3 txt') + '</div>' +
+      benchReset('tov'), 'tov-out-c', tovOutC(s)) +
+    listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+BENCH_OUTS.tov = [['tov-out-a', tovOutA], ['tov-out-b', tovOutB], ['tov-out-c', tovOutC]];
+
+/* The starting text of the tool. It is content, so the owner can change it. */
+BENCH_TEXT.tov = {
+  eyebrow: 'IEC 60099-4:2014 · 3.10 · 3.54 · 4.1 · 8.7 · 8.8',
+  title: 'Ur and Uc of a surge arrester',
+  text: 'Set the two voltages of the nameplate and the class, and see Ur against the preferred values and the energy the class must take. Then run the operating duty test and its three pass criteria, and see where an overvoltage on site stands against Uc and the one point of the TOV curve the standard fixes.',
+  notes: [
+    'IEC 60099-4:2014, 3.10: the continuous operating voltage Uc is the r.m.s. power-frequency voltage that may be applied between the terminals continuously. 3.54: the rated voltage Ur is the highest r.m.s. power-frequency overvoltage permitted for 10 s, as verified in the TOV test and the operating duty test; it is also the reference for other ratings, such as Wth in kJ per kV of Ur (3.73).',
+    '4.2, Table 1 (minimum values): SH 20 kA and 10 kJ/kV; SM 10 kA and 7 kJ/kV; SL 10 kA and 4 kJ/kV; DH 10 kA and 1.1 C; DM 5 kA and 0.7 C; DL 2.5 kA and 0.45 C. 5.1, Table 2: the preferred rated voltages, 3 to 900 kV (86 values); other values may be accepted.',
+    '8.7: the sample is preheated to the start temperature, at least 60 °C for Us up to 800 kV; Wth is injected within 3 min (station class) or Qth within 1 min (distribution class); within 100 ms Ur is applied for 10 s, then Uc for at least 30 min. 8.7.2.4: it passes with thermal recovery, no evidence of physical damage, and a residual voltage at In changed by no more than ±5 %.',
+    '6.12 and 8.8: the manufacturer supplies the power-frequency voltage versus time (TOV) characteristic, without prior duty and, for In of 10 kA or more, with prior duty; the TOV test covers 0.1 s to 3 600 s; with prior duty the 10 s value is at least Ur. The bench draws no curve, because its shape is the manufacturer\'s.',
+    'The start values are the episode\'s example: Ur 360 kV (a preferred value of Table 2), Uc 288 kV (assumed), class SM; 7 kJ/kV × 360 kV = 2 520 kJ; peaks 509.1 kV and 407.3 kV (arithmetic). This bench does not relate Uc or Ur to each other or to a system voltage: choosing them for a system is the subject of IEC 60099-5.',
+    'IEC TR 60099-10:2024 gives the rationale for the tests: the start temperature represents the rise above a 40 °C ambient in service, and Ur within 100 ms of the duty is the worst case, since energy can be injected at any point of a TOV event.'
   ]
 };
 
@@ -5025,7 +5201,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     buildDocument: buildDocument, normalize: normalize, validate: validate, fnv: fnv, parseRoute: parseRoute, renderShell: renderShell,
     parseRef: parseRef, refIndex: refIndex, parseChapters: parseChapters, chaptersText: chaptersText, opTime: opTime, tolMult: tolMult,
-    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
+    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
     toolPages: toolPages, toolEpisode: toolEpisode, toolOfVideo: toolOfVideo, toolHref: toolHref, TOOL_KINDS: TOOL_KINDS, TOOL_EP: TOOL_EP, SHARE_TO: SHARE_TO,
     parseSymbol: parseSymbol, parseTime: parseTime, fmtTime: fmtTime, slugify: slugify, siteStats: siteStats, filterVideos: filterVideos,
     libraryVideos: libraryVideos, newBlock: newBlock, BLOCKS: BLOCKS, fill: fill, hrefOf: hrefOf, accentVars: accentVars,
