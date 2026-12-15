@@ -157,12 +157,12 @@ function bayGlyph(cls) {
    Schema 2: the site is a list of pages, each page a list of sections ("blocks").
    Everything a visitor reads lives in this data, so the Studio can change all of it. */
 var AREA_COLORS = { blue: 'var(--blue)', orange: 'var(--orange)', green: 'var(--green)', yellow: 'var(--yellow)', red: 'var(--red)' };
-var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester'];
+var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq'];
 var MOTIF_NAMES = {
   bay: 'Feeder bay (general)', curve: 'Inverse-time curves', clock: 'Clock number', knee: 'Excitation curve',
   spike: 'Voltage spikes', plate: 'CT nameplate', ramp: 'Voltage along a cable', links: 'Link box',
   diff: 'Differential zone', polarity: 'CT polarity', gis: 'GIS enclosure', charge: 'Cable capacitance and shunt reactor',
-  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages'
+  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence'
 };
 /* Interface wording. Each can be changed under Studio, Site, Wording. */
 var LABELS = {
@@ -263,14 +263,15 @@ var BLOCKS = {
   fra: { name: 'Tool: transformer SFRA', about: 'The frequency range and points, decibels and a moved resonance of a frequency response measurement (IEC 60076-18).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   trip: { name: 'Tool: trip coil voltage', about: 'The voltage limits of the releases of a switching device, and why they are measured at the terminals (IEC 62271-1).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   tov: { name: 'Tool: surge arrester Ur and Uc', about: 'The nameplate, the operating duty test and an overvoltage against Uc and Ur of a metal-oxide surge arrester (IEC 60099-4).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  seq: { name: 'Tool: operating sequence', about: 'The rated operating sequence of a circuit-breaker and the instants inside it (IEC 62271-100, IEC 60050-441).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   tools: { name: 'Bench index', about: 'One card for every interactive tool on the site, with a link to its page.', f: { eyebrow: 's', title: 's' } },
   standards: { name: 'Standards index', about: 'Every document the videos cite, with the episodes that cite it.', f: { note: 's' } }
 };
-var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'tools'];
+var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'tools'];
 /* The interactive tools. Each one is a kind of section. The episode it belongs to and the drawing on its card are fixed here. */
-var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov'];
-var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24 };
-var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester' };
+var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq'];
+var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25 };
+var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq' };
 function normButtons(x, strict) {
   var out = arr(x).map(function (b) { b = obj(b); return { label: str(b.label), to: str(b.to).trim(), pri: !!b.pri }; });
   return strict ? out.filter(function (b) { return b.label.trim(); }) : out;
@@ -354,6 +355,7 @@ function newBlock(type) {
     fra: clone(BENCH_TEXT.fra),
     trip: clone(BENCH_TEXT.trip),
     tov: clone(BENCH_TEXT.tov),
+    seq: clone(BENCH_TEXT.seq),
     tools: { eyebrow: '', title: '' },
     standards: { note: '' }
   }[type] || {};
@@ -867,7 +869,16 @@ function artArrester() {
     '<path class="m-l" d="M220 92H300"/><text class="m-t" x="300" y="86" text-anchor="end">Uc</text>' +
     '<path class="m-y" d="M220 58H300" style="stroke-width:4"/><text class="m-t m-ty" x="300" y="52" text-anchor="end">Ur · 10 s</text>';
 }
-var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester };
+/* The operating sequence as a position trace: closed (up) and open (down), O, a short pause, CO, a long pause, CO; the short pause in yellow. */
+function artSeq() {
+  var hi = 52, lo = 112, p = [[156, hi], [170, hi], [170, lo], [196, lo], [196, hi], [204, hi], [204, lo], [262, lo], [262, hi], [270, hi], [270, lo], [300, lo]];
+  return '<path class="m-f" d="M156 22V146H300"/>' +
+    '<polyline class="m-l" points="' + p.map(function (q) { return q.join(','); }).join(' ') + '"/>' +
+    '<path class="m-y" d="M170 128H196" style="stroke-width:4"/><text class="m-t m-ty" x="183" y="144" text-anchor="middle">t</text>' +
+    '<text class="m-t" x="233" y="144" text-anchor="middle">t′</text>' +
+    '<text class="m-t" x="170" y="40" text-anchor="middle">O</text><text class="m-t" x="200" y="40" text-anchor="middle">CO</text><text class="m-t" x="266" y="40" text-anchor="middle">CO</text>';
+}
+var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq };
 function motifArt(name) { return (ART[name] || artBay)(); }
 
 /* ---------- the home page drawing: the three areas as feeder bays on a 380 kV busbar ---------- */
@@ -1321,7 +1332,7 @@ var RENDER = {
   curve: function (data, b, ctx, page) { return bCurve(data, b, ctx, page); }, clock: function (data, b, ctx, page) { return bClock(data, b, ctx, page); },
   charge: function (data, b, ctx, page) { return bCharge(data, b, ctx, page); }, pd: function (data, b, ctx, page) { return bPd(data, b, ctx, page); },
   plate: function (data, b, ctx, page) { return bPlate(data, b, ctx, page); }, sheath: function (data, b, ctx, page) { return bSheath(data, b, ctx, page); },
-  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); },
+  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); },
   tools: function (data, b, ctx, page) { return bTools(data, b, ctx, page); }
 };
 /* The bar the owner sees on each section in edit mode. */
@@ -2955,6 +2966,145 @@ BENCH_TEXT.fra = {
     'The number of points counts every step from the lowest frequency to 100 Hz and a log-spaced sweep above it. The standard allows linear spacing too; this is one way to meet it, not the only one.',
     'Part 2\'s divider and all of part 3 are illustrations from the episode\'s circuit model, not a transformer and not text or figures of the standard: one resonance (L and C in parallel with 200 kΩ, in series with 30 Ω, response across 50 Ω). Its start values give the episode\'s numbers: 120.3 kHz, moving 8.7 % lower to 109.8 kHz when the capacitance rises 20 %; a dip of −72.0 dB that 20 points per decade find only as −58.2 dB.',
     'The interpretation of a result is not part of the normative text (clause 1); informative Annex B gives guidance. This bench states no pass or fail for any curve.'
+  ]
+};
+
+/* ---------- the bench for episode 25: reading a circuit-breaker operating sequence ----------
+   Read on 15 December 2026 (the Day 25 fact-check table in the Week 4 document):
+   IEC 62271-100:2021+AMD1:2024, 5.104 (the whole text replaced by Amendment 1): rated operating sequence O – t – CO – t' – CO; O an opening
+   operation; CO a close-open operating cycle with the shortest possible close-open time, fully closed and latched before opening. Three cases:
+   for auto-reclosing t = 3 min, t' = 3 min, other values may be used for t and t' (e.g. 15 s or 1 min); for rapid auto-reclosing t = 0,3 s,
+   t' = 3 min, other values may be used for t' (e.g. 15 s or 1 min); not for auto-reclosing t > 3 min and t' > 3 min, specified by the
+   manufacturer. t and t' are "time parameters"; 5.104 does not use the words dead time.
+   IEC 60050-441: 441-16-01 operation; 441-16-02 operating cycle; 441-17-36 opening time (to arcing-contact separation in all poles);
+   441-17-37/-38 arcing time (multipole: first arc initiation to final arc extinction in all poles); 441-17-39 break-time (beginning of the
+   opening time to the end of the arcing time); 441-17-44 dead time (final arc extinction in all poles to the first re-establishment of current
+   in any pole).
+   Part 2's instants are assumed values for an illustration, not values of a standard; that an arc starts when the arcing contacts separate is
+   the bench's assumption for the first arc initiation. */
+
+BENCH_PICK.ot = ['0.3', '15', '60', '180', '600']; BENCH_START.ot = '0.3';
+BENCH_PICK.ou = ['0.3', '15', '60', '180', '600']; BENCH_START.ou = '180';
+BENCH_PICK.of = ['50', '60']; BENCH_START.of = '50';
+BENCH_NUM.oa = [5, 80, 0.5, 26]; BENCH_NUM.ob = [5, 80, 0.5, 27.5]; BENCH_NUM.oc = [10, 150, 0.5, 36]; BENCH_NUM.od = [40, 2000, 1, 330];
+TOOL_KEYS.seq = ['ot', 'ou', 'of', 'oa', 'ob', 'oc', 'od'];
+BENCH_SHOW.oa = function (b) { return tidy(b.oa) + ' ms'; }; BENCH_SHOW.ob = function (b) { return tidy(b.ob) + ' ms'; };
+BENCH_SHOW.oc = function (b) { return tidy(b.oc) + ' ms'; }; BENCH_SHOW.od = function (b) { return b.od + ' ms'; };
+function seqT(s) { var x = parseFloat(s); return x < 1 ? x + ' s' : x < 60 ? x + ' s' : (x / 60) + ' min'; }
+
+/* part 1: the sequence against the three cases of 5.104 */
+function seqRead(b) {
+  var t = parseFloat(b.ot), u = parseFloat(b.ou), f = parseFloat(b.of), cs, how;
+  if (t === 0.3) { cs = 'rapid'; how = u === 180 ? 'as written: t = 0.3 s, t′ = 3 min' : 'with another value for t′, which 5.104 allows'; }
+  else if (t > 180 && u > 180) { cs = 'none-ar'; how = 't and t′ above 3 min, specified by the manufacturer'; }
+  else if (t <= 180 && u <= 180 && u !== 0.3) { cs = 'ar'; how = t === 180 && u === 180 ? 'as written: t = t′ = 3 min' : 'with other values for t and t′, which 5.104 allows'; }
+  else { cs = 'out'; how = 'not one of the three cases as written'; }
+  return {
+    t: t, u: u, f: f, cs: cs, how: how, ops: 5, text: 'O – ' + seqT(b.ot) + ' – CO – ' + seqT(b.ou) + ' – CO',
+    cyc: t * f, cycU: u * f, ratio: u / t, total: t + u
+  };
+}
+/* part 2: the instants of one opening and the reclose, and the intervals the IEV names by them (illustration) */
+function seqTimes(b) {
+  var a = b.oa, s = Math.max(b.ob, b.oa), e = Math.max(b.oc, s), r = Math.max(b.od, e);
+  return { first: a, all: s, ext: e, cur: r, opening: s, arcing: e - a, brk: e, dead: r - e, fixed: s !== b.ob || e !== b.oc || r !== b.od };
+}
+function seqCalc(b) { return { read: seqRead(b), times: seqTimes(b) }; }
+
+var SEQ_CASES = { ar: 'For auto-reclosing', rapid: 'For rapid auto-reclosing', 'none-ar': 'Not for auto-reclosing', out: 'None of the three cases' };
+function seqStrip(r) {
+  var box = function (s, cls) { return '<span class="sq-op' + (cls ? ' ' + cls : '') + '">' + s + '</span>'; };
+  var gap = function (s, cls) { return '<span class="sq-gap' + (cls ? ' ' + cls : '') + '">' + s + '</span>'; };
+  return '<p class="sq-strip">' + box('O') + gap(seqT(String(r.t)), 'a') + box('CO') + gap(seqT(String(r.u)), 'b') + box('CO') + '</p>';
+}
+function seqOutA(b) {
+  var r = seqRead(b);
+  var o = '<div class="bench-read">' + bigRead('Rated operating sequence, 5.104', SEQ_CASES[r.cs], '', r.how) +
+    '<div class="read-side"><span class="read-l">Operations</span><span class="read-t">5 <small>(O = 1, each CO = 2)</small></span>' +
+    '<span class="read-l gap">Time parameters</span><span class="read-t">2: t and t′</span></div></div>';
+  o += seqStrip(r);
+  o += '<div class="tbl kv wrap"><table><caption>' + r.text + '</caption><tbody>' + kvRows([
+    ['O', 'an opening operation'],
+    ['CO', 'a close-open operating cycle, with the shortest possible close-open time: fully closed and latched before it opens'],
+    ['t = ' + seqT(b.ot), r.t < 1 ? fBi(r.cyc) + ' cycles at ' + b.of + ' Hz' : fNum(r.t) + ' s, ' + fNum(r.cyc) + ' cycles at ' + b.of + ' Hz'],
+    ['t′ = ' + seqT(b.ou), fNum(r.u) + ' s' + (r.u !== r.t ? ', ' + fBi(r.ratio) + ' times t' : ', equal to t')],
+    ['The three cases of 5.104', 'auto-reclosing: 3 min and 3 min (other values allowed for both); rapid: 0.3 s and 3 min (other values allowed for t′); not for auto-reclosing: both above 3 min']
+  ]) + '</tbody></table></div>';
+  return o;
+}
+function seqChart(b, r) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, L = nar ? 12 : 20, R = nar ? 12 : 20, T = 14, pw = W - L - R;
+  /* a broken time scale: the first 55 % of the width shows the opening in detail, the rest the dead time */
+  var m1 = Math.max(r.ext * 1.25, 20), m2 = Math.max(r.cur * 1.06, m1 * 1.5), split = L + pw * 0.55;
+  function X(ms) { return ms <= m1 ? L + ms / m1 * (split - L) : split + (ms - m1) / (m2 - m1) * (L + pw - split); }
+  var rows = [['Opening time', 0, r.all, 'sqc-b1'], ['Arcing time', r.first, r.ext, 'sqc-b2'], ['Break-time', 0, r.ext, 'sqc-b3'], ['Dead time', r.ext, r.cur, 'sqc-b4']];
+  var y0 = T + 86, gap = 34, H = y0 + gap * 3 + 46;
+  var o = '<svg class="bc cp sqc' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Instants of one opening and the reclose on a time line, with the opening time, arcing time, break-time and dead time as bars.">';
+  o += '<path class="sqc-brk" d="M' + f1(split) + ' ' + (T + 70) + 'V' + (y0 + gap * 3 + 14) + '"/>';
+  var marks = nar ? [[0, 'command', 0, 'start'], [r.first, '1st pole apart', 1, 'start'], [r.all, 'all apart', 2, 'start'], [r.ext, 'arc out', 0, 'start'], [r.cur, 'current', 2, 'end']]
+    : [[0, 'command', 0, 'start'], [r.first, 'first pole apart', 1, 'start'], [r.all, 'all poles apart', 2, 'start'], [r.ext, 'arc out, all poles', 0, 'start'], [r.cur, 'current again', 1, 'end']];
+  marks.forEach(function (m) {
+    var x = X(m[0]);
+    o += '<path class="sqc-mark" d="M' + f1(x) + ' ' + (T + 6 + m[2] * 22) + 'V' + (y0 + gap * 3 + 14) + '"/>';
+    o += '<text class="bc-ax" x="' + f1(m[3] === 'end' ? x - 4 : x + 4) + '" y="' + (T + 14 + m[2] * 22) + '" text-anchor="' + m[3] + '">' + m[1] + '</text>';
+  });
+  rows.forEach(function (row, i) {
+    var y = y0 + i * gap, x1 = X(row[1]), x2 = X(row[2]), lab = row[0] + ' ' + fBi(row[2] - row[1]) + ' ms', inside = x2 - x1 > (nar ? 160 : 210);
+    o += '<rect class="' + row[3] + '" x="' + f1(x1) + '" y="' + (y - 10) + '" width="' + f1(Math.max(2, x2 - x1)) + '" height="20"/>';
+    var tx = inside ? x1 + 8 : x2 + 6, anc = 'start';
+    if (!inside && tx > L + pw - (nar ? 150 : 190)) { tx = x1 - 6; anc = 'end'; }
+    o += '<text class="sqc-lab' + (inside ? ' in' : '') + '" x="' + f1(tx) + '" y="' + (y + 5) + '" text-anchor="' + anc + '">' + lab + '</text>';
+  });
+  o += '<text class="bc-ax dim" x="' + f1(L) + '" y="' + (H - 8) + '">0</text><text class="bc-ax dim" x="' + f1(split) + '" y="' + (H - 8) + '" text-anchor="middle">' + fBi(m1) + ' ms · scale breaks</text>' +
+    '<text class="bc-ax dim" x="' + f1(L + pw) + '" y="' + (H - 8) + '" text-anchor="end">' + fBi(m2) + ' ms</text>';
+  return o + '</svg>';
+}
+function seqOutB(b) {
+  var r = seqTimes(b), rd = seqRead(b);
+  var o = '<div class="bench-read">' + bigRead('Dead time (441-17-44)', fBi(r.dead), 'ms', 'from final arc extinction in all poles to the first current again in any pole') +
+    '<div class="read-side"><span class="read-l">Opening time</span><span class="read-t">' + fBi(r.opening) + ' ms</span>' +
+    '<span class="read-l gap">Break-time</span><span class="read-t">' + fBi(r.brk) + ' ms</span></div></div>';
+  o += '<div class="bench-chart">' + seqChart(b, r) + '</div><p class="chart-note">Milliseconds after the opening command: an illustration with assumed instants. The time scale breaks where the dashed line is.</p>';
+  o += '<div class="tbl kv wrap"><table><caption>The same opening, four times, each named by its instants</caption><tbody>' + kvRows([
+    ['Opening time (441-17-36)', fBi(r.opening) + ' ms: from the command to the arcing contacts apart in all poles'],
+    ['Arcing time of the three poles (441-17-38)', fBi(r.arcing) + ' ms: from the first arc, when the first pole separates (assumed), to final arc extinction in all poles'],
+    ['Break-time (441-17-39)', fBi(r.brk) + ' ms: from the beginning of the opening time (the command) to the end of the arcing time'],
+    ['Dead time (441-17-44)', fBi(r.dead) + ' ms' + (rd.t === 0.3 ? ': not the same thing as t = 0.3 s, which 5.104 calls a time parameter' : '')]
+  ]) + '</tbody></table></div>';
+  if (r.fixed) o += '<p class="chart-note">An instant was set earlier than the one before it. The order of the instants is fixed, so the bench moved it up to the instant before it.</p>';
+  return o;
+}
+function bSeq(data, b, ctx, page) {
+  var s = ctx.bench || benchDefaults();
+  function part(n, title, small, controls, id, out) {
+    return '<div class="tool-part"><h3><b>' + n + '</b>' + title + (small ? ' <small>' + small + '</small>' : '') + '</h3><div class="tool-grid"><form class="controls" autocomplete="off">' + controls +
+      '</form><div class="tool-out" id="' + id + '" aria-live="polite">' + out + '</div></div></div>';
+  }
+  var times = function (key) { return BENCH_PICK[key].map(function (v) { return [v, seqT(v)]; }); };
+  return '<section class="sec tight"><div class="wrap">' + toolCrumbs(data, b, page) + '<div class="tool" id="tool-seq">' + toolHead(data, b, ctx, 'IEC 62271-100', page) +
+    part(1, 'Read a rated operating sequence', '5.104',
+      '<div><span class="ctl-l">t, between O and the first CO</span>' + benchPick(s, 'ot', times('ot'), 'n3 txt') + '</div>' +
+      '<div><span class="ctl-l">t′, between the two CO</span>' + benchPick(s, 'ou', times('ou'), 'n3 txt') + '</div>' +
+      '<div><span class="ctl-l">Frequency</span>' + benchPick(s, 'of', [['50', '50 Hz'], ['60', '60 Hz']], 'n2 txt') + '</div>', 'seq-out-a', seqOutA(s)) +
+    part(2, 'The instants inside the pause', 'IEC 60050-441, an illustration with assumed instants',
+      benchSlider(s, 'oa', 'Arcing contacts apart, first pole') + benchSlider(s, 'ob', 'Arcing contacts apart, all poles') +
+      benchSlider(s, 'oc', 'Final arc extinction, all poles') + benchSlider(s, 'od', 'Current again, first pole') + benchReset('seq'), 'seq-out-b', seqOutB(s)) +
+    listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+BENCH_OUTS.seq = [['seq-out-a', seqOutA], ['seq-out-b', seqOutB]];
+
+/* The starting text of the tool. It is content, so the owner can change it. */
+BENCH_TEXT.seq = {
+  eyebrow: 'IEC 62271-100:2021+AMD1:2024 · 5.104 · IEC 60050-441',
+  title: 'Reading O – 0.3 s – CO – 3 min – CO',
+  text: 'Choose t and t′ and see which case of 5.104 the sequence is, with its operations and cycles. Then set the instants of one opening and the reclose, and see the opening time, arcing time, break-time and dead time, each named by its own instants.',
+  notes: [
+    'IEC 62271-100:2021 with Amendment 1:2024, 5.104 (its whole text replaced by the amendment): the rated operating sequence is O – t – CO – t′ – CO. O is an opening operation; CO is a close-open operating cycle with the shortest possible close-open time, such that the circuit-breaker reaches the fully closed and latched position before it opens.',
+    '5.104 lists three cases: for auto-reclosing, t = 3 min and t′ = 3 min, and other values may be used for both, for example 15 s or 1 min; for rapid auto-reclosing, t = 0.3 s and t′ = 3 min, with other values for t′, for example 15 s or 1 min; not for auto-reclosing, t and t′ above 3 min, specified by the manufacturer. It calls t and t′ time parameters and does not use the words dead time.',
+    'IEC 60050-441: an operating cycle goes from one position to the other and back, so each CO counts as two operations (441-16-02); opening time ends when the arcing contacts have separated in all poles (441-17-36); the arcing time of a multipole device runs from the first initiation of an arc to final arc extinction in all poles (441-17-38); break-time runs from the beginning of the opening time to the end of the arcing time (441-17-39); dead time runs from final arc extinction in all poles to the first re-establishment of current in any pole (441-17-44).',
+    'IEC 60050-448 has its own words for the same pause: the dead time of the line or phase, the autoreclose open time (which includes the arcing and pre-arcing time) and the autoreclose interruption time; on a radially fed line the three are equal.',
+    'Part 2 is an illustration, not values of a standard: the instants are assumed (26 ms, 27.5 ms, 36 ms and 330 ms after the opening command), and the bench takes the first arc to start when the first pole\'s arcing contacts separate. Arithmetic: 0.3 s is 15 cycles at 50 Hz and 18 at 60 Hz; 3 min is 600 × 0.3 s.',
+    'Not here, because it was not read: how the type tests and the site tests use the rated operating sequence, where it is marked, and why 0.3 s or 3 min were chosen.'
   ]
 };
 
@@ -5201,7 +5351,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     buildDocument: buildDocument, normalize: normalize, validate: validate, fnv: fnv, parseRoute: parseRoute, renderShell: renderShell,
     parseRef: parseRef, refIndex: refIndex, parseChapters: parseChapters, chaptersText: chaptersText, opTime: opTime, tolMult: tolMult,
-    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
+    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
     toolPages: toolPages, toolEpisode: toolEpisode, toolOfVideo: toolOfVideo, toolHref: toolHref, TOOL_KINDS: TOOL_KINDS, TOOL_EP: TOOL_EP, SHARE_TO: SHARE_TO,
     parseSymbol: parseSymbol, parseTime: parseTime, fmtTime: fmtTime, slugify: slugify, siteStats: siteStats, filterVideos: filterVideos,
     libraryVideos: libraryVideos, newBlock: newBlock, BLOCKS: BLOCKS, fill: fill, hrefOf: hrefOf, accentVars: accentVars,
