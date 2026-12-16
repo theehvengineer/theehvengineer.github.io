@@ -157,12 +157,12 @@ function bayGlyph(cls) {
    Schema 2: the site is a list of pages, each page a list of sections ("blocks").
    Everything a visitor reads lives in this data, so the Studio can change all of it. */
 var AREA_COLORS = { blue: 'var(--blue)', orange: 'var(--orange)', green: 'var(--green)', yellow: 'var(--yellow)', red: 'var(--red)' };
-var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq'];
+var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq', 'vlf'];
 var MOTIF_NAMES = {
   bay: 'Feeder bay (general)', curve: 'Inverse-time curves', clock: 'Clock number', knee: 'Excitation curve',
   spike: 'Voltage spikes', plate: 'CT nameplate', ramp: 'Voltage along a cable', links: 'Link box',
   diff: 'Differential zone', polarity: 'CT polarity', gis: 'GIS enclosure', charge: 'Cable capacitance and shunt reactor',
-  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence'
+  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence', vlf: 'Very low frequency wave'
 };
 /* Interface wording. Each can be changed under Studio, Site, Wording. */
 var LABELS = {
@@ -264,14 +264,15 @@ var BLOCKS = {
   trip: { name: 'Tool: trip coil voltage', about: 'The voltage limits of the releases of a switching device, and why they are measured at the terminals (IEC 62271-1).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   tov: { name: 'Tool: surge arrester Ur and Uc', about: 'The nameplate, the operating duty test and an overvoltage against Uc and Ur of a metal-oxide surge arrester (IEC 60099-4).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   seq: { name: 'Tool: operating sequence', about: 'The rated operating sequence of a circuit-breaker and the instants inside it (IEC 62271-100, IEC 60050-441).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  vlf: { name: 'Tool: VLF cable test', about: 'The three a.c. tests after installation of an MV cable, the very low frequency wave and the charging current (IEC 60502-2, IEC 60060-3).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   tools: { name: 'Bench index', about: 'One card for every interactive tool on the site, with a link to its page.', f: { eyebrow: 's', title: 's' } },
   standards: { name: 'Standards index', about: 'Every document the videos cite, with the episodes that cite it.', f: { note: 's' } }
 };
-var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'tools'];
+var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'tools'];
 /* The interactive tools. Each one is a kind of section. The episode it belongs to and the drawing on its card are fixed here. */
-var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq'];
-var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25 };
-var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq' };
+var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf'];
+var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25, vlf: 26 };
+var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq', vlf: 'vlf' };
 function normButtons(x, strict) {
   var out = arr(x).map(function (b) { b = obj(b); return { label: str(b.label), to: str(b.to).trim(), pri: !!b.pri }; });
   return strict ? out.filter(function (b) { return b.label.trim(); }) : out;
@@ -356,6 +357,7 @@ function newBlock(type) {
     trip: clone(BENCH_TEXT.trip),
     tov: clone(BENCH_TEXT.tov),
     seq: clone(BENCH_TEXT.seq),
+    vlf: clone(BENCH_TEXT.vlf),
     tools: { eyebrow: '', title: '' },
     standards: { note: '' }
   }[type] || {};
@@ -878,7 +880,19 @@ function artSeq() {
     '<text class="m-t" x="233" y="144" text-anchor="middle">t′</text>' +
     '<text class="m-t" x="170" y="40" text-anchor="middle">O</text><text class="m-t" x="200" y="40" text-anchor="middle">CO</text><text class="m-t" x="266" y="40" text-anchor="middle">CO</text>';
 }
-var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq };
+/* One slow cycle in yellow over the many cycles of a power-frequency voltage on the same time axis: 0.1 Hz against 50 Hz (a sketch: the real
+   ratio is 500 cycles to one). */
+function artVlf() {
+  var fast = [], slow = [], i;
+  for (i = 0; i <= 288; i++) fast.push(f1(156 + i / 2) + ',' + f1(84 - 18 * Math.sin(i / 288 * 2 * Math.PI * 12)));
+  for (i = 0; i <= 72; i++) slow.push((156 + i * 2) + ',' + f1(84 - 46 * Math.sin(i / 72 * 2 * Math.PI)));
+  return '<path class="m-f" d="M156 22V146M156 84H300"/>' +
+    '<polyline class="m-l" style="stroke-width:1.2" points="' + fast.join(' ') + '"/>' +
+    '<polyline class="m-y" points="' + slow.join(' ') + '"/>' +
+    '<text class="m-t m-ty" x="300" y="36" text-anchor="end">0.1 Hz</text>' +
+    '<text class="m-t" x="164" y="142">50 Hz</text>';
+}
+var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq, vlf: artVlf };
 function motifArt(name) { return (ART[name] || artBay)(); }
 
 /* ---------- the home page drawing: the three areas as feeder bays on a 380 kV busbar ---------- */
@@ -1332,7 +1346,7 @@ var RENDER = {
   curve: function (data, b, ctx, page) { return bCurve(data, b, ctx, page); }, clock: function (data, b, ctx, page) { return bClock(data, b, ctx, page); },
   charge: function (data, b, ctx, page) { return bCharge(data, b, ctx, page); }, pd: function (data, b, ctx, page) { return bPd(data, b, ctx, page); },
   plate: function (data, b, ctx, page) { return bPlate(data, b, ctx, page); }, sheath: function (data, b, ctx, page) { return bSheath(data, b, ctx, page); },
-  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); },
+  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); }, vlf: function (data, b, ctx, page) { return bVlf(data, b, ctx, page); },
   tools: function (data, b, ctx, page) { return bTools(data, b, ctx, page); }
 };
 /* The bar the owner sees on each section in edit mode. */
@@ -3438,6 +3452,255 @@ BENCH_TEXT.trip = {
   ]
 };
 
+/* ---------- the bench for episode 26: the VLF test of an MV cable ----------
+   Read on 16 December 2026 (the Day 26 fact-check table in the Week 4 document):
+   IEC 60502-2:2014 (edition 3.0), 4.1: U0/U (Um) = 3,6/6 (7,2), 6/10 (12), 8,7/15 (17,5), 12/20 (24) and 18/30 (36) kV. 3.2.4 and 20.1:
+   tests after installation, made to demonstrate the integrity of the cable and its accessories as installed; a test on the insulation
+   if required. 20.3.1 (the 2014 text): by agreement between the purchaser and the contractor, an a.c. voltage test in accordance with
+   IEC 60060-3 and with item a), b) or c): a) 15 min with the phase-to-phase voltage U, at 20 Hz to 300 Hz, between the conductor and the
+   metal screen/sheath; b) 24 h with the normal rated voltage U0 of the system; c) 15 min with the RMS rated voltage value of 3 U0 at
+   0,1 Hz, between the conductor and the metal screen/sheath. NOTE 1: tan δ and/or partial discharge may be monitored. NOTE 2: for
+   installations which have been in use, lower voltages and/or shorter durations, negotiated.
+   20.3.2 (the 2014 text): as an alternative, a d.c. test voltage of 4 U0 for 15 min; a d.c. test may endanger the insulation system
+   under test; where possible an a.c. test should be used. Edition 3.1 (Amendment 1:2024): the contents retitle 20.3 "AC voltage test of
+   the insulation" and no longer list 20.3.1 and 20.3.2. The amended wording was not read, so the options here are the 2014 text.
+   IEC 60060-3:2006: clause 1, note 1 (the different voltage waveforms do not necessarily provide equal stress on the test object);
+   9.2.1 VLF voltage: a wave shape between rectangular and sinusoidal; 9.2.2 the value of the test voltage is the peak value, unless the
+   technical committee requires the r.m.s. value; 9.2.4 r.m.s. = peak/√2 for a pure sinusoid, = peak for a pure rectangular wave;
+   9.3.1 0,01 Hz to 1 Hz; sinusoidal: peak/r.m.s. = √2 within ±15 % (if not within √2 ± 5 %, the positive and negative peaks differ by
+   no more than 2 %); rectangular: 1,0 ± 5 %; 9.3.2 the measured value within ±5 % of the specified value; 9.4.2; 9.4.5; 9.6.
+   Not from a standard, and said so on the page: the wave of part 2 (a flat top joined by sine-shaped polarity changes), the capacitance
+   of part 3 with I = 2π f C U, and all arithmetic (cycles, peaks, currents). Nothing here says that two of the tests are equivalent. */
+
+var VLF_CABLES = { '3.6': [3.6, 6, 7.2], '6': [6, 10, 12], '8.7': [8.7, 15, 17.5], '12': [12, 20, 24], '18': [18, 30, 36] };
+BENCH_PICK.vc = ['3.6', '6', '8.7', '12', '18']; BENCH_START.vc = '12';
+BENCH_PICK.vn = ['50', '60']; BENCH_START.vn = '50';
+BENCH_PICK.vw = ['0.01', '0.05', '0.1', '0.5', '1']; BENCH_START.vw = '0.1';
+BENCH_NUM.vf = [20, 300, 1, 50]; BENCH_NUM.vs = [0, 100, 1, 100]; BENCH_NUM.vm = [90, 110, 0.5, 100];
+BENCH_NUM.vk = [0.05, 0.8, 0.01, 0.25]; BENCH_NUM.vl = [0.1, 30, 0.1, 5];
+TOOL_KEYS.vlf = ['vc', 'vf', 'vn', 'vw', 'vs', 'vm', 'vk', 'vl'];
+BENCH_SHOW.vf = function (b) { return b.vf + ' Hz'; };
+BENCH_SHOW.vs = function (b) { return b.vs >= 100 ? 'pure sine' : b.vs <= 0 ? 'pure rectangle' : b.vs + ' %'; };
+BENCH_SHOW.vm = function (b) { return tidy(b.vm) + ' %'; };
+BENCH_SHOW.vk = function (b) { return num(b.vk, 2) + ' µF/km'; };
+BENCH_SHOW.vl = function (b) { return tidy(b.vl) + ' km'; };
+var VLF_U0 = 'U<tspan baseline-shift="sub" font-size="70%">0</tspan>';
+/* a current and a power with the unit that suits their size */
+function vlfCur(a) { var x = Math.abs(a); return x >= 1000 ? [fBi(x / 1000), 'kA'] : x >= 1 ? [fBi(x), 'A'] : x >= 0.001 ? [fBi(x * 1000), 'mA'] : [fBi(x * 1e6), 'µA']; }
+function vlfAmp(a) { var p = vlfCur(a); return p[0] + ' ' + p[1]; }
+function vlfPow(va) { var x = Math.abs(va); return x >= 1e6 ? fBi(x / 1e6) + ' MVA' : x >= 1000 ? fBi(x / 1000) + ' kVA' : fBi(x) + ' VA'; }
+function vlfTimes(x) { return x >= 1000 ? fNum(x) : fBi(x); }
+
+/* part 1: the three a.c. options of 20.3.1 and the d.c. alternative of 20.3.2 (the 2014 text) for one cable of 4.1. The cycles are arithmetic. */
+function vlfOptions(b) {
+  var c = VLF_CABLES[b.vc] || VLF_CABLES['12'], fa = +b.vf, fn = parseFloat(b.vn);
+  return {
+    u0: c[0], u: c[1], um: c[2], name: tidy(c[0]) + '/' + tidy(c[1]) + ' (' + tidy(c[2]) + ')',
+    a: { kv: c[1], f: fa, cycles: fa * 900 }, b: { kv: c[0], f: fn, cycles: fn * 86400 },
+    c: { kv: 3 * c[0], f: 0.1, cycles: 90 }, dc: { kv: 4 * c[0] }
+  };
+}
+/* part 2: the wave, an illustration. A flat top joined by sine-shaped polarity changes that take the share x of the cycle: x = 1 is a
+   pure sine, x = 0 a pure rectangle. Its r.m.s. value is peak × √(1 − x/2), so peak ÷ r.m.s. runs from 1 to √2. */
+function vlfRatio(x) { return 1 / Math.sqrt(1 - x / 2); }
+function vlfAt(x, th) {
+  var k = Math.floor(th / Math.PI + 1e-12), s = k % 2 === 0 ? 1 : -1, p = th - k * Math.PI, a = x * Math.PI / 2;
+  if (a <= 0) return s;
+  if (p < a) return s * Math.sin(p / x);
+  if (p > Math.PI - a) return s * Math.sin((Math.PI - p) / x);
+  return s;
+}
+function vlfWave(b) {
+  var o = vlfOptions(b), x = b.vs / 100, ratio = vlfRatio(x), rms = o.c.kv, f = parseFloat(b.vw), R2 = Math.SQRT2, e = 1e-9;
+  return {
+    x: x, ratio: ratio, rms: rms, peak: rms * ratio, peakSine: rms * R2, peakRect: rms, f: f, T: 1 / f, cycles: f * 900, named: f === 0.1,
+    sinLo: R2 * 0.85, sinHi: R2 * 1.15, s5Lo: R2 * 0.95, s5Hi: R2 * 1.05,
+    inSin: ratio >= R2 * 0.85 - e && ratio <= R2 * 1.15 + e, in5: ratio >= R2 * 0.95 - e && ratio <= R2 * 1.05 + e, inRect: ratio >= 0.95 - e && ratio <= 1.05 + e,
+    lo: rms * 0.95, hi: rms * 1.05, meas: rms * b.vm / 100, okMeas: Math.abs(b.vm - 100) <= 5 + e
+  };
+}
+/* part 3: the cable as a capacitor, physics with an assumed capacitance: I = 2π f C U for a sinusoidal voltage, S = U × I */
+function vlfCap(b) {
+  var o = vlfOptions(b), f = parseFloat(b.vw), uF = b.vk * b.vl, C = uF * 1e-6;
+  function I(fr, kv) { return 2 * Math.PI * fr * C * kv * 1000; }
+  var ia = I(o.a.f, o.a.kv), ib = I(o.b.f, o.b.kv), ic = I(f, o.c.kv), ix = I(o.a.f, o.c.kv);
+  return { uF: uF, C: C, I: I, ia: ia, sa: ia * o.a.kv * 1000, ib: ib, ic: ic, sc: ic * o.c.kv * 1000, ix: ix, sx: ix * o.c.kv * 1000, fr: o.a.f / f, ir: ia / ic };
+}
+function vlfCalc(b) { return { opt: vlfOptions(b), wave: vlfWave(b), cap: vlfCap(b) }; }
+
+function vlfBars(b, o) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 262 : 270, L = nar ? 6 : 16, R = nar ? 6 : 16, T = 32, B = 76, pw = W - L - R, ph = H - T - B;
+  var cols = [
+    ['a) U', o.a.kv, '15 min', tidy(o.a.f) + ' Hz', 'vb-ac'],
+    ['b) ' + VLF_U0, o.b.kv, '24 h', nar ? 'system' : 'from the system', 'vb-ac'],
+    ['c) 3 ' + VLF_U0, o.c.kv, '15 min', '0.1 Hz', 'vb-vlf'],
+    ['d.c. 4 ' + VLF_U0, o.dc.kv, '15 min', nar ? '2014 text' : '2014 text only', 'vb-dc']
+  ];
+  var top = o.dc.kv * 1.08, cw = pw / 4, bw = Math.min(cw * 0.56, 92), base = T + ph;
+  var out = '<svg class="bc cp vb' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The test voltages of the three a.c. options and of the d.c. alternative of the 2014 text, as bars in kilovolts: a) ' +
+    fBi(o.a.kv) + ' kV for 15 minutes, b) ' + fBi(o.b.kv) + ' kV for 24 hours, c) ' + fBi(o.c.kv) + ' kV r.m.s. at 0.1 Hz for 15 minutes, d.c. ' + fBi(o.dc.kv) + ' kV for 15 minutes.">';
+  out += '<path class="bc-grid" d="M' + L + ' ' + base + 'H' + (L + pw) + '"/>';
+  cols.forEach(function (c, i) {
+    var cx = L + cw * (i + 0.5), h = c[1] / top * ph, y = base - h;
+    out += '<rect class="' + c[4] + '" x="' + f1(cx - bw / 2) + '" y="' + f1(y) + '" width="' + f1(bw) + '" height="' + f1(h) + '"/>';
+    out += '<text class="vb-v" x="' + f1(cx) + '" y="' + f1(y - 9) + '" text-anchor="middle">' + fBi(c[1]) + ' kV</text>';
+    out += '<text class="bc-ax vb-n" x="' + f1(cx) + '" y="' + (base + 20) + '" text-anchor="middle">' + c[0] + '</text>' +
+      '<text class="bc-ax dim" x="' + f1(cx) + '" y="' + (base + 40) + '" text-anchor="middle">' + c[2] + '</text>' +
+      '<text class="bc-ax dim" x="' + f1(cx) + '" y="' + (base + 58) + '" text-anchor="middle">' + c[3] + '</text>';
+  });
+  return out + '</svg>';
+}
+function vlfOutA(b) {
+  var o = vlfOptions(b), kV = ' ' + sy('kV');
+  var out = '<div class="bench-read">' + bigRead('Option c): 15 min at 3 U<sub>0</sub>, 0.1 ' + sy('Hz'), fBi(o.c.kv), 'kV r.m.s.', '3 × ' + tidy(o.u0) + ' kV, on a ' + o.name + ' kV cable · 90 cycles of 10 s') +
+    '<div class="read-side"><span class="read-l">Option a): 15 min at U</span><span class="read-t">' + fBi(o.a.kv) + ' kV <small>(at 20 Hz to 300 Hz)</small></span>' +
+    '<span class="read-l gap">Option b): 24 h at U<sub>0</sub></span><span class="read-t">' + fBi(o.b.kv) + ' kV <small>(from the system)</small></span></div></div>';
+  out += '<div class="bench-chart">' + vlfBars(b, o) + '</div>' + chartKey([['key-sel', 'Option c), very low frequency'], ['key-other', 'Options a) and b)'], ['key-dc', 'Direct voltage: the 2014 text only']]);
+  out += '<p class="chart-note">One scale of kilovolts, but not one stress: the different voltage waveforms do not necessarily stress the test object equally (IEC 60060-3, clause 1, note 1).</p>';
+  out += '<div class="tbl kv wrap"><table><caption>IEC 60502-2:2014, 20.3, the 2014 text, for a ' + o.name + kV + ' cable</caption><tbody>' + kvRows([
+    ['The cable (4.1): U<sub>0</sub>/U (U<sub>m</sub>)', o.name + ' kV'],
+    ['a) 15 min at U, 20 Hz to 300 Hz', fBi(o.a.kv) + ' kV · ' + fNum(o.a.cycles) + ' cycles at ' + tidy(o.a.f) + ' Hz'],
+    ['b) 24 h at U<sub>0</sub>, from the system', fBi(o.b.kv) + ' kV · ' + fNum(o.b.cycles) + ' cycles at ' + b.vn + ' Hz'],
+    ['c) 15 min at 3 U<sub>0</sub> r.m.s., 0.1 Hz', fBi(o.c.kv) + ' kV r.m.s. · 90 cycles'],
+    ['Direct voltage: 15 min at 4 U<sub>0</sub> (20.3.2)', fBi(o.dc.kv) + ' kV · the 2014 text only']
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>The voltages (4.1):</b> U<sub>0</sub> is the voltage between conductor and earth or metal screen, U the voltage between conductors, U<sub>m</sub> the maximum value of the highest system voltage for which the equipment may be used. Tests a) and c) are applied between the conductor and the metal screen or sheath; b) is the normal rated voltage of the system. The cycles are arithmetic.</p>';
+  out += '<p class="fine"><b>Direct voltage:</b> the 2014 text allows it as an alternative, and warns that a d.c. test may endanger the insulation and that an a.c. test should be used where possible. <b>Edition 3.1 (Amendment 1:2024):</b> its contents retitle 20.3 “AC voltage test of the insulation” and list no d.c. subclause. The amended wording was not read, so the options here are the 2014 text.</p>';
+  return out;
+}
+function vlfStep(top) {
+  var steps = [1, 2, 2.5, 5, 10, 20, 25, 50, 100, 200, 250], s = steps[0];
+  steps.forEach(function (v) { if (top / v >= 2) s = v; });
+  return s;
+}
+function vlfWaveChart(b, w) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 262 : 280, L = nar ? 46 : 58, T = nar ? 30 : 24, B = 44, R = nar ? 10 : 18, pw = W - L - R, ph = H - T - B;
+  var top = w.peakSine * 1.3, mid = T + ph / 2, span = 2 * w.T, step = vlfStep(top), v, k, j, pts = [], a = w.x * Math.PI / 2;
+  function X(t) { return L + t / span * pw; }
+  function Y(kv) { return mid - kv / top * ph / 2; }
+  var out = '<svg class="bc cp vw' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Two cycles of the test voltage at ' + b.vw + ' Hz: ' + fBi(w.rms) +
+    ' kV r.m.s., peak ' + fBi(w.peak) + ' kV. An illustration of the wave shape.">';
+  for (v = step; v < top; v += step) {
+    out += '<path class="bc-grid" d="M' + L + ' ' + f1(Y(v)) + 'H' + (L + pw) + 'M' + L + ' ' + f1(Y(-v)) + 'H' + (L + pw) + '"/>' +
+      '<text class="bc-ax" x="' + (L - 8) + '" y="' + f1(Y(v) + 4) + '" text-anchor="end">' + tidy(v) + '</text><text class="bc-ax" x="' + (L - 8) + '" y="' + f1(Y(-v) + 4) + '" text-anchor="end">−' + tidy(v) + '</text>';
+  }
+  out += '<path class="vw-zero" d="M' + L + ' ' + f1(mid) + 'H' + (L + pw) + '"/><text class="bc-ax" x="' + (L - 8) + '" y="' + f1(mid + 4) + '" text-anchor="end">0</text>';
+  for (k = 0; k <= 4; k++) {
+    out += '<path class="bc-grid" d="M' + f1(X(k * w.T / 2)) + ' ' + T + 'V' + (T + ph) + '"/><text class="bc-ax" x="' + f1(X(k * w.T / 2)) + '" y="' + (T + ph + 17) + '" text-anchor="' + (k === 4 ? 'end' : k === 0 ? 'start' : 'middle') + '">' + tidy(k * w.T / 2) + '</text>';
+  }
+  /* the wave over two cycles: four half-cycles, each a rise, a flat top and a fall */
+  for (k = 0; k < 4; k++) {
+    var th0 = k * Math.PI, sg = k % 2 === 0 ? 1 : -1;
+    if (a <= 0) { pts.push([th0, k === 0 ? 0 : -sg], [th0, sg], [th0 + Math.PI, sg]); continue; }
+    for (j = 0; j <= 18; j++) pts.push([th0 + a * j / 18, sg * Math.sin(Math.PI / 2 * j / 18)]);
+    for (j = 0; j <= 18; j++) pts.push([th0 + Math.PI - a + a * j / 18, sg * Math.cos(Math.PI / 2 * j / 18)]);
+  }
+  if (a <= 0) pts.push([4 * Math.PI, 0]);
+  out += '<path class="vw-pk" d="M' + L + ' ' + f1(Y(w.peak)) + 'H' + (L + pw) + '"/><path class="vw-rms" d="M' + L + ' ' + f1(Y(w.rms)) + 'H' + (L + pw) + '"/>';
+  out += '<polyline class="bc-sel vw-line" points="' + pts.map(function (p) { return f1(X(p[0] / (2 * Math.PI) * w.T)) + ',' + f1(Y(p[1] * w.peak)); }).join(' ') + '"/>';
+  /* on a narrow canvas the two values stand above the frame: beside their lines the wave would cross them */
+  out += nar ? '<text class="bc-ax vw-tr" x="' + L + '" y="' + (T - 8) + '">r.m.s. ' + fBi(w.rms) + ' kV</text><text class="bc-ax vw-tp" x="' + (L + pw) + '" y="' + (T - 8) + '" text-anchor="end">peak ' + fBi(w.peak) + ' kV</text>'
+    : '<text class="bc-ax vw-tp" x="' + (L + pw - 6) + '" y="' + f1(Y(w.peak) - 7) + '" text-anchor="end">peak ' + fBi(w.peak) + ' kV</text>' +
+      '<text class="bc-ax vw-tr" x="' + (L + pw - 6) + '" y="' + f1(Y(w.rms) + 17) + '" text-anchor="end">r.m.s. ' + fBi(w.rms) + ' kV</text>';
+  out += '<rect class="bc-frame" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '"/>';
+  out += '<text class="bc-ax dim" x="' + f1(L + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Time, s</text>' + (nar ? '' : '<text class="bc-ax dim" x="' + (L + 8) + '" y="' + (T + 16) + '">kV</text>');
+  return out + '</svg>';
+}
+function vlfOutB(b) {
+  var w = vlfWave(b), r3 = w.ratio.toFixed(3), kind = w.x >= 1 ? 'a pure sine: √2' : w.x <= 0 ? 'a pure rectangle' : w.inSin ? 'inside the sinusoidal band of 9.3.1' : w.inRect ? 'inside the rectangular band of 9.3.1' : 'between the two bands of 9.3.1';
+  var band = fBi(w.lo) + ' kV to ' + fBi(w.hi) + ' kV';
+  var out = '<div class="bench-read">' + bigRead('Peak of ' + fBi(w.rms) + ' ' + sy('kV') + ' r.m.s. on this wave', fBi(w.peak), 'kV', 'peak ÷ r.m.s. = ' + r3 + ' · ' + kind) +
+    '<div class="read-side"><span class="read-l">One cycle at ' + b.vw + ' ' + sy('Hz') + '</span><span class="read-t">' + tidy(w.T) + ' s</span>' +
+    '<span class="read-l gap">In 15 min</span><span class="read-t">' + fNum(w.cycles) + (w.cycles === 1 ? ' cycle' : ' cycles') + '</span></div></div>';
+  out += '<div class="bench-chart">' + vlfWaveChart(b, w) + '</div>' + chartKey([['key-sel', 'Test voltage, two cycles'], ['key-dc', 'Peak value'], ['key-fix', 'R.m.s. value, 3 U<sub>0</sub>']]);
+  out += '<p class="chart-note">The wave is an illustration, not a figure of the standard: a flat top joined by smooth polarity changes. At 100 % it is a pure sine, at 0 % a pure rectangle.</p>';
+  out += '<div class="tbl kv wrap"><table><caption>IEC 60060-3:2006, clause 9, for 3 U<sub>0</sub> = ' + fBi(w.rms) + ' ' + sy('kV') + ' r.m.s.</caption><tbody>' + kvRows([
+    ['On a pure sine (9.2.4)', fBi(w.rms) + ' × √2 = ' + fBi(w.peakSine) + ' kV peak'],
+    ['On a pure rectangle (9.2.4)', fBi(w.peakRect) + ' kV peak'],
+    ['This wave: peak ÷ r.m.s.', r3],
+    ['Sinusoidal (9.3.1): √2 within ±15 %', '1.202 to 1.626 · ' + (w.inSin ? 'inside' : 'outside')],
+    ['Rectangular (9.3.1): 1.0 ± 5 %', '0.95 to 1.05 · ' + (w.inRect ? 'inside' : 'outside')],
+    ['Frequency (9.3.1): 0.01 Hz to 1 Hz', b.vw + ' Hz · ' + (w.named ? 'as 20.3.1 c)' : '20.3.1 c) names 0.1 Hz')],
+    ['Measured value (9.3.2): within ±5 %', fBi(w.meas) + ' kV · ' + (w.okMeas ? 'inside ' + band : '<span class="warn">outside ' + band + '</span>')]
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>Peak, or r.m.s.?</b> IEC 60060-3 takes the value of a VLF test voltage as its peak, unless the technical committee requires the r.m.s. value (9.2.2). IEC 60502-2 asks for r.m.s., so the peak depends on the wave shape.' +
+    (w.inSin && !w.in5 ? ' <b>Outside √2 ± 5 %</b> (1.344 to 1.485): the positive and negative peaks may then differ by no more than 2 % (9.3.1).' : '') + '</p>';
+  return out;
+}
+function vlfTick(e) { return e >= 3 ? tidy(Math.pow(10, e - 3)) + ' kA' : e >= 0 ? tidy(Math.pow(10, e)) + ' A' : e >= -3 ? tidy(Math.pow(10, e + 3)) + ' mA' : tidy(Math.pow(10, e + 6)) + ' µA'; }
+function vlfChart(b, o, c) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 310 : 340, L = nar ? 58 : 70, T = 16, B = 44, R = nar ? 12 : 22, pw = W - L - R, ph = H - T - B;
+  var la = -2, lb = 3, f = parseFloat(b.vw), e, lg = function (x) { return Math.log(x) / Math.LN10; };
+  var ya = Math.floor(lg(c.I(0.01, Math.min(o.a.kv, o.c.kv))) + 1e-9), yb = Math.ceil(lg(c.I(1000, Math.max(o.a.kv, o.c.kv))) - 1e-9);
+  function X(fr) { return L + (lg(fr) - la) / (lb - la) * pw; }
+  function Y(i) { return T + (yb - lg(i)) / (yb - ya) * ph; }
+  function line(kv, cls) { return '<path class="' + cls + '" d="M' + f1(X(0.01)) + ' ' + f1(Y(c.I(0.01, kv))) + 'L' + f1(X(1000)) + ' ' + f1(Y(c.I(1000, kv))) + '"/>'; }
+  var out = '<svg class="bc cp vl' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Charging current against frequency on logarithmic axes, for the voltage of option a) and for 3 U0. Option c) at ' + b.vw +
+    ' Hz draws ' + vlfAmp(c.ic) + '; option a) at ' + tidy(o.a.f) + ' Hz draws ' + vlfAmp(c.ia) + '.">';
+  out += '<rect class="vl-vlf" x="' + f1(X(0.01)) + '" y="' + T + '" width="' + f1(X(1) - X(0.01)) + '" height="' + ph + '"/><rect class="vl-ac" x="' + f1(X(20)) + '" y="' + T + '" width="' + f1(X(300) - X(20)) + '" height="' + ph + '"/>';
+  for (e = ya; e <= yb; e++) out += '<path class="bc-grid" d="M' + L + ' ' + f1(Y(Math.pow(10, e))) + 'H' + (L + pw) + '"/><text class="bc-ax" x="' + (L - 8) + '" y="' + f1(Y(Math.pow(10, e)) + 4) + '" text-anchor="end">' + vlfTick(e) + '</text>';
+  for (e = la; e <= lb; e++) out += '<path class="bc-grid" d="M' + f1(X(Math.pow(10, e))) + ' ' + T + 'V' + (T + ph) + '"/><text class="bc-ax" x="' + f1(X(Math.pow(10, e))) + '" y="' + (T + ph + 17) + '" text-anchor="' + (e === lb ? 'end' : e === la ? 'start' : 'middle') + '">' + (e < 0 ? Math.pow(10, e).toFixed(-e) : String(Math.pow(10, e))) + '</text>';
+  out += line(o.a.kv, 'bc-other') + line(o.c.kv, 'bc-sel');
+  var xa = X(o.a.f), ya2 = Y(c.ia), xc = X(f), yc = Y(c.ic);
+  out += '<circle class="vl-pa" cx="' + f1(xa) + '" cy="' + f1(ya2) + '" r="6"/><circle class="bc-dot" cx="' + f1(xc) + '" cy="' + f1(yc) + '" r="6"/>';
+  out += '<text class="vl-t" x="' + f1(xa - 12) + '" y="' + f1(ya2 - 20) + '" text-anchor="end">a) ' + vlfAmp(c.ia) + '</text><text class="vl-t on" x="' + f1(xc + 13) + '" y="' + f1(yc + 21) + '">c) ' + vlfAmp(c.ic) + '</text>';
+  out += '<rect class="bc-frame" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '"/>';
+  out += '<text class="bc-ax dim" x="' + f1(L + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Frequency, Hz (log scale)</text>';
+  return out + '</svg>';
+}
+function vlfOutC(b) {
+  var o = vlfOptions(b), c = vlfCap(b), ic = vlfCur(c.ic), kV = ' ' + sy('kV'), Hz = ' ' + sy('Hz');
+  var out = '<div class="bench-read">' + bigRead('Option c): charging current at ' + fBi(o.c.kv) + kV + ', ' + b.vw + Hz, ic[0], ic[1], 'on ' + fBi(c.uF) + ' µF · ' + vlfPow(c.sc) + ' from the test source') +
+    '<div class="read-side"><span class="read-l">Option a): ' + fBi(o.a.kv) + kV + ', ' + tidy(o.a.f) + Hz + '</span><span class="read-t">' + vlfAmp(c.ia) + ' <small>(' + vlfPow(c.sa) + ')</small></span>' +
+    '<span class="read-l gap">Option a) against option c)</span><span class="read-t">' + vlfTimes(c.ir) + ' times the current</span></div></div>';
+  out += '<div class="bench-chart">' + vlfChart(b, o, c) + '</div>' + chartKey([['key-sel', 'At 3 U<sub>0</sub>, the voltage of option c)'], ['key-other', 'At U, the voltage of option a)'], ['key-band', '0.01 Hz to 1 Hz (IEC 60060-3, 9.3.1)'], ['key-test', '20 Hz to 300 Hz (option a)']]);
+  out += '<div class="tbl kv wrap"><table><caption>The cable as a capacitor: physics with an assumed capacitance, not text of a standard</caption><tbody>' + kvRows([
+    ['Capacitance of one core against its screen <small>(assumed)</small>', num(b.vk, 2) + ' µF/km × ' + tidy(b.vl) + ' km = ' + fBi(c.uF) + ' µF'],
+    ['a) ' + fBi(o.a.kv) + ' kV at ' + tidy(o.a.f) + ' Hz', vlfAmp(c.ia) + ' · ' + vlfPow(c.sa)],
+    ['b) ' + fBi(o.b.kv) + ' kV at ' + b.vn + ' Hz, from the system', vlfAmp(c.ib)],
+    ['c) ' + fBi(o.c.kv) + ' kV at ' + b.vw + ' Hz', vlfAmp(c.ic) + ' · ' + vlfPow(c.sc)],
+    ['The same ' + fBi(o.c.kv) + ' kV at ' + tidy(o.a.f) + ' Hz <small>(not an option of the standard)</small>', vlfAmp(c.ix) + ' · ' + vlfPow(c.sx)],
+    [tidy(o.a.f) + ' Hz against ' + b.vw + ' Hz, at equal voltage', vlfTimes(c.fr) + ' times the current']
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>Slow does not mean equal:</b> the different voltage waveforms do not necessarily stress the test object equally (IEC 60060-3, clause 1, note 1). Each current is I = 2π f C U for a sinusoidal voltage, and the power is U × I from the source: the current follows the frequency. The wave shape of part 2 is not used here.</p>';
+  return out;
+}
+function bVlf(data, b, ctx, page) {
+  var s = ctx.bench || benchDefaults();
+  function part(n, title, small, controls, id, out) {
+    return '<div class="tool-part"><h3><b>' + n + '</b>' + title + (small ? ' <small>' + small + '</small>' : '') + '</h3><div class="tool-grid"><form class="controls" autocomplete="off">' + controls +
+      '</form><div class="tool-out" id="' + id + '" aria-live="polite">' + out + '</div></div></div>';
+  }
+  return '<section class="sec tight"><div class="wrap">' + toolCrumbs(data, b, page) + '<div class="tool" id="tool-vlf">' + toolHead(data, b, ctx, 'IEC 60502-2', page) +
+    part(1, 'The three a.c. tests after installation', 'IEC 60502-2:2014, 20.3.1, the 2014 text',
+      '<div><span class="ctl-l">Cable, U<sub>0</sub>/U in ' + sy('kV') + ' (4.1)</span>' + benchPick(s, 'vc', [['3.6', '3.6/6'], ['6', '6/10'], ['8.7', '8.7/15'], ['12', '12/20'], ['18', '18/30']], 'n5 txt') + '</div>' +
+      benchSlider(s, 'vf', 'Frequency of the test voltage, option a)') +
+      '<div><span class="ctl-l">System frequency, option b)</span>' + benchPick(s, 'vn', [['50', '50 Hz'], ['60', '60 Hz']], 'n2 txt') + '</div>', 'vlf-out-a', vlfOutA(s)) +
+    part(2, 'Peak, or r.m.s.?', 'IEC 60060-3:2006, clause 9; the wave is an illustration',
+      '<div><span class="ctl-l">Frequency of the VLF voltage, ' + sy('Hz') + '</span>' + benchPick(s, 'vw', BENCH_PICK.vw.map(function (v) { return [v, v]; }), 'n5 txt') + '</div>' +
+      benchSlider(s, 'vs', 'Polarity changes, share of the cycle') + benchSlider(s, 'vm', 'Measured value, of the specified value'), 'vlf-out-b', vlfOutB(s)) +
+    part(3, 'Why so slow: the cable is a capacitor', 'physics with an assumed capacitance',
+      benchSlider(s, 'vk', 'Capacitance of one core, each kilometre') + benchSlider(s, 'vl', 'Length of the cable') + benchReset('vlf'), 'vlf-out-c', vlfOutC(s)) +
+    listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+BENCH_OUTS.vlf = [['vlf-out-a', vlfOutA], ['vlf-out-b', vlfOutB], ['vlf-out-c', vlfOutC]];
+
+/* The starting text of the tool. It is content, so the owner can change it. */
+BENCH_TEXT.vlf = {
+  eyebrow: 'IEC 60502-2:2014 · 20.3, the 2014 text · IEC 60060-3:2006 · clause 9',
+  title: 'The VLF cable test: 3 U0 at 0.1 Hz',
+  text: 'Pick the cable and see the three a.c. tests after installation side by side. Then shape the very low frequency wave and read its peak for the same r.m.s. value, and see what the cable draws from the test source at 0.1 Hz and at power frequency.',
+  notes: [
+    'IEC 60502-2:2014, 3.2.4 and 20.1: the electrical tests after installation are made to demonstrate the integrity of the cable and its accessories as installed. A d.c. test of the oversheath (20.2) is recommended and, if required, a test on the insulation (20.3).',
+    '20.3.1, the 2014 text (edition 3.0): by agreement between the purchaser and the contractor, an a.c. voltage test in accordance with IEC 60060-3 and with one of three items: a) 15 min with the phase-to-phase voltage U, at 20 Hz to 300 Hz, between the conductor and the metal screen or sheath; b) 24 h with the normal rated voltage U0 of the system; c) 15 min with the r.m.s. rated voltage value of 3 U0 at 0.1 Hz, between the conductor and the metal screen or sheath. Note 1: tan δ and/or partial discharge may be monitored during the test. Note 2: for installations which have been in use, lower voltages and/or shorter durations may be used, with values negotiated in view of the age, the environment, the history of breakdowns and the purpose of the test.',
+    '20.3.2, the 2014 text: as an alternative to the a.c. test, a d.c. test voltage equal to 4 U0 may be applied for 15 min; a d.c. test may endanger the insulation system under test, and where possible an a.c. test should be used. In edition 3.1 (Amendment 1:2024) the contents retitle 20.3 “AC voltage test of the insulation” and no longer list a d.c. subclause. The amended wording of 20.3 was not read, so this bench quotes the 2014 text and does not say whether any value changed.',
+    'IEC 60060-3:2006, clause 9: a VLF voltage is an alternating voltage of very low frequency with a wave shape between rectangular and sinusoidal (9.2.1), at 0.01 Hz to 1 Hz (9.3.1). The value of the test voltage is its peak value, unless the relevant technical committee requires the r.m.s. value (9.2.2); IEC 60502-2 asks for r.m.s. Sinusoidal: peak ÷ r.m.s. = √2 within ±15 %, and if it is not within √2 ± 5 % the positive and negative peaks may differ by no more than 2 %. Rectangular: peak ÷ r.m.s. = 1.0 ± 5 %, with the polarity changes controlled so that no transient overvoltages occur.',
+    'Also in clause 9: the measured test voltage stays within ±5 % of the specified value unless the technical committee specifies otherwise (9.3.2); the peak value is measured with an overall uncertainty of 5 % (9.4.2), with the converting device connected directly to the terminals of the test object (9.4.5); the test procedure is specified by the relevant technical committee (9.6).',
+    'Illustrations and arithmetic, not text of a standard: the wave of part 2 (a flat top joined by smooth, sine-shaped polarity changes); the capacitance of part 3 (the episode assumes 0.25 µF/km × 5 km = 1.25 µF) and the charging current of a sinusoidal voltage, I = 2π f C U. The start values are the episode\'s example, a 12/20 (24) kV cable: 3 × 12 = 36 kV r.m.s., a 50.9 kV peak on a pure sine; 15 min at 0.1 Hz is 90 cycles of 10 s; 7.85 A and 157 kVA for 20 kV at 50 Hz, 28.3 mA and 1.02 kVA for 36 kV at 0.1 Hz (28 mA and 1.0 kVA in the episode).',
+    'Not here, because it was not read or is not in these texts: the wording of 20.3 as amended in 2024; the test levels and times of IEEE Std 400.2-2024; why 3 U0 and why 15 min; any equivalence between 0.1 Hz and power frequency; criteria for tan δ or partial discharge at very low frequency. The bench compares numbers, not stress.'
+  ]
+};
+
 /* ---------- Studio: the owner's editing area ----------
    Every field writes into the draft copy of the content. "Publish changes" rebuilds the page
    from the draft and saves it as the new version of the site.
@@ -5351,7 +5614,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     buildDocument: buildDocument, normalize: normalize, validate: validate, fnv: fnv, parseRoute: parseRoute, renderShell: renderShell,
     parseRef: parseRef, refIndex: refIndex, parseChapters: parseChapters, chaptersText: chaptersText, opTime: opTime, tolMult: tolMult,
-    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
+    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, vlfCalc: vlfCalc, vlfAt: vlfAt, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
     toolPages: toolPages, toolEpisode: toolEpisode, toolOfVideo: toolOfVideo, toolHref: toolHref, TOOL_KINDS: TOOL_KINDS, TOOL_EP: TOOL_EP, SHARE_TO: SHARE_TO,
     parseSymbol: parseSymbol, parseTime: parseTime, fmtTime: fmtTime, slugify: slugify, siteStats: siteStats, filterVideos: filterVideos,
     libraryVideos: libraryVideos, newBlock: newBlock, BLOCKS: BLOCKS, fill: fill, hrefOf: hrefOf, accentVars: accentVars,
