@@ -821,3 +821,12 @@ body.has-pubbar .drawer-b.studio{padding-bottom:130px}
 .vw .vw-tp{fill:var(--orange)}.vw .vw-tr{fill:var(--blue)}.vw-line{stroke-width:3}
 .vl-vlf{fill:var(--yellow);opacity:.1}.vl-ac{fill:var(--blue);opacity:.1}.vl-pa{fill:var(--muted);stroke:var(--deep);stroke-width:3}
 .vl-t{font:600 14px/1 var(--mono);fill:var(--soft)}.vl-t.on{fill:var(--yellow)}.cp.nar .vl-t{font-size:12.5px}
+.eb-drop{fill:none;stroke:var(--yellow);stroke-width:1.2;stroke-dasharray:4 5;opacity:.7}
+.eb-t{font:600 14px/1 var(--mono);fill:var(--soft)}.eb-t.on{fill:var(--yellow)}.cp.nar .eb-t{font-size:12.5px}
+.eb .eb-n{fill:var(--fg)}.eb-body{fill:var(--steel)}.eb-feet{fill:var(--yellow)}
+.eb-v{font:600 14px/1 var(--mono);fill:var(--yellow)}.eb-v.bad{fill:var(--orange)}.eb-v.plain{fill:var(--soft)}.cp.nar .eb-v{font-size:12.5px}
+.ec-gpr{fill:var(--steel)}.ec-lim{fill:var(--blue)}.ec-ok{fill:var(--yellow)}.ec-bad{fill:var(--orange)}
+.ec-tick{fill:none;stroke:var(--blue);stroke-width:2;stroke-dasharray:3 3}
+.chart-key .kp>.key-lim{border-top:3px solid var(--blue)}
+.read-v .warn{color:var(--orange)}
+.fine .warn{color:var(--orange)}

@@ -157,12 +157,12 @@ function bayGlyph(cls) {
    Schema 2: the site is a list of pages, each page a list of sections ("blocks").
    Everything a visitor reads lives in this data, so the Studio can change all of it. */
 var AREA_COLORS = { blue: 'var(--blue)', orange: 'var(--orange)', green: 'var(--green)', yellow: 'var(--yellow)', red: 'var(--red)' };
-var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq', 'vlf'];
+var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq', 'vlf', 'earth'];
 var MOTIF_NAMES = {
   bay: 'Feeder bay (general)', curve: 'Inverse-time curves', clock: 'Clock number', knee: 'Excitation curve',
   spike: 'Voltage spikes', plate: 'CT nameplate', ramp: 'Voltage along a cable', links: 'Link box',
   diff: 'Differential zone', polarity: 'CT polarity', gis: 'GIS enclosure', charge: 'Cable capacitance and shunt reactor',
-  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence', vlf: 'Very low frequency wave'
+  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence', vlf: 'Very low frequency wave', earth: 'Touch and step voltage over a grid'
 };
 /* Interface wording. Each can be changed under Studio, Site, Wording. */
 var LABELS = {
@@ -265,14 +265,15 @@ var BLOCKS = {
   tov: { name: 'Tool: surge arrester Ur and Uc', about: 'The nameplate, the operating duty test and an overvoltage against Uc and Ur of a metal-oxide surge arrester (IEC 60099-4).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   seq: { name: 'Tool: operating sequence', about: 'The rated operating sequence of a circuit-breaker and the instants inside it (IEC 62271-100, IEC 60050-441).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   vlf: { name: 'Tool: VLF cable test', about: 'The three a.c. tests after installation of an MV cable, the very low frequency wave and the charging current (IEC 60502-2, IEC 60060-3).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  earth: { name: 'Tool: step and touch voltage', about: 'The tolerable body current, the tolerable touch and step voltages, and a grid held against them (IEEE Std 80).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   tools: { name: 'Bench index', about: 'One card for every interactive tool on the site, with a link to its page.', f: { eyebrow: 's', title: 's' } },
   standards: { name: 'Standards index', about: 'Every document the videos cite, with the episodes that cite it.', f: { note: 's' } }
 };
-var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'tools'];
+var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'tools'];
 /* The interactive tools. Each one is a kind of section. The episode it belongs to and the drawing on its card are fixed here. */
-var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf'];
-var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25, vlf: 26 };
-var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq', vlf: 'vlf' };
+var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth'];
+var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25, vlf: 26, earth: 27 };
+var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq', vlf: 'vlf', earth: 'earth' };
 function normButtons(x, strict) {
   var out = arr(x).map(function (b) { b = obj(b); return { label: str(b.label), to: str(b.to).trim(), pri: !!b.pri }; });
   return strict ? out.filter(function (b) { return b.label.trim(); }) : out;
@@ -358,6 +359,7 @@ function newBlock(type) {
     tov: clone(BENCH_TEXT.tov),
     seq: clone(BENCH_TEXT.seq),
     vlf: clone(BENCH_TEXT.vlf),
+    earth: clone(BENCH_TEXT.earth),
     tools: { eyebrow: '', title: '' },
     standards: { note: '' }
   }[type] || {};
@@ -892,7 +894,18 @@ function artVlf() {
     '<text class="m-t m-ty" x="300" y="36" text-anchor="end">0.1 Hz</text>' +
     '<text class="m-t" x="164" y="142">50 Hz</text>';
 }
-var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq, vlf: artVlf };
+/* A surface-potential curve over a buried grid during an earth fault (a sketch, not to scale): the ground potential rise as a dashed
+   level, the touch voltage as the gap under it inside a mesh, the step voltage as the drop across one pace outside the grid. */
+function artEarth() {
+  return '<path class="m-f" d="M156 124H300"/>' +
+    '<path class="m-l" style="stroke-width:1.6" d="M166 136H246M166 130V142M186 130V142M206 130V142M226 130V142M246 130V142"/>' +
+    '<path class="m-o" style="stroke-width:1.8;stroke-dasharray:6 5" d="M156 38H300"/>' +
+    '<path class="m-y" d="M156 62C162 62 164 46 172 46S186 66 196 66S210 46 220 46S234 60 242 62C258 66 266 104 300 116"/>' +
+    '<path class="m-l" style="stroke-width:1.6" d="M196 40V64M191 40H201M191 64H201"/>' +
+    '<path class="m-l" style="stroke-width:1.6" d="M262 86H284V108M257 86H262M284 108H289"/>' +
+    '<text class="m-t" x="300" y="31" text-anchor="end">GPR</text>';
+}
+var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq, vlf: artVlf, earth: artEarth };
 function motifArt(name) { return (ART[name] || artBay)(); }
 
 /* ---------- the home page drawing: the three areas as feeder bays on a 380 kV busbar ---------- */
@@ -1346,7 +1359,7 @@ var RENDER = {
   curve: function (data, b, ctx, page) { return bCurve(data, b, ctx, page); }, clock: function (data, b, ctx, page) { return bClock(data, b, ctx, page); },
   charge: function (data, b, ctx, page) { return bCharge(data, b, ctx, page); }, pd: function (data, b, ctx, page) { return bPd(data, b, ctx, page); },
   plate: function (data, b, ctx, page) { return bPlate(data, b, ctx, page); }, sheath: function (data, b, ctx, page) { return bSheath(data, b, ctx, page); },
-  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); }, vlf: function (data, b, ctx, page) { return bVlf(data, b, ctx, page); },
+  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); }, vlf: function (data, b, ctx, page) { return bVlf(data, b, ctx, page); }, earth: function (data, b, ctx, page) { return bEarth(data, b, ctx, page); },
   tools: function (data, b, ctx, page) { return bTools(data, b, ctx, page); }
 };
 /* The bar the owner sees on each section in edit mode. */
@@ -1755,10 +1768,11 @@ function benchMerge(into, from) {
   Object.keys(from).forEach(function (k) { var v = benchValue(k, from[k]); if (v !== null) into[k] = v; });
   return benchFix(into);
 }
-/* Settings that limit one another: a time within one period, a sheath no wider than the spacing of the cables. */
+/* Settings that limit one another: a time within one period, a sheath no wider than the spacing of the cables, a surface layer at least as resistive as the soil. */
 function benchFix(b) {
   if (b.pt > pdPeriod(b)) b.pt = Math.floor(pdPeriod(b) * 10) / 10;
   if (b.sd > b.ss) b.sd = b.ss;
+  if (b.gs < b.gr) b.gs = b.gr;
   return b;
 }
 /* A choice that changes which sliders a tool shows: the tool is drawn again when it changes. */
@@ -2810,6 +2824,240 @@ BENCH_TEXT.bias = {
     '4.6.2: during CT saturation, within the effective range of current and beyond it within the operating range, the relay shall operate for internal faults and remain stable for external faults. The words "right" and "missed" on this bench compare the example with that aim; the bench is not a test of the standard.',
     'An illustration with assumed values, not text of the standard: the characteristic (the start current, then one straight line at the restraint percentage) is the example drawn for the episode. Figure 4 of the standard shows a typical biased characteristic with two restraint percentages, K1 and K2; it is not drawn here. The currents are in per unit after compensation, at two ends, in phase or in opposition; a mismatch or a saturated CT is shown as the CT at end 2 reporting a share of its current.',
     'The start values are the episode\'s external fault: 10 pu passing through and a 3 % mismatch. For its internal fault set 1 pu passing through, 0.5 pu fed from end 1 and no mismatch; for its saturated CT set 10 pu, no mismatch and 60 % reported. No value here is a setting for any relay: the manufacturer declares the characteristic, how the two currents are derived and every setting parameter, with guidance (4.4.2).'
+  ]
+};
+
+/* ---------- the bench for episode 27: tolerable touch and step voltage ----------
+   Read on 17 December 2026 (the fact-check table of the project doc day-27-step-touch-voltage.md): IEEE Std 80-2013 with Cor 1-2015.
+   Clause 3 and 8.1: ground potential rise = maximum grid current × grid resistance; touch, step and mesh voltage. 4.1: a low ground
+   resistance is not in itself a guarantee of safety. 5.2: the effects of current. 6.1, 6.2: IB = k / √ts, 99.5 % of persons, k = 0.116
+   (50 kg) or 0.157 (70 kg), tests from 0.03 s to 3.0 s, when 0.157 may be used. 7.1: RB = 1000 Ω. 7.3: a foot as a disc of 0.08 m
+   radius, Rf = ρ / (4b); 1.5ρ (touch) and 6.0ρ (step). 7.4: Cs = 1 − 0.09 (1 − ρ/ρs) / (2 hs + 0.09), Eq. (27); with no surface layer
+   Cs = 1 and ρs = ρ; a layer of 0.08 m to 0.15 m. 8.4: Etouch = (1000 + 1.5 Cs ρs) k / √ts, Estep = (1000 + 6 Cs ρs) k / √ts, metal to
+   metal 116 / √ts or 157 / √ts volts. 16.4: Steps 7 to 12 of the design procedure. 16.6: the remedies.
+   Annex B (informative): 0.5 s, 400 Ω·m, wet crushed rock 2500 Ω·m at 0.102 m, 70 kg, Cs ≈ 0.74, Etouch70 = 838.2 V, Estep70 = 2686.6 V;
+   B.1: IG = 1908 A, Rg = 2.78 Ω, GPR = 5304 V, Em = 1002.1 V; B.2 (twenty 7.5 m ground rods): Rg = 2.75 Ω, GPR = 5247 V, Em = 747.4 V,
+   Es = 548.9 V, a safe design. The printed limits come from Cs rounded to 0.74 (Eq. 27 gives 0.743), so the bench rounds Cs to two
+   decimals too and says so on the page.
+   Not from the guide, and said so on the page: the bare-soil comparison, the circuit bars and the curve of IB against time (arithmetic
+   on the printed equations). The bench does not calculate the mesh or step voltage of a grid: the equations of 16.5 were not used for
+   the episode. A visitor's own grid voltages are the visitor's numbers. */
+
+var EARTH_K = { '50': 0.116, '70': 0.157 };
+/* the two grids of the guide's worked example, as printed (no step voltage was read for the first one) */
+var EARTH_GRID = { b1: { ig: 1908, rg: 2.78, gpr: 5304, em: 1002.1, es: null }, b2: { ig: 1908, rg: 2.75, gpr: 5247, em: 747.4, es: 548.9 } };
+BENCH_NUM.gt = [0.03, 3, 0.01, 0.5]; BENCH_NUM.gr = [10, 3000, 10, 400]; BENCH_NUM.gs = [100, 10000, 10, 2500]; BENCH_NUM.gh = [0.05, 0.3, 0.002, 0.102];
+BENCH_NUM.gi = [100, 20000, 4, 1908]; BENCH_NUM.gg = [0.05, 20, 0.01, 2.78]; BENCH_NUM.gm = [0, 5000, 1, 1002]; BENCH_NUM.ge = [0, 5000, 1, 549];
+BENCH_PICK.gw = ['50', '70']; BENCH_START.gw = '70';
+BENCH_PICK.gl = ['layer', 'bare']; BENCH_START.gl = 'layer';
+BENCH_PICK.gd = ['b1', 'b2', 'own']; BENCH_START.gd = 'b1';
+TOOL_KEYS.earth = ['gt', 'gw', 'gr', 'gl', 'gs', 'gh', 'gd', 'gi', 'gg', 'gm', 'ge'];
+/* the surface layer and the grid to check change which sliders the tool shows */
+BENCH_REDRAW.gl = 1; BENCH_REDRAW.gd = 1;
+BENCH_SHOW.gt = function (b) { return tidy(b.gt) + ' s'; };
+BENCH_SHOW.gr = function (b) { return earthInt(b.gr) + ' Ω·m'; }; BENCH_SHOW.gs = function (b) { return earthInt(b.gs) + ' Ω·m'; };
+BENCH_SHOW.gh = function (b) { return num(b.gh, 3) + ' m'; };
+BENCH_SHOW.gi = function (b) { return earthInt(b.gi) + ' A'; }; BENCH_SHOW.gg = function (b) { return num(b.gg, 2) + ' Ω'; };
+BENCH_SHOW.gm = function (b) { return earthInt(b.gm) + ' V'; }; BENCH_SHOW.ge = function (b) { return earthInt(b.ge) + ' V'; };
+/* whole numbers as the guide prints them (5304, 2500), grouped only from 10,000; volts with one decimal (838.2); milliamperes */
+function earthInt(x) { return x >= 9999.5 ? fNum(x) : String(Math.round(x)); }
+function earthV(v) { var t = (+v).toFixed(1); return +t >= 10000 ? fNum(Math.floor(+t)) + t.slice(t.indexOf('.')) : t; }
+function earthMa(a) { return fBi(a * 1000); }
+function earthOhm(r) { return earthInt(r); }
+
+/* part 1: the tolerable body current (6.1, 6.2) and, across the 1000 Ω of the body alone, the metal-to-metal limit (8.4) */
+function earthBody(b) {
+  var k = EARTH_K[b.gw] || 0.157, ko = k === 0.157 ? 0.116 : 0.157, ts = +b.gt, ib = k / Math.sqrt(ts);
+  return { k: k, ko: ko, ts: ts, ib: ib, other: ko / Math.sqrt(ts), mm: ib * 1000 };
+}
+/* part 2: the resistance under the feet and the two limits (7.3, 7.4, 8.4). Cs is rounded to two decimals, as in Annex B. */
+function earthLimits(b) {
+  var B = earthBody(b), rho = +b.gr, layer = b.gl !== 'bare', rs = layer ? Math.max(+b.gs, rho) : rho, hs = +b.gh;
+  var csRaw = layer ? 1 - 0.09 * (1 - rho / rs) / (2 * hs + 0.09) : 1, cs = Math.round(csRaw * 100) / 100;
+  var feetT = 1.5 * cs * rs, feetS = 6 * cs * rs;
+  return {
+    body: B, rho: rho, layer: layer, rs: rs, hs: hs, csRaw: csRaw, cs: cs, feetT: feetT, feetS: feetS, rT: 1000 + feetT, rS: 1000 + feetS,
+    touch: (1000 + feetT) * B.ib, step: (1000 + feetS) * B.ib, bareT: (1000 + 1.5 * rho) * B.ib, bareS: (1000 + 6 * rho) * B.ib,
+    gain: (1000 + feetT) / (1000 + 1.5 * rho), thin: layer && (hs < 0.08 - 1e-9 || hs > 0.15 + 1e-9), flat: layer && rs <= rho
+  };
+}
+/* part 3: the comparisons of 16.4. Step 7: GPR against the tolerable touch voltage. Steps 8 and 9: mesh voltage against it.
+   Step 10: step voltage against its limit. */
+function earthCheck(b) {
+  var L = earthLimits(b), g = EARTH_GRID[b.gd], own = !g;
+  var ig = own ? +b.gi : g.ig, rg = own ? +b.gg : g.rg, gpr = own ? ig * rg : g.gpr, em = own ? +b.gm : g.em, es = own ? +b.ge : g.es;
+  var res = gpr < L.touch ? 'gpr' : !(em < L.touch) ? 'mesh' : es === null ? 'nostep' : !(es < L.step) ? 'step' : 'ok';
+  return {
+    L: L, own: own, ig: ig, rg: rg, gpr: gpr, em: em, es: es, res: res,
+    /* the guide's grid under the guide's own conditions, or under others */
+    asPrinted: !own && L.rho === 400 && L.body.ts === 0.5 && L.body.k === 0.157 && L.layer && L.rs === 2500 && Math.abs(L.hs - 0.102) < 1e-9,
+    moved: !own && (L.rho !== 400 || L.body.ts !== 0.5)
+  };
+}
+function earthCalc(b) { var c = earthCheck(b); return { body: c.L.body, lim: c.L, check: c }; }
+
+function earthCurve(b, B) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 286 : 300, L = nar ? 58 : 70, T = 16, Bm = 44, R = nar ? 12 : 22, pw = W - L - R, ph = H - T - Bm;
+  var lg = function (x) { return Math.log(x) / Math.LN10; }, xa = lg(0.03), xb = lg(3), ya = lg(0.05), yb = lg(1);
+  function X(t) { return L + (lg(t) - xa) / (xb - xa) * pw; }
+  function Y(i) { return T + (yb - lg(i)) / (yb - ya) * ph; }
+  function line(k, cls) { return '<path class="' + cls + '" d="M' + f1(X(0.03)) + ' ' + f1(Y(k / Math.sqrt(0.03))) + 'L' + f1(X(3)) + ' ' + f1(Y(k / Math.sqrt(3))) + '"/>'; }
+  var kg = b.gw, okg = kg === '70' ? '50' : '70', px = X(B.ts), py = Y(B.ib);
+  var out = '<svg class="bc cp eb' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Tolerable body current against shock duration on logarithmic axes, for 50 kg and for 70 kg. At ' + tidy(B.ts) +
+    ' s the ' + kg + ' kg curve gives ' + earthMa(B.ib) + ' mA.">';
+  [[0.05, '50 mA'], [0.1, '100 mA'], [0.2, '200 mA'], [0.5, '500 mA'], [1, '1 A']].forEach(function (t) {
+    out += '<path class="bc-grid" d="M' + L + ' ' + f1(Y(t[0])) + 'H' + (L + pw) + '"/><text class="bc-ax" x="' + (L - 8) + '" y="' + f1(Y(t[0]) + 4) + '" text-anchor="end">' + t[1] + '</text>';
+  });
+  [0.03, 0.1, 0.3, 1, 3].forEach(function (t, i) {
+    out += '<path class="bc-grid" d="M' + f1(X(t)) + ' ' + T + 'V' + (T + ph) + '"/><text class="bc-ax" x="' + f1(X(t)) + '" y="' + (T + ph + 17) + '" text-anchor="' + (i === 4 ? 'end' : i === 0 ? 'start' : 'middle') + '">' + t + '</text>';
+  });
+  out += line(B.ko, 'bc-other') + line(B.k, 'bc-sel');
+  out += '<path class="eb-drop" d="M' + f1(px) + ' ' + f1(py) + 'V' + (T + ph) + 'M' + f1(px) + ' ' + f1(py) + 'H' + L + '"/><circle class="bc-dot" cx="' + f1(px) + '" cy="' + f1(py) + '" r="6"/>';
+  out += '<text class="eb-t on" x="' + (L + pw - 8) + '" y="' + (T + 22) + '" text-anchor="end">' + kg + ' kg: ' + earthMa(B.ib) + ' mA</text>' +
+    '<text class="eb-t" x="' + (L + pw - 8) + '" y="' + (T + 42) + '" text-anchor="end">' + okg + ' kg: ' + earthMa(B.other) + ' mA</text>';
+  out += '<rect class="bc-frame" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '"/>';
+  out += '<text class="bc-ax dim" x="' + f1(L + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Shock duration, s (log scale)</text>';
+  return out + '</svg>';
+}
+function earthOutA(b) {
+  var B = earthBody(b), kg = b.gw, okg = kg === '70' ? '50' : '70', ts = tidy(B.ts);
+  var out = '<div class="bench-read">' + bigRead('Tolerable body current I<sub>B</sub>', earthMa(B.ib), 'mA', B.k + ' ÷ √' + ts + ' s · a ' + kg + ' kg body') +
+    '<div class="read-side"><span class="read-l">With the constant for ' + okg + ' ' + sy('kg') + '</span><span class="read-t">' + earthMa(B.other) + ' mA</span>' +
+    '<span class="read-l gap">Metal to metal (8.4)</span><span class="read-t">' + earthV(B.mm) + ' V</span></div></div>';
+  out += '<div class="bench-chart">' + earthCurve(b, B) + '</div>' + chartKey([['key-sel', kg + ' kg: k = ' + B.k], ['key-other', okg + ' kg: k = ' + B.ko]]);
+  out += '<p class="chart-note">The lines are drawn from I<sub>B</sub> = k ÷ √t<sub>s</sub>, over the 0.03 s to 3.0 s of the tests behind the equation (6.1).</p>';
+  out += '<div class="tbl kv wrap"><table><caption>IEEE Std 80-2013, 6.1, 6.2, 7.1 and 8.4</caption><tbody>' + kvRows([
+    ['I<sub>B</sub> = k ÷ √t<sub>s</sub> (6.1)', B.k + ' ÷ √' + ts + ' = ' + B.ib.toFixed(3) + ' A'],
+    ['The constant k (6.2)', '0.116 for 50 kg · 0.157 for 70 kg'],
+    ['Who withstands it (6.1)', '99.5 % of persons, without ventricular fibrillation'],
+    ['Printed in the guide, for 50 kg', '116 mA for 1 s · 367 mA for 0.1 s'],
+    ['Body resistance R<sub>B</sub> (7.1)', '1000 Ω'],
+    ['Metal to metal (8.4): I<sub>B</sub> × R<sub>B</sub>', Math.round(B.k * 1000) + ' ÷ √' + ts + ' = ' + earthV(B.mm) + ' V']
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>Which constant (6.2):</b> 0.157 may be used where the average weight can be expected to be at least 70 kg, typically places not accessible to the public, such as fenced switchyards. For areas outside the fence the 50 kg criterion is a matter of judgment. ' +
+    '<b>What a current does (5.2), at 50 Hz or 60 Hz:</b> about 1 mA is perceived; 1 mA to 6 mA are let-go currents; 9 mA to 25 mA may be painful and impossible to release; at 60 mA to 100 mA ventricular fibrillation may occur.</p>';
+  return out;
+}
+function earthBars(b, L) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, rowH = 88, H = 2 * rowH + 8, x0 = nar ? 8 : 16, wMax = W - 2 * x0, sc = wMax / L.rS, ma = earthMa(L.body.ib);
+  var rows = [['Touch · two feet in parallel', L.feetT, L.rT, L.touch], ['Step · two feet in series', L.feetS, L.rS, L.step]];
+  var out = '<svg class="bc cp eb' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The accidental circuit as two bars. Touch: body 1000 ohms plus ' + earthOhm(L.feetT) +
+    ' ohms under the feet, tolerable touch voltage ' + earthV(L.touch) + ' V. Step: body 1000 ohms plus ' + earthOhm(L.feetS) + ' ohms, tolerable step voltage ' + earthV(L.step) + ' V.">';
+  rows.forEach(function (r, i) {
+    var y = 8 + i * rowH, wb = 1000 * sc, wf = r[1] * sc;
+    out += '<text class="bc-ax eb-n" x="' + x0 + '" y="' + (y + 14) + '">' + r[0] + '</text>';
+    out += '<rect class="eb-body" x="' + x0 + '" y="' + (y + 24) + '" width="' + f1(wb) + '" height="24"/><rect class="eb-feet" x="' + f1(x0 + wb) + '" y="' + (y + 24) + '" width="' + f1(Math.max(wf, 0.5)) + '" height="24"/>';
+    out += '<text class="bc-ax" x="' + x0 + '" y="' + (y + 68) + '">' + (nar ? '1000 + ' + earthOhm(r[1]) + ' = ' + earthOhm(r[2]) + ' Ω' : 'body 1000 Ω + feet ' + earthOhm(r[1]) + ' Ω = ' + earthOhm(r[2]) + ' Ω') + '</text>' +
+      '<text class="eb-v" x="' + (x0 + wMax) + '" y="' + (y + 68) + '" text-anchor="end">' + (nar ? '' : '× ' + ma + ' mA = ') + earthV(r[3]) + ' V</text>';
+  });
+  return out + '</svg>';
+}
+function earthOutB(b) {
+  var L = earthLimits(b), ma = earthMa(L.body.ib), cs = L.cs.toFixed(2), rs = earthInt(L.rs), prod = L.layer ? cs + ' × ' + rs : rs;
+  var out = '<div class="bench-read">' + bigRead('Tolerable touch voltage', earthV(L.touch), 'V', '(1000 + 1.5 × ' + prod + ') Ω × ' + ma + ' mA') +
+    '<div class="read-side"><span class="read-l">Tolerable step voltage</span><span class="read-t">' + earthV(L.step) + ' V</span>' +
+    (L.layer ? '<span class="read-l gap">The layer, against bare soil</span><span class="read-t">' + L.gain.toFixed(1) + ' times the touch limit</span>'
+      : '<span class="read-l gap">Surface layer</span><span class="read-t">none: C<sub>s</sub> = 1</span>') + '</div></div>';
+  out += '<div class="bench-chart">' + earthBars(b, L) + '</div>' + chartKey([['key-other', 'The body, 1000 Ω'], ['key-sel', 'The ground under the feet']]);
+  out += '<p class="chart-note">The accidental circuit as two bars, drawn to the same scale: an illustration of 7.3. The limit is the circuit resistance × I<sub>B</sub>.</p>';
+  out += '<div class="tbl kv wrap"><table><caption>IEEE Std 80-2013, 7.3, 7.4 and 8.4</caption><tbody>' + kvRows([
+    ['Surface layer factor C<sub>s</sub> (Eq. 27)', L.layer ? L.csRaw.toFixed(3) + ' · used as ' + cs : '1 · no layer, so ρ<sub>s</sub> = ρ'],
+    ['Under the feet, touch: 1.5 C<sub>s</sub> ρ<sub>s</sub>', '1.5 × ' + prod + ' = ' + earthOhm(L.feetT) + ' Ω'],
+    ['Under the feet, step: 6 C<sub>s</sub> ρ<sub>s</sub>', '6 × ' + prod + ' = ' + earthOhm(L.feetS) + ' Ω'],
+    ['E<sub>touch</sub> = (1000 + 1.5 C<sub>s</sub> ρ<sub>s</sub>) × I<sub>B</sub>', earthOhm(L.rT) + ' Ω × ' + ma + ' mA = ' + earthV(L.touch) + ' V'],
+    ['E<sub>step</sub> = (1000 + 6 C<sub>s</sub> ρ<sub>s</sub>) × I<sub>B</sub>', earthOhm(L.rS) + ' Ω × ' + ma + ' mA = ' + earthV(L.step) + ' V']
+  ].concat(L.layer ? [['The same on bare soil <small>(arithmetic, not printed in the guide)</small>', 'touch ' + earthV(L.bareT) + ' V · step ' + earthV(L.bareS) + ' V']] : [])) + '</tbody></table></div>';
+  out += '<p class="fine"><b>The foot (7.3):</b> a metal disc of 0.08 m radius, ρ ÷ (4 × 0.08) = 3.125 ρ, about 3 ρ. Two feet in parallel give 1.5 ρ, two in series 6 ρ. ' +
+    '<b>The layer (7.4):</b> 0.08 m to 0.15 m of high-resistivity material raises the resistance under the feet.' + (L.layer ? ' C<sub>s</sub> is rounded to two decimals here, as in the guide\'s example.' : '') +
+    (L.thin ? ' This thickness is outside the 0.08 m to 0.15 m that the guide names.' : '') + (L.flat ? ' The surface material is set no higher than the soil, so C<sub>s</sub> = 1: the same as bare soil.' : '') + '</p>';
+  return out;
+}
+function earthCheckChart(b, C) {
+  var L = C.L, nar = chartNarrow(), W = nar ? 360 : 600, x0 = nar ? 8 : 16, wMax = W - 2 * x0, rowH = 44;
+  var rows = [['Ground potential rise', C.gpr, 'ec-gpr', 0], ['Tolerable step voltage', L.step, 'ec-lim', 0], ['Tolerable touch voltage', L.touch, 'ec-lim', 0],
+    ['Mesh voltage of the grid', C.em, C.em < L.touch ? 'ec-ok' : 'ec-bad', L.touch], ['Step voltage of the grid', C.es, C.es !== null && C.es < L.step ? 'ec-ok' : 'ec-bad', L.step]];
+  var top = Math.max(C.gpr, L.step, L.touch, C.em, C.es || 0, 1), H = rows.length * rowH + 6;
+  var out = '<svg class="bc cp eb' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Bars: ground potential rise ' + earthInt(C.gpr) + ' V, tolerable step voltage ' + earthV(L.step) +
+    ' V, tolerable touch voltage ' + earthV(L.touch) + ' V, mesh voltage ' + (C.own ? earthInt(C.em) : earthV(C.em)) + ' V' + (C.es === null ? '' : ', step voltage ' + (C.own ? earthInt(C.es) : earthV(C.es)) + ' V') + '.">';
+  rows.forEach(function (r, i) {
+    var y = 6 + i * rowH, none = r[1] === null, w = none ? 0 : Math.max(r[1] / top * wMax, 1);
+    out += '<text class="bc-ax eb-n" x="' + x0 + '" y="' + (y + 13) + '">' + r[0] + '</text><text class="eb-v' + (r[2] === 'ec-bad' && !none ? ' bad' : r[2] === 'ec-ok' ? '' : ' plain') + '" x="' + (x0 + wMax) + '" y="' + (y + 13) + '" text-anchor="end">' +
+      (none ? (nar ? 'not read' : 'not read for this grid') : (i === 0 || (C.own && i > 2) ? earthInt(r[1]) : earthV(r[1])) + ' V') + '</text>';
+    if (!none) out += '<rect class="' + r[2] + '" x="' + x0 + '" y="' + (y + 20) + '" width="' + f1(w) + '" height="12"/>';
+    if (r[3] && !none) out += '<path class="ec-tick" d="M' + f1(x0 + r[3] / top * wMax) + ' ' + (y + 16) + 'V' + (y + 36) + '"/>';
+  });
+  return out + '</svg>';
+}
+function earthOutC(b) {
+  var C = earthCheck(b), L = C.L, tv = earthV(L.touch), sv = earthV(L.step), gpr = earthInt(C.gpr), bad = function (t) { return '<span class="warn">' + t + '</span>'; };
+  var em = C.own ? earthInt(C.em) : earthV(C.em), es = C.es === null ? '' : C.own ? earthInt(C.es) : earthV(C.es);
+  var head = C.res === 'gpr' ? bigRead('Ground potential rise against the touch limit', gpr, 'V', 'below ' + tv + ' V: no further analysis is necessary (Step 7)')
+    : bigRead('Mesh voltage against the tolerable touch voltage', C.res === 'mesh' ? bad(em) : em, 'V', C.res === 'mesh' ? bad('above ' + tv + ' V: too high, revise the design (Step 11)') : 'below ' + tv + ' V');
+  var stepSide = C.res === 'gpr' || C.res === 'mesh' ? '<span class="read-t">not reached</span>' : C.es === null ? '<span class="read-t">not read for this grid</span>'
+    : '<span class="read-t' + (C.res === 'step' ? ' warn' : '') + '">' + es + ' V <small>(' + (C.res === 'step' ? 'above ' : 'below ') + sv + ' V)</small></span>';
+  var out = '<div class="bench-read">' + head + '<div class="read-side"><span class="read-l">Ground potential rise</span><span class="read-t">' + gpr + ' V <small>(' + earthInt(C.ig) + ' A × ' + num(C.rg, 2) + ' Ω)</small></span>' +
+    '<span class="read-l gap">Step voltage against its limit</span>' + stepSide + '</div></div>';
+  out += '<div class="bench-chart">' + earthCheckChart(b, C) + '</div>' + chartKey([['key-other', 'Ground potential rise'], ['key-lim', 'The two limits, from part 2'], ['key-sel', 'Grid voltage below its limit'], ['key-unr', 'Grid voltage above its limit']]);
+  var result = C.res === 'gpr' ? 'no further analysis is necessary' : C.res === 'mesh' || C.res === 'step' ? bad('revise the design (Step 11)')
+    : C.res === 'nostep' ? 'Step 10 cannot be finished here' : C.asPrinted ? 'a safe design, in the guide\'s words' : 'both below their limits';
+  var more = C.res === 'mesh' || C.res === 'step' ? 'Step 11 names smaller conductor spacings and additional ground rods as examples of a revision. '
+    : C.res === 'nostep' ? 'No step voltage was read for the guide\'s first grid, so Step 10 cannot be finished for it here. '
+    : C.res === 'ok' ? 'With both voltages below their limits, what remains is Step 12: the details and the transferred potentials. ' : '';
+  out += '<div class="tbl kv wrap"><table><caption>IEEE Std 80-2013, 16.4: the design procedure, Steps 7 to 11</caption><tbody>' + kvRows([
+    ['Step 7: ground potential rise against the tolerable touch voltage', gpr + ' V is ' + (C.res === 'gpr' ? 'below ' : 'above ') + tv + ' V'],
+    ['Steps 8 and 9: mesh voltage against the tolerable touch voltage', C.res === 'gpr' ? 'not needed' : em + ' V is ' + (C.res === 'mesh' ? bad('above ' + tv + ' V') : 'below ' + tv + ' V')],
+    ['Step 10: step voltage against the tolerable step voltage', C.res === 'gpr' ? 'not needed' : C.res === 'mesh' ? 'not reached' : C.es === null ? 'not read for this grid' : es + ' V is ' + (C.res === 'step' ? bad('above ' + sv + ' V') : 'below ' + sv + ' V')],
+    ['Result', result]
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine">' + (C.own ? '<b>Your own values:</b> the mesh and step voltages of a grid come from a grid study. The bench does not calculate them (the equations of 16.5 are not used here); it only compares. '
+    : '<b>The guide\'s example (Annex B):</b> ' + (b.gd === 'b1' ? 'the first grid, 1908 A × 2.78 Ω = 5304 V, with a mesh voltage of 1002.1 V. ' : 'the grid with twenty 7.5 m ground rods: 2.75 Ω, 5247 V, mesh voltage 747.4 V and step voltage 548.9 V. ') +
+      (C.moved ? '<span class="warn">The guide calculated this grid for soil of 400 Ω·m and a fault of 0.5 s. With another soil or duration its voltages would differ, and the bench does not recalculate them.</span> ' : '')) + more +
+    '<b>Among the remedies of 16.6:</b> closer grid spacings; a shorter fault clearing time, a higher-resistivity surface material or a thicker layer, which raise the tolerable voltages; a lower grid resistance; diverting or limiting the fault current; barring access. ' +
+    '<b>4.1:</b> a low ground resistance is not in itself a guarantee of safety.</p>';
+  return out;
+}
+function bEarth(data, b, ctx, page) {
+  var s = ctx.bench || benchDefaults(), r = BENCH_NUM.gs;
+  function part(n, title, small, controls, id, out) {
+    return '<div class="tool-part"><h3><b>' + n + '</b>' + title + (small ? ' <small>' + small + '</small>' : '') + '</h3><div class="tool-grid"><form class="controls" autocomplete="off">' + controls +
+      '</form><div class="tool-out" id="' + id + '" aria-live="polite">' + out + '</div></div></div>';
+  }
+  return '<section class="sec tight"><div class="wrap">' + toolCrumbs(data, b, page) + '<div class="tool" id="tool-earth">' + toolHead(data, b, ctx, 'IEEE Std 80', page) +
+    part(1, 'The current a body tolerates', 'IEEE Std 80-2013, 6.1 and 6.2',
+      benchSlider(s, 'gt', 'Shock duration ' + sy('t<sub>s</sub>')) +
+      '<div><span class="ctl-l">Body weight</span>' + benchPick(s, 'gw', [['50', '50 kg'], ['70', '70 kg']], 'n2 txt') + '</div>', 'earth-out-a', earthOutA(s)) +
+    part(2, 'The circuit and the two limits', '7.3, 7.4 and 8.4',
+      benchSlider(s, 'gr', 'Soil resistivity ' + sy('ρ')) +
+      '<div><span class="ctl-l">On the surface</span>' + benchPick(s, 'gl', [['layer', 'Surface layer'], ['bare', 'Bare soil']], 'n2 txt') + '</div>' +
+      (s.gl !== 'bare' ? slider('bench-gs', 'Surface material ' + sy('ρ<sub>s</sub>'), Math.max(s.gs, s.gr), r[0], r[1], r[2], BENCH_SHOW.gs({ gs: Math.max(s.gs, s.gr) })) +
+        benchSlider(s, 'gh', 'Thickness of the layer ' + sy('h<sub>s</sub>')) : ''), 'earth-out-b', earthOutB(s)) +
+    part(3, 'A grid against the limits', '16.4 and Annex B',
+      '<div><span class="ctl-l">The grid to check</span>' + benchPick(s, 'gd', [['b1', 'First grid'], ['b2', 'With 20 rods'], ['own', 'My values']], 'n3 txt') + '</div>' +
+      (s.gd === 'own' ? benchSlider(s, 'gi', 'Maximum grid current') + benchSlider(s, 'gg', 'Grid resistance') + benchSlider(s, 'gm', 'Mesh voltage of your grid') + benchSlider(s, 'ge', 'Step voltage of your grid') : '') +
+      benchReset('earth'), 'earth-out-c', earthOutC(s)) +
+    listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+BENCH_OUTS.earth = [['earth-out-a', earthOutA], ['earth-out-b', earthOutB], ['earth-out-c', earthOutC]];
+/* the surface material is never less resistive than the soil: the slider is brought back to the soil's value */
+BENCH_AFTER.earth = function (b) {
+  var e = IS_BROWSER ? document.getElementById('bench-gs') : null;
+  if (e && +e.value !== b.gs) e.value = b.gs;
+};
+
+/* The starting text of the tool. It is content, so the owner can change it. */
+BENCH_TEXT.earth = {
+  eyebrow: 'IEEE Std 80-2013 · clauses 6 to 8 · 16.4 · Annex B',
+  title: 'Step and touch voltage: the two limits',
+  text: 'Set the shock duration, the body weight, the soil and the surface layer, and read the tolerable touch and step voltages of IEEE Std 80. Then hold a grid against them: the two grids of the guide\'s own example, or your own values.',
+  notes: [
+    'IEEE Std 80-2013, IEEE Guide for Safety in AC Substation Grounding, with Corrigendum 1-2015, is the latest published edition. IEEE lists it as inactive-reserved since 21 March 2024, and a revision project (P80) was approved on 10 September 2025.',
+    'Clause 3 and 8.1: the ground potential rise is the maximum potential the grid may attain against a distant point at remote earth potential, and equals the maximum grid current × the grid resistance. Touch voltage: the ground potential rise minus the surface potential where a person stands with a hand on a grounded structure. Step voltage: the difference in surface potential across 1 m, bridged by the feet, with no grounded object touched. Mesh voltage: the maximum touch voltage within a mesh of the grid; 16.1 calls it usually the worst touch voltage inside the substation, transferred potentials excluded, and the basis of the design procedure.',
+    '6.1 and 6.2: IB = k ÷ √ts is a current that 99.5 % of persons withstand without ventricular fibrillation, with k = 0.116 for 50 kg and 0.157 for 70 kg; it is based on tests from 0.03 s to 3.0 s, the range of the slider. 7.1: the body is taken as 1000 Ω from hand to feet, hand to hand or foot to foot, with the contact resistances of hand and foot and the resistances of gloves and shoes taken as zero.',
+    '7.3 and 7.4: a foot is taken as a metal disc of 0.08 m radius, ρ ÷ (4b); two feet in parallel give 1.5ρ (touch) and two in series 6.0ρ (step). With a surface layer, Cs = 1 − 0.09 (1 − ρ ÷ ρs) ÷ (2 hs + 0.09), Eq. (27), which the guide gives as within 5 % of the analytical method; with no surface layer Cs = 1 and ρs = ρ. The bench keeps the surface material at least as resistive as the soil.',
+    '8.4: Etouch = (1000 + 1.5 Cs ρs) × k ÷ √ts and Estep = (1000 + 6 Cs ρs) × k ÷ √ts; between two metal objects the limit is 116 ÷ √ts or 157 ÷ √ts volts. The actual voltages should stay below these limits. A transferred voltage may equal or exceed the full ground potential rise (8.2).',
+    '16.4, the design procedure. Step 7: if the ground potential rise is below the tolerable touch voltage, no further analysis is necessary. Steps 8 and 9: the mesh voltage is calculated and compared with the tolerable touch voltage. Step 10: touch and step voltages both below their limits. Step 11: revise the design, for example with smaller conductor spacings or additional ground rods. Step 12: details and transferred potentials.',
+    'The start values are the guide\'s own example (Annex B, informative): 0.5 s, soil 400 Ω·m, wet crushed rock 2500 Ω·m at 0.102 m, 70 kg, giving a tolerable touch voltage of 838.2 V and a tolerable step voltage of 2686.6 V. First grid: 1908 A × 2.78 Ω = 5304 V and a mesh voltage of 1002.1 V, too high. With twenty 7.5 m ground rods: 2.75 Ω, 5247 V, mesh voltage 747.4 V and step voltage 548.9 V, both below their limits. The printed limits use Cs rounded to 0.74 (Eq. 27 gives 0.743), so the bench rounds Cs to two decimals as well.',
+    'Arithmetic and illustrations, not printed in the guide: the bare-soil comparison (355.3 V and 754.9 V for the example), the two circuit bars and the lines of IB against time. Not here: the mesh and step voltage of a grid (the equations of 16.5), the decrement and split factors, conductor sizing, soil models, GIS, IEC 61936-1 and EN 50522. This is not a design procedure: a design works from the full text of the guide.'
   ]
 };
 
@@ -5614,7 +5862,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     buildDocument: buildDocument, normalize: normalize, validate: validate, fnv: fnv, parseRoute: parseRoute, renderShell: renderShell,
     parseRef: parseRef, refIndex: refIndex, parseChapters: parseChapters, chaptersText: chaptersText, opTime: opTime, tolMult: tolMult,
-    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, vlfCalc: vlfCalc, vlfAt: vlfAt, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
+    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, vlfCalc: vlfCalc, vlfAt: vlfAt, earthCalc: earthCalc, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
     toolPages: toolPages, toolEpisode: toolEpisode, toolOfVideo: toolOfVideo, toolHref: toolHref, TOOL_KINDS: TOOL_KINDS, TOOL_EP: TOOL_EP, SHARE_TO: SHARE_TO,
     parseSymbol: parseSymbol, parseTime: parseTime, fmtTime: fmtTime, slugify: slugify, siteStats: siteStats, filterVideos: filterVideos,
     libraryVideos: libraryVideos, newBlock: newBlock, BLOCKS: BLOCKS, fill: fill, hrefOf: hrefOf, accentVars: accentVars,
