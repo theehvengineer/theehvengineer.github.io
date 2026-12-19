@@ -157,12 +157,12 @@ function bayGlyph(cls) {
    Schema 2: the site is a list of pages, each page a list of sections ("blocks").
    Everything a visitor reads lives in this data, so the Studio can change all of it. */
 var AREA_COLORS = { blue: 'var(--blue)', orange: 'var(--orange)', green: 'var(--green)', yellow: 'var(--yellow)', red: 'var(--red)' };
-var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq', 'vlf', 'earth'];
+var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq', 'vlf', 'earth', 'grade'];
 var MOTIF_NAMES = {
   bay: 'Feeder bay (general)', curve: 'Inverse-time curves', clock: 'Clock number', knee: 'Excitation curve',
   spike: 'Voltage spikes', plate: 'CT nameplate', ramp: 'Voltage along a cable', links: 'Link box',
   diff: 'Differential zone', polarity: 'CT polarity', gis: 'GIS enclosure', charge: 'Cable capacitance and shunt reactor',
-  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence', vlf: 'Very low frequency wave', earth: 'Touch and step voltage over a grid'
+  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence', vlf: 'Very low frequency wave', earth: 'Touch and step voltage over a grid', grade: 'Two relay curves and the grading margin'
 };
 /* Interface wording. Each can be changed under Studio, Site, Wording. */
 var LABELS = {
@@ -265,15 +265,16 @@ var BLOCKS = {
   tov: { name: 'Tool: surge arrester Ur and Uc', about: 'The nameplate, the operating duty test and an overvoltage against Uc and Ur of a metal-oxide surge arrester (IEC 60099-4).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   seq: { name: 'Tool: operating sequence', about: 'The rated operating sequence of a circuit-breaker and the instants inside it (IEC 62271-100, IEC 60050-441).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   vlf: { name: 'Tool: VLF cable test', about: 'The three a.c. tests after installation of an MV cable, the very low frequency wave and the charging current (IEC 60502-2, IEC 60060-3).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  grade: { name: 'Tool: grading margin', about: 'Two inverse-time relays in series: the gap between their operate times and the sum it has to cover (IEC 60255-151).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   earth: { name: 'Tool: step and touch voltage', about: 'The tolerable body current, the tolerable touch and step voltages, and a grid held against them (IEEE Std 80).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   tools: { name: 'Bench index', about: 'One card for every interactive tool on the site, with a link to its page.', f: { eyebrow: 's', title: 's' } },
   standards: { name: 'Standards index', about: 'Every document the videos cite, with the episodes that cite it.', f: { note: 's' } }
 };
-var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'tools'];
+var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'tools'];
 /* The interactive tools. Each one is a kind of section. The episode it belongs to and the drawing on its card are fixed here. */
-var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth'];
-var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25, vlf: 26, earth: 27 };
-var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq', vlf: 'vlf', earth: 'earth' };
+var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade'];
+var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25, vlf: 26, earth: 27, grade: 28 };
+var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq', vlf: 'vlf', earth: 'earth', grade: 'grade' };
 function normButtons(x, strict) {
   var out = arr(x).map(function (b) { b = obj(b); return { label: str(b.label), to: str(b.to).trim(), pri: !!b.pri }; });
   return strict ? out.filter(function (b) { return b.label.trim(); }) : out;
@@ -360,6 +361,7 @@ function newBlock(type) {
     seq: clone(BENCH_TEXT.seq),
     vlf: clone(BENCH_TEXT.vlf),
     earth: clone(BENCH_TEXT.earth),
+    grade: clone(BENCH_TEXT.grade),
     tools: { eyebrow: '', title: '' },
     standards: { note: '' }
   }[type] || {};
@@ -905,7 +907,20 @@ function artEarth() {
     '<path class="m-l" style="stroke-width:1.6" d="M262 86H284V108M257 86H262M284 108H289"/>' +
     '<text class="m-t" x="300" y="31" text-anchor="end">GPR</text>';
 }
-var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq, vlf: artVlf, earth: artEarth };
+/* Two inverse-time curves on one current axis (curve A, the episode's example: R1 400 A at TMS 0.10, R2 600 A at TMS 0.15), each drawn up
+   to 20 times its setting, and the gap between them at 4800 A: 0.22 s. Logarithmic axes, 1200 A to 12 000 A and 0.15 s to 2 s. */
+function artGrade() {
+  var X = function (i) { return 156 + Math.log(i / 1200) / Math.log(10) * 144; }, Y = function (t) { return 146 - Math.log(t / 0.15) / Math.log(2 / 0.15) * 120; };
+  function pts(gs, tms) { var p = [], i, c, top = 20 * gs; for (i = 0; i <= 40; i++) { c = 1200 * Math.pow(top / 1200, i / 40); p.push(f1(X(c)) + ',' + f1(Y(opTime('A', c / gs, tms)))); } return p.join(' '); }
+  var x = X(4800), y1 = Y(opTime('A', 12, 0.1)), y2 = Y(opTime('A', 8, 0.15));
+  return '<path class="m-f" d="M156 22V146H300"/>' +
+    '<polyline class="m-l" points="' + pts(400, 0.1) + '"/><polyline class="m-y" points="' + pts(600, 0.15) + '"/>' +
+    '<path class="m-o" style="stroke-width:3" d="M' + f1(x) + ' ' + f1(y2) + 'V' + f1(y1) + '"/>' +
+    '<circle class="m-yf" cx="' + f1(x) + '" cy="' + f1(y2) + '" r="4.5"/><circle class="m-sf" cx="' + f1(x) + '" cy="' + f1(y1) + '" r="4.5"/>' +
+    '<text class="m-t" x="' + f1(x + 8) + '" y="' + f1(y2 - 9) + '">0.22 s</text>' +
+    '<text class="m-t m-ty" x="204" y="62">R2</text><text class="m-t" x="176" y="120">R1</text>';
+}
+var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq, vlf: artVlf, earth: artEarth, grade: artGrade };
 function motifArt(name) { return (ART[name] || artBay)(); }
 
 /* ---------- the home page drawing: the three areas as feeder bays on a 380 kV busbar ---------- */
@@ -1359,7 +1374,7 @@ var RENDER = {
   curve: function (data, b, ctx, page) { return bCurve(data, b, ctx, page); }, clock: function (data, b, ctx, page) { return bClock(data, b, ctx, page); },
   charge: function (data, b, ctx, page) { return bCharge(data, b, ctx, page); }, pd: function (data, b, ctx, page) { return bPd(data, b, ctx, page); },
   plate: function (data, b, ctx, page) { return bPlate(data, b, ctx, page); }, sheath: function (data, b, ctx, page) { return bSheath(data, b, ctx, page); },
-  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); }, vlf: function (data, b, ctx, page) { return bVlf(data, b, ctx, page); }, earth: function (data, b, ctx, page) { return bEarth(data, b, ctx, page); },
+  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); }, vlf: function (data, b, ctx, page) { return bVlf(data, b, ctx, page); }, earth: function (data, b, ctx, page) { return bEarth(data, b, ctx, page); }, grade: function (data, b, ctx, page) { return bGrade(data, b, ctx, page); },
   tools: function (data, b, ctx, page) { return bTools(data, b, ctx, page); }
 };
 /* The bar the owner sees on each section in edit mode. */
@@ -3228,6 +3243,296 @@ BENCH_TEXT.fra = {
     'The number of points counts every step from the lowest frequency to 100 Hz and a log-spaced sweep above it. The standard allows linear spacing too; this is one way to meet it, not the only one.',
     'Part 2\'s divider and all of part 3 are illustrations from the episode\'s circuit model, not a transformer and not text or figures of the standard: one resonance (L and C in parallel with 200 kΩ, in series with 30 Ω, response across 50 Ω). Its start values give the episode\'s numbers: 120.3 kHz, moving 8.7 % lower to 109.8 kHz when the capacitance rises 20 %; a dip of −72.0 dB that 20 points per decade find only as −58.2 dB.',
     'The interpretation of a result is not part of the normative text (clause 1); informative Annex B gives guidance. This bench states no pass or fail for any curve.'
+  ]
+};
+
+/* ---------- the bench for episode 28: the grading margin between two inverse-time relays ----------
+   Read on 19 December 2026 (the fact-check table of the project doc day-28-grading-margin.md):
+   IEC 60255-151:2009: 3.2 limit curves of the maximum and minimum operate time; 3.6 operate time; 3.9 overshoot time; 4.4.1.3,
+   equation (1), t(G) = TMS × [k / ((G/GS)^α − 1) + c] with the constants of Table A.1 (confirmed for episode 16); 5.2 and Table 1: the
+   manufacturer declares an assigned error, multiplied by 2.5 from 2 to 5 × GS, by 1.5 from 5 to 10 × GS and by 1 from 10 × GS to GD;
+   5.4.2 the manufacturer shall declare the overshoot time; 6.5.3 its test. The minimum value of GD is 20 × GS (episode 16).
+   IEC 60050-441: 441-17-36 opening time, 441-17-38 arcing time, 441-17-39 break-time.
+   IEEE Std 242-1986 (superseded), as reprinted in TM 5-811-14: usually 0.3 to 0.4 s; 0.08 s + 0.10 s + 0.22 s; taken at the largest
+   current both relays can see together or at the downstream instantaneous setting, the lower of the two. Shown as history.
+   Not from a standard, and said so on the page: the sum itself (the upstream relay at its earliest after the downstream relay at its
+   latest, the break time, the overshoot time and an allowance), the allowance, and every value of the example. "Grading margin" is the
+   usual working name; IEC 60255-151 does not define it. Where two ranges of Table 1 meet, the bench takes the larger multiplier. */
+
+BENCH_NUM.hi = [400, 20000, 100, 4800];
+BENCH_NUM.hs = [100, 2000, 10, 400]; BENCH_NUM.ht = [0.05, 1.5, 0.01, 0.1]; BENCH_PICK.hc = CURVE_IDS; BENCH_START.hc = 'A';
+BENCH_NUM.hu = [100, 3000, 10, 600]; BENCH_NUM.hv = [0.05, 1.5, 0.01, 0.15]; BENCH_PICK.hd = CURVE_IDS; BENCH_START.hd = 'A';
+BENCH_NUM.he = [1, 10, 0.5, 5]; BENCH_NUM.hb = [20, 200, 5, 60]; BENCH_NUM.ho = [0, 150, 5, 30]; BENCH_NUM.ha = [0, 300, 5, 50];
+TOOL_KEYS.grade = ['hi', 'hs', 'ht', 'hc', 'hu', 'hv', 'hd', 'he', 'hb', 'ho', 'ha'];
+BENCH_SHOW.hi = function (b) { return gradeA(b.hi) + ' A'; };
+BENCH_SHOW.hs = function (b) { return gradeA(b.hs) + ' A'; }; BENCH_SHOW.hu = function (b) { return gradeA(b.hu) + ' A'; };
+BENCH_SHOW.ht = function (b) { return num(b.ht, 2); }; BENCH_SHOW.hv = function (b) { return num(b.hv, 2); };
+BENCH_SHOW.he = function (b) { return tidy(b.he) + ' %'; };
+BENCH_SHOW.hb = function (b) { return tidy(b.hb) + ' ms'; }; BENCH_SHOW.ho = function (b) { return tidy(b.ho) + ' ms'; }; BENCH_SHOW.ha = function (b) { return tidy(b.ha) + ' ms'; };
+/* seconds as milliseconds with one decimal (288.5), seconds with three decimals (0.275), a multiple of the setting (12, 13.3) */
+function gradeMs(t) { return (Math.abs(t) * 1000).toFixed(1); }
+function gradeS(t) { return (t < 0 ? '−' : '') + Math.abs(t).toFixed(3); }
+function gradeX(m) { return String(parseFloat(m.toFixed(1))); }
+/* amperes as the episode writes them (4800 A): digits are grouped only from 10,000 up */
+function gradeA(a) { a = Math.round(a); return a >= 10000 ? fNum(a) : String(a); }
+function gradeAmp(a) { return a >= 1000 ? tidy(a / 1000) + ' kA' : gradeA(a) + ' A'; }
+/* Table 1: the multiplier on the assigned error; where two ranges meet, the larger one */
+function gradeMult(m) { return m <= 5 + 1e-9 ? 2.5 : m <= 10 + 1e-9 ? 1.5 : 1; }
+/* one relay at one current: the multiple of its setting, the theoretical operate time, and the time for TMS = 1 */
+function gradeRelay(id, gs, tms, cur) {
+  var m = cur / gs, ok = m >= 2 - 1e-9 && m <= 20 + 1e-9;
+  return { m: m, ok: ok, low: m < 2 - 1e-9, t: ok ? opTime(id, m, tms) : NaN, unit: ok ? opTime(id, m, 1) : NaN, mult: gradeMult(m), id: id, gs: gs, tms: tms };
+}
+/* the sum at one current: R1 (nearest the fault) at its latest, the break time, the overshoot time of R2 and the allowance; R2 at its earliest */
+function gradeAt(b, cur) {
+  var r1 = gradeRelay(b.hc, +b.hs, +b.ht, cur), r2 = gradeRelay(b.hd, +b.hu, +b.hv, cur), e = b.he / 100, e2 = e * r2.mult;
+  var late = r1.t * e * r1.mult, clear = r1.t + late + b.hb / 1000, need = clear + (+b.ho + +b.ha) / 1000, t2min = need / (1 - e2), early = r2.t * e2;
+  return {
+    cur: cur, r1: r1, r2: r2, ok: r1.ok && r2.ok, e: e, e2: e2, late: late, latest: r1.t + late, clear: clear, need: need, t2min: t2min, tmsMin: t2min / r2.unit,
+    tmsShow: Math.ceil(t2min / r2.unit * 1000 - 1e-9) / 1000, early: early, earliest: r2.t - early, margin: r2.t - r1.t, reserve: r2.t - early - need,
+    parts: late + (+b.hb + +b.ho + +b.ha) / 1000 + early
+  };
+}
+/* the currents at which both relays are inside 2 × GS to 20 × GS, and the smallest reserve from the lowest of them up to the fault current.
+   The steps of Table 1 are looked at exactly: the current at which a relay reaches 5 or 10 times its setting, and the current just above it. */
+function gradeRange(b) {
+  var lo = Math.max(2 * b.hs, 2 * b.hu), hi = Math.min(20 * b.hs, 20 * b.hu), top = Math.min(+b.hi, hi), cs = [], pts = [], min = null, i, n = 160;
+  if (top > lo) {
+    for (i = 0; i <= n; i++) cs.push(i === n ? top : lo * Math.pow(top / lo, i / n));
+    [5 * b.hs, 10 * b.hs, 5 * b.hu, 10 * b.hu].forEach(function (c) { if (c > lo && c < top) cs.push(c, c * 1.000001); });
+    cs.sort(function (x, y) { return x - y; });
+    cs.forEach(function (c) {
+      var g = gradeAt(b, c);
+      pts.push([c, g.reserve]);
+      if (min === null || g.reserve < min[1] - 1e-12) min = [c, g.reserve];
+    });
+  }
+  return { lo: lo, hi: hi, top: top, pts: pts, min: min, some: top > lo, atTop: !!min && min[0] === top };
+}
+function gradeCalc(b) { var g = gradeAt(b, +b.hi); g.range = gradeRange(b); return g; }
+function gradeWarn(t) { return '<span class="warn">' + t + '</span>'; }
+function gradeWhy(r, name) { return name + ' sees ' + gradeX(r.m) + ' × its setting: ' + (r.low ? 'below 2 × GS' : 'above 20 × GS') + ', outside what this bench covers'; }
+/* the nearest 1, 2 or 5 below and above a value, for the ends of a logarithmic axis */
+function grade125(v, up) {
+  var e = Math.floor(Math.log(v) / Math.LN10 + 1e-9), list = [1, 2, 5, 10], i, x;
+  if (up) { for (i = 0; i < 4; i++) { x = list[i] * Math.pow(10, e); if (x >= v * 0.999) return x; } return 10 * Math.pow(10, e); }
+  for (i = 3; i >= 0; i--) { x = list[i] * Math.pow(10, e); if (x <= v * 1.001) return x; }
+  return Math.pow(10, e);
+}
+function gradeTick(v) { return v >= 1 ? fNum(v) : String(parseFloat(v.toPrecision(1))); }
+
+/* part 1: the two curves on logarithmic axes, each over 2 to 20 times its relay's setting, and the gap at the fault current */
+function gradeCurves(b, g) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 320 : 340, L = nar ? 50 : 62, R = nar ? 12 : 18, T = 16, Bm = 46, pw = W - L - R, ph = H - T - Bm;
+  var lg = function (x) { return Math.log(x) / Math.LN10; }, ca = Math.min(2 * b.hs, 2 * b.hu), cb = Math.max(20 * b.hs, 20 * b.hu), xa = lg(ca), xb = lg(cb);
+  var ends = [opTime(b.hc, 2, b.ht), opTime(b.hc, 20, b.ht), opTime(b.hd, 2, b.hv), opTime(b.hd, 20, b.hv)];
+  var ta = grade125(Math.min.apply(null, ends), false), tb = grade125(Math.max.apply(null, ends), true), ya = lg(ta), yb = lg(tb);
+  function X(c) { return L + (lg(c) - xa) / (xb - xa) * pw; }
+  function Y(t) { var d = Math.max(ya, Math.min(yb, lg(Math.max(t, 1e-9)))); return T + (yb - d) / (yb - ya) * ph; }
+  function pts(id, gs, tms) { var p = [], i, c; for (i = 0; i <= 48; i++) { c = 2 * gs * Math.pow(10, i / 48); p.push(f1(X(c)) + ',' + f1(Y(opTime(id, c / gs, tms)))); } return p.join(' '); }
+  var out = '<svg class="bc cp gd' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Operate time against current on logarithmic axes for the two relays, each from 2 to 20 times its setting.' +
+    (g.ok ? ' At ' + gradeA(g.cur) + ' A, R1 operates in ' + gradeS(g.r1.t) + ' s and R2 in ' + gradeS(g.r2.t) + ' s.' : '') + '">';
+  var e, v, many = yb - ya > 2.2;
+  for (e = Math.floor(ya) - 1; e <= Math.ceil(yb); e++) {
+    [1, 2, 5].forEach(function (k) {
+      v = k * Math.pow(10, e);
+      if (v < ta * 0.999 || v > tb * 1.001) return;
+      out += '<path class="bc-grid' + (k === 1 ? '' : ' minor') + '" d="M' + L + ' ' + f1(Y(v)) + 'H' + (L + pw) + '"/>' +
+        (k === 1 || !many ? '<text class="bc-ax" x="' + (L - 8) + '" y="' + f1(Y(v) + 4) + '" text-anchor="end">' + gradeTick(v) + ' s</text>' : '');
+    });
+  }
+  for (e = Math.floor(xa); e <= Math.ceil(xb); e++) {
+    [1, 2, 5].forEach(function (k) {
+      v = k * Math.pow(10, e);
+      if (v < ca * 0.999 || v > cb * 1.001) return;
+      out += '<path class="bc-grid' + (k === 1 ? '' : ' minor') + '" d="M' + f1(X(v)) + ' ' + T + 'V' + (T + ph) + '"/>' +
+        (k === 1 || !nar ? '<text class="bc-ax" x="' + f1(X(v)) + '" y="' + (T + ph + 17) + '" text-anchor="middle">' + gradeAmp(v) + '</text>' : '');
+    });
+  }
+  out += '<polyline class="gd-c1" points="' + pts(b.hc, b.hs, b.ht) + '"/><polyline class="bc-sel" points="' + pts(b.hd, b.hu, b.hv) + '"/>';
+  if (g.cur >= ca && g.cur <= cb) {
+    var x = X(g.cur);
+    out += '<path class="bc-mark" d="M' + f1(x) + ' ' + T + 'V' + (T + ph) + '"/>';
+    if (g.ok) {
+      var y1 = Y(g.r1.t), y2 = Y(g.r2.t), up = Math.min(y1, y2), dn = Math.max(y1, y2), right = x < L + pw - (nar ? 72 : 88);
+      out += '<path class="gd-gap" d="M' + f1(x) + ' ' + f1(y1) + 'V' + f1(y2) + '"/><circle class="gd-d1" cx="' + f1(x) + '" cy="' + f1(y1) + '" r="6"/><circle class="bc-dot" cx="' + f1(x) + '" cy="' + f1(y2) + '" r="6"/>';
+      /* the figure: up and to the right of the upper dot, where the curves fall away; with no room there, to the left of a tall gap or under the lower dot */
+      out += '<text class="gd-t" x="' + f1(right ? x + 10 : x - 10) + '" y="' + f1(right ? Math.max(up - 12, T + 16) : dn - up >= 64 ? (up + dn) / 2 + 5 : Math.min(dn + 24, T + ph - 8)) + '" text-anchor="' + (right ? 'start' : 'end') + '">' + gradeS(g.margin) + ' s</text>';
+    }
+  }
+  out += '<rect class="bc-frame" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '"/>';
+  out += '<text class="bc-ax dim" x="' + f1(L + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Current (logarithmic scale)</text>';
+  return out + '</svg>';
+}
+function gradeOutA(b) {
+  var g = gradeAt(b, +b.hi), r1 = g.r1, r2 = g.r2, q1 = CURVES[b.hc], q2 = CURVES[b.hd], cur = gradeA(g.cur);
+  var head = !g.ok ? bigRead('Gap between the two operate times', '–', '', gradeWarn(!r1.ok ? gradeWhy(r1, 'R1') : gradeWhy(r2, 'R2')))
+    : bigRead('Gap between the two operate times', g.margin > 0 ? gradeS(g.margin) : gradeWarn(gradeS(g.margin)), 's',
+      g.margin > 0 ? 'R2 ' + gradeS(r2.t) + ' s − R1 ' + gradeS(r1.t) + ' s, at ' + cur + ' A' : gradeWarn('at ' + cur + ' A, R2 does not wait for R1'));
+  function side(r) { return r.ok ? gradeS(r.t) + ' s <small>at ' + gradeX(r.m) + ' × its setting</small>' : '– <small>at ' + gradeX(r.m) + ' × its setting</small>'; }
+  var out = '<div class="bench-read">' + head + '<div class="read-side"><span class="read-l">R1, nearest the fault</span><span class="read-t">' + side(r1) + '</span>' +
+    '<span class="read-l gap">R2, upstream</span><span class="read-t">' + side(r2) + '</span></div></div>';
+  out += '<div class="bench-chart">' + gradeCurves(b, g) + '</div>' + chartKey([['key-lim', 'R1, nearest the fault'], ['key-sel', 'R2, upstream'], ['key-unr', 'The gap at the fault current']]);
+  out += '<p class="chart-note">Each curve is equation (1), drawn over 2 to 20 times its own relay\'s setting: R1 from ' + gradeAmp(2 * b.hs) + ' to ' + gradeAmp(20 * b.hs) + ', R2 from ' + gradeAmp(2 * b.hu) + ' to ' + gradeAmp(20 * b.hu) + '.</p>';
+  function row(name, r) {
+    return [name + ' at ' + gradeX(r.m) + ' × ' + sy('G<sub>S</sub>'), r.ok ? num(r.tms, 2) + ' × ' + r.unit.toFixed(4) + ' s = ' + gradeS(r.t) + ' s' : gradeWarn(r.low ? 'below 2 × GS' : 'above 20 × GS')];
+  }
+  function consts(id, q) { return ['Curve ' + id + ' <small>(Table A.1)</small>', 'k = ' + q.k + ' · c = ' + q.c + ' · α = ' + q.a]; }
+  out += '<div class="tbl kv wrap"><table><caption>IEC 60255-151:2009, equation (1) and Table A.1</caption><tbody>' +
+    '<tr><th scope="row" colspan="2" class="kv-eq">Equation (1): ' + sy('t(G) = TMS × [k ÷ ((G/G<sub>S</sub>)<sup>α</sup> − 1) + c]') + '</th></tr>' +
+    kvRows([consts(b.hc, q1)].concat(b.hc === b.hd ? [] : [consts(b.hd, q2)], [row('R1', r1), row('R2', r2)])) + '</tbody></table></div>';
+  return out;
+}
+
+/* part 2: the sum on a time line, one row for each part, and R2 at its earliest under it */
+function gradeSum(b, g) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, x0 = nar ? 8 : 16, wMax = W - 2 * x0, rowH = 40, top0 = 4, H = top0 + 6 * rowH + 30;
+  var end = Math.max(g.r2.t, g.need) * 1.04, ok = g.reserve >= 0;
+  function X(t) { return x0 + t / end * wMax; }
+  var over = g.clear + b.ho / 1000;
+  var rows = [
+    ['R1 operates', 0, g.r1.t, 'gs-r1', gradeMs(g.r1.t) + ' ms'],
+    [nar ? 'R1 late' : 'R1 late: its error', g.r1.t, g.latest, 'gs-err', '+ ' + gradeMs(g.late) + ' ms'],
+    ['Break time', g.latest, g.clear, 'gs-brk', '+ ' + tidy(b.hb) + ' ms'],
+    [nar ? 'Overshoot' : 'Overshoot time of R2', g.clear, over, 'gs-ov', '+ ' + tidy(b.ho) + ' ms'],
+    ['Allowance', over, g.need, 'gs-al', '+ ' + tidy(b.ha) + ' ms = ' + gradeMs(g.need) + ' ms'],
+    [nar ? 'R2, earliest' : 'R2 at its earliest', 0, Math.min(g.earliest, g.need), 'gs-r2', gradeMs(g.earliest) + ' ms']
+  ];
+  var out = '<svg class="bc cp gd' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The sum on a time line. R1 operates at ' + gradeMs(g.r1.t) + ' ms, at its latest ' + gradeMs(g.latest) +
+    ' ms. The current is out by ' + gradeMs(g.clear) + ' ms. With the overshoot time and the allowance: ' + gradeMs(g.need) + ' ms. R2 at its earliest operates at ' + gradeMs(g.earliest) + ' ms.">';
+  var yb = top0 + 6 * rowH, step = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000].filter(function (s) { return end * 1000 / s <= (nar ? 5 : 8); })[0] || 50000, t;
+  for (t = 0; t <= end * 1000; t += step) {
+    out += '<path class="bc-grid" d="M' + f1(X(t / 1000)) + ' ' + top0 + 'V' + yb + '"/><text class="bc-ax dim" x="' + f1(X(t / 1000)) + '" y="' + (yb + 17) + '" text-anchor="' + (t === 0 ? 'start' : 'middle') + '">' + t + (t === 0 ? ' ms' : '') + '</text>';
+  }
+  out += '<path class="gs-need" d="M' + f1(X(g.need)) + ' ' + (top0 + 4 * rowH + 19) + 'V' + (top0 + 5 * rowH + 1) + 'M' + f1(X(g.need)) + ' ' + (top0 + 5 * rowH + 18) + 'V' + (yb + 2) + '"/>';
+  rows.forEach(function (r, i) {
+    var y = top0 + i * rowH, xa = X(r[1]), xb = X(r[2]);
+    out += '<text class="gs-n" x="' + x0 + '" y="' + (y + 14) + '">' + r[0] + '</text><text class="gs-v' + (i === 5 ? (ok ? ' on' : ' bad') : '') + '" x="' + (x0 + wMax) + '" y="' + (y + 14) + '" text-anchor="end">' + r[4] + '</text>';
+    if (i === 5) out += '<rect class="gs-early" x="' + f1(X(g.earliest)) + '" y="' + (y + 20) + '" width="' + f1(Math.max(X(g.r2.t) - X(g.earliest), 1)) + '" height="13"/>';
+    out += '<rect class="' + r[3] + '" x="' + f1(xa) + '" y="' + (y + 20) + '" width="' + f1(Math.max(xb - xa, 1.5)) + '" height="13"/>';
+    if (i === 5) {
+      out += ok ? '<rect class="gs-res" x="' + f1(X(g.need)) + '" y="' + (y + 20) + '" width="' + f1(Math.max(X(g.earliest) - X(g.need), 1.5)) + '" height="13"/>'
+        : '<rect class="gs-short" x="' + f1(X(g.earliest)) + '" y="' + (y + 24) + '" width="' + f1(Math.max(X(g.need) - X(g.earliest), 1.5)) + '" height="5"/>';
+    }
+  });
+  return out + '</svg>';
+}
+function gradeOutB(b) {
+  var g = gradeAt(b, +b.hi);
+  if (!g.ok) return '<p class="fine">' + gradeWarn('The sum needs a current at which both relays are between 2 and 20 times their settings. Change the fault current or a setting in part 1.') + '</p>';
+  var ok = g.reserve >= 0, r1 = g.r1, r2 = g.r2, pc = tidy(b.he), need = gradeMs(g.need);
+  var out = '<div class="bench-read">' + (ok ? bigRead('In reserve', gradeMs(g.reserve), 'ms', 'R2 at its earliest, ' + gradeMs(g.earliest) + ' ms, comes after the ' + need + ' ms of the sum')
+    : bigRead('Short by', gradeWarn(gradeMs(g.reserve)), 'ms', gradeWarn('R2 at its earliest, ' + gradeMs(g.earliest) + ' ms, comes before the ' + need + ' ms of the sum'))) +
+    '<div class="read-side"><span class="read-l">Smallest ' + sy('TMS') + ' of R2 for this sum</span><span class="read-t' + (ok ? '' : ' warn') + '">' + g.tmsShow.toFixed(3) + ' <small>set: ' + num(b.hv, 2) + '</small></span>' +
+    '<span class="read-l gap">The five parts</span><span class="read-t">' + gradeMs(g.parts) + ' ms <small>in a gap of ' + gradeS(g.margin) + ' s</small></span></div></div>';
+  out += '<div class="bench-chart">' + gradeSum(b, g) + '</div>' + chartKey(ok ? [['key-gsres', 'Reserve'], ['key-band', 'R2 early: its error']] : [['key-gsshort', 'Short by this much'], ['key-band', 'R2 early: its error']]);
+  out += '<p class="chart-note">The dashed line is the end of the sum: R2 must not operate before it. The last bar runs on, pale, to R2\'s theoretical time.</p>';
+  var over = gradeMs(g.clear + b.ho / 1000), e2pc = tidy(b.he * r2.mult), gs = sy('G<sub>S</sub>');
+  out += '<div class="tbl kv wrap"><table><caption>The sum, part by part: arithmetic on the values set here</caption><tbody>' + kvRows([
+    ['R1 operates (3.6)', gradeMs(r1.t) + ' ms'],
+    ['+ ' + gradeMs(g.late) + ' ms: R1 late, ' + pc + ' % × ' + r1.mult + ' <small>(Table 1 at ' + gradeX(r1.m) + ' × ' + gs + ')</small>', gradeMs(g.latest) + ' ms'],
+    ['+ ' + tidy(b.hb) + ' ms: break time of the breaker', gradeMs(g.clear) + ' ms'],
+    ['+ ' + tidy(b.ho) + ' ms: overshoot time of R2 (3.9)', over + ' ms'],
+    ['+ ' + tidy(b.ha) + ' ms: allowance', need + ' ms'],
+    ['÷ ' + parseFloat((1 - g.e2).toFixed(4)) + ': R2 may be ' + e2pc + ' % early, ' + pc + ' % × ' + r2.mult + ' <small>(Table 1 at ' + gradeX(r2.m) + ' × ' + gs + ')</small>', gradeMs(g.t2min) + ' ms'],
+    ['Smallest ' + sy('TMS') + ' of R2 <small>(' + gradeMs(g.t2min) + ' ms ÷ ' + r2.unit.toFixed(4) + ' s = ' + g.tmsMin.toFixed(4) + ')</small>', g.tmsShow.toFixed(3)],
+    ['R2 with ' + sy('TMS') + ' ' + num(b.hv, 2), gradeMs(r2.t) + ' ms'],
+    ['R2 at its earliest: − ' + e2pc + ' %', gradeMs(g.earliest) + ' ms'],
+    [(ok ? 'In reserve: ' : 'Short: ') + gradeMs(g.earliest) + ' − ' + need, ok ? gradeMs(g.reserve) + ' ms' : gradeWarn('−' + gradeMs(g.reserve) + ' ms')]
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>Where each part comes from:</b> the operate time and its limits are IEC 60255-151 (3.6, 3.2, and 5.2 with Table 1). The overshoot time is the figure the manufacturer shall declare (3.9, 5.4.2). The break time is the opening time plus the arcing time of the breaker (IEV 441-17-36, -38, -39). The allowance is a figure you choose. ' +
+    '<b>The sum itself is arithmetic</b>, not a requirement of a standard, and “grading margin” is the usual working name: IEC 60255-151 does not define it. ' +
+    '<b>For history:</b> the 1986 IEEE Buff Book text lists 0.08 s breaker opening time + 0.10 s relay overtravel + 0.22 s safety factor = 0.40 s, and says the interval is usually 0.3 to 0.4 s. That edition is superseded.</p>';
+  return out;
+}
+
+/* part 3: the reserve of part 2 at every current from where both relays have reached 2 × GS up to the fault current */
+function gradeLine(b, g, rg) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 270 : 280, L = nar ? 54 : 66, R = nar ? 14 : 20, T = 16, Bm = 44, pw = W - L - R, ph = H - T - Bm;
+  var lg = function (x) { return Math.log(x) / Math.LN10; }, xa = lg(rg.lo), xb = lg(rg.top), lo = 0, hi = 0;
+  rg.pts.forEach(function (p) { lo = Math.min(lo, p[1] * 1000); hi = Math.max(hi, p[1] * 1000); });
+  var span = Math.max(hi - lo, 1), step = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000].filter(function (s) { return span / s <= 5; })[0] || 100000;
+  var ya = Math.floor(lo / step + 1e-9) * step, yb = Math.ceil(hi / step - 1e-9) * step;
+  if (yb === ya) yb = ya + step;
+  function X(c) { return L + (lg(c) - xa) / (xb - xa) * pw; }
+  function Y(ms) { return T + (yb - ms) / (yb - ya) * ph; }
+  var out = '<svg class="bc cp gd' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The reserve against current, from ' + gradeA(rg.lo) + ' A up to ' + gradeA(rg.top) + ' A. The smallest reserve is ' +
+    (rg.min[1] < 0 ? 'minus ' : '') + gradeMs(rg.min[1]) + ' ms at ' + gradeA(rg.min[0]) + ' A.">';
+  var v, e, m, n = 0;
+  if (ya < 0) out += '<rect class="gl-neg" x="' + L + '" y="' + f1(Y(0)) + '" width="' + pw + '" height="' + f1(Y(ya) - Y(0)) + '"/>';
+  for (v = ya; v <= yb + 1e-9; v += step) out += '<path class="bc-grid' + (v === 0 ? ' strong' : '') + '" d="M' + L + ' ' + f1(Y(v)) + 'H' + (L + pw) + '"/><text class="bc-ax" x="' + (L - 8) + '" y="' + f1(Y(v) + 4) + '" text-anchor="end">' + (v < 0 ? '−' + (-v) : v) + '</text>';
+  var ticks = [[1, 1.5, 2, 3, 4, 5, 6, 8], [1, 2, 5], [1]].map(function (set) {
+    var list = [];
+    for (e = Math.floor(xa); e <= Math.ceil(xb); e++) set.forEach(function (k) { m = k * Math.pow(10, e); if (m >= rg.lo * 0.999 && m <= rg.top * 1.001) list.push(m); });
+    return list;
+  }).filter(function (list) { return list.length <= (nar ? 5 : 8); })[0] || [];
+  ticks.forEach(function (m) {
+    n++;
+    out += '<path class="bc-grid minor" d="M' + f1(X(m)) + ' ' + T + 'V' + (T + ph) + '"/><text class="bc-ax" x="' + f1(X(m)) + '" y="' + (T + ph + 17) + '" text-anchor="' + (X(m) < L + 22 ? 'start' : X(m) > L + pw - 22 ? 'end' : 'middle') + '">' + gradeAmp(m) + '</text>';
+  });
+  if (!n) out += '<text class="bc-ax" x="' + L + '" y="' + (T + ph + 17) + '">' + gradeAmp(rg.lo) + '</text><text class="bc-ax" x="' + (L + pw) + '" y="' + (T + ph + 17) + '" text-anchor="end">' + gradeAmp(rg.top) + '</text>';
+  out += '<polyline class="bc-sel" points="' + rg.pts.map(function (p) { return f1(X(p[0])) + ',' + f1(Y(p[1] * 1000)); }).join(' ') + '"/>';
+  if (!rg.atTop) out += '<circle class="gl-min" cx="' + f1(X(rg.min[0])) + '" cy="' + f1(Y(rg.min[1] * 1000)) + '" r="6"/>';
+  out += '<circle class="bc-dot" cx="' + f1(X(rg.top)) + '" cy="' + f1(Y(rg.pts[rg.pts.length - 1][1] * 1000)) + '" r="6"/>';
+  out += '<rect class="bc-frame" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '"/>';
+  out += '<text class="bc-ax dim" x="' + f1(L + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Current (logarithmic scale)</text><text class="bc-ax dim" x="' + (L + pw - 10) + '" y="' + (Y(rg.pts[rg.pts.length - 1][1] * 1000) < T + ph / 2 ? T + ph - 10 : T + 18) + '" text-anchor="end">Reserve, ms</text>';
+  return out + '</svg>';
+}
+function gradeSigned(t) { return (t < 0 ? '−' : '+') + gradeMs(t) + ' ms'; }
+function gradeOutC(b) {
+  var g = gradeAt(b, +b.hi), rg = gradeRange(b);
+  if (!rg.some) return '<p class="fine">' + gradeWarn('There is no current here at which both relays are between 2 and 20 times their settings and which is not above the fault current of part 1.') + '</p>';
+  var half = gradeAt(b, b.hi / 2), min = rg.min, neg = min[1] < 0, cut = rg.top < +b.hi;
+  function at(x) { return x.ok ? (x.reserve < 0 ? gradeWarn(gradeSigned(x.reserve)) : gradeSigned(x.reserve)) : '–'; }
+  var out = '<div class="bench-read">' + bigRead('Smallest reserve up to ' + gradeA(rg.top) + ' ' + sy('A'), neg ? gradeWarn('−' + gradeMs(min[1])) : gradeMs(min[1]), 'ms',
+    (neg ? gradeWarn('at ' + gradeA(min[0]) + ' A the sum is not covered') : 'at ' + gradeA(min[0]) + ' A') + ' · looked for from ' + gradeA(rg.lo) + ' A') +
+    '<div class="read-side"><span class="read-l">At the fault current, ' + gradeA(g.cur) + ' ' + sy('A') + '</span><span class="read-t">' + at(g) + '</span>' +
+    '<span class="read-l gap">At half of it, ' + gradeA(b.hi / 2) + ' ' + sy('A') + '</span><span class="read-t">' + at(half) + '</span></div></div>';
+  out += '<div class="bench-chart">' + gradeLine(b, g, rg) + '</div>' + chartKey([['key-sel', 'Reserve of part 2 at each current']].concat(rg.atTop ? [['key-ring', 'At ' + gradeA(rg.top) + ' A: the smallest']] : [['key-ring', 'At ' + gradeA(rg.top) + ' A'], ['key-you', 'The smallest']]));
+  out += '<p class="chart-note">Arithmetic on equation (1) and Table 1. The line steps where a relay passes 5 or 10 times its setting: there the multiplier of Table 1 changes.</p>';
+  out += '<p class="fine"><b>Where the margin is checked:</b> the 1986 IEEE text takes the interval where both relays carry the same current: at the largest short-circuit current both can see together, or at the instantaneous setting of the downstream relay if that is lower. That edition is superseded, and the sentence is here as history. ' +
+    '<b>What the bench does:</b> it repeats the sum of part 2 from ' + gradeA(rg.lo) + ' A, where both relays have reached 2 times their settings, up to ' + gradeA(rg.top) + ' A, ' +
+    (cut ? 'where a relay reaches 20 times its setting.' : 'the fault current of part 1.') + '</p>';
+  return out;
+}
+function bGrade(data, b, ctx, page) {
+  var s = ctx.bench || benchDefaults(), ids = CURVE_IDS.map(function (id) { return [id, id]; });
+  function part(n, title, small, controls, id, out) {
+    return '<div class="tool-part"><h3><b>' + n + '</b>' + title + (small ? ' <small>' + small + '</small>' : '') + '</h3><div class="tool-grid"><form class="controls" autocomplete="off">' + controls +
+      '</form><div class="tool-out" id="' + id + '" aria-live="polite">' + out + '</div></div></div>';
+  }
+  function relay(legend, gs, tms, curve) {
+    return '<fieldset class="grp"><legend>' + legend + '</legend>' + benchSlider(s, gs, 'Setting, ' + sy('G<sub>S</sub>')) + benchSlider(s, tms, 'Time multiplier, ' + sy('TMS')) +
+      '<div><span class="ctl-l">Curve of Table A.1</span>' + benchPick(s, curve, ids, 'gd-seg') + '</div></fieldset>';
+  }
+  return '<section class="sec tight"><div class="wrap">' + toolCrumbs(data, b, page) + '<div class="tool" id="tool-grade">' + toolHead(data, b, ctx, 'IEC 60255-151', page) +
+    part(1, 'Two relays, one fault', 'IEC 60255-151:2009, equation (1)',
+      '<fieldset class="grp"><legend>The fault</legend>' + benchSlider(s, 'hi', 'Largest current through both relays') + '</fieldset>' +
+      relay('R1, nearest the fault', 'hs', 'ht', 'hc') + relay('R2, upstream', 'hu', 'hv', 'hd'), 'grade-out-a', gradeOutA(s)) +
+    part(2, 'What the gap must cover', '3.2, 3.9, 5.2 with Table 1 · the sum is arithmetic',
+      benchSlider(s, 'he', 'Assigned error of both relays') + benchSlider(s, 'hb', 'Break time of the breaker') +
+      benchSlider(s, 'ho', 'Overshoot time of R2') + benchSlider(s, 'ha', 'Allowance'), 'grade-out-b', gradeOutB(s)) +
+    part(3, 'Below the largest current', 'arithmetic on equation (1) and Table 1',
+      '<p class="ctl-h">No settings of its own: this part takes the relays of part 1 and the sum of part 2, and repeats the sum at every current up to the fault current.</p>' +
+      benchReset('grade'), 'grade-out-c', gradeOutC(s)) +
+    listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+BENCH_OUTS.grade = [['grade-out-a', gradeOutA], ['grade-out-b', gradeOutB], ['grade-out-c', gradeOutC]];
+
+/* The starting text of the tool. It is content, so the owner can change it. */
+BENCH_TEXT.grade = {
+  eyebrow: 'IEC 60255-151:2009 · 3.6 · 3.9 · 5.2, Table 1 · IEC 60050-441',
+  title: 'The grading margin, part by part',
+  text: 'Two inverse-time relays in series see the same fault. Set both relays and the fault current, then build the wait of the upstream relay part by part: the errors of the two relays, the break time, the overshoot time and an allowance. The start values are the episode\'s example, and every one of them is assumed.',
+  notes: [
+    'IEC 60255-151:2009, edition 1.0, the current edition. The operate time runs from the change of the characteristic quantity, with the relay in reset, to the instant the relay operates (3.6). The dependent time characteristic is t(G) = TMS × [k ÷ ((G/GS)^α − 1) + c], equation (1), with the constants of Table A.1 for curves A to F.',
+    '3.2 and 5.2: limit curves on either side of the theoretical curve give the maximum and the minimum operate time. The manufacturer declares an assigned error, as a percentage of the theoretical time, and Table 1 multiplies it by 2.5 from 2 to 5 times the setting, by 1.5 from 5 to 10 times, and by 1 from 10 times the setting to GD. Where two ranges meet, the bench takes the larger multiplier. It covers 2 to 20 times each setting: the minimum value of GD is 20 × GS.',
+    '3.9 and 5.4.2: the overshoot time is the operate time minus the longest application of the current that still causes no operation, and the manufacturer shall declare it. The test of 6.5.3 finds it: at 5 × GS the injection is shortened in steps of 5 ms until five successive injections cause no operation.',
+    'IEC 60050-441: the opening time runs from the start of the opening operation until the arcing contacts have parted in every pole (441-17-36). The arcing time runs from the first arc until the arc is finally out in every pole (441-17-38). The break time is the first followed by the second (441-17-39): the fault current flows until its end.',
+    'The sum is arithmetic, not a requirement of a standard: the upstream relay at its earliest has to come after the downstream relay at its latest, the break time, the overshoot time of the upstream relay and an allowance. “Grading margin” is the usual working name. IEC 60255-151 does not define it, and IEEE texts say coordination time interval.',
+    'The start values are the episode\'s example, every one assumed: R1 400 A and TMS 0.10, R2 600 A and TMS 0.15, both on curve A with an assigned error of 5 %, break time 60 ms, overshoot time 30 ms, allowance 50 ms, 4800 A through both. R1 operates in 0.275 s, at its latest 288.5 ms. The current is out by 348.5 ms. With the overshoot time and the allowance: 428.5 ms. R2 needs TMS ≥ 0.141. With 0.15 it operates in 0.495 s, at its earliest 457.4 ms, with 28.9 ms in reserve. At 2400 A the reserve is 101 ms.',
+    'For history: the 1986 edition of IEEE Std 242 (the Buff Book) says the interval between inverse-time overcurrent relays is usually 0.3 to 0.4 s, and lists 0.08 s breaker opening time, 0.10 s relay overtravel and a safety factor of 0.22 s. That edition is superseded by IEEE Std 242-2001, which IEEE lists as inactive-reserved since 25 March 2021. With 100 ms in place of the 30 ms of overshoot time, as in the episode, the example needs TMS ≥ 0.164.',
+    'Not here: the tables of IEEE Std 242-2001, the text of IEEE Std C37.230-2020, manufacturers\' margin formulas, breaker times from IEC 62271-100, fuses, instantaneous elements, earth-fault relays and directional schemes. This is not a setting procedure: a setting study works from the full text of the standards and from the declared data of the relays and breakers.'
   ]
 };
 
@@ -5862,7 +6167,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     buildDocument: buildDocument, normalize: normalize, validate: validate, fnv: fnv, parseRoute: parseRoute, renderShell: renderShell,
     parseRef: parseRef, refIndex: refIndex, parseChapters: parseChapters, chaptersText: chaptersText, opTime: opTime, tolMult: tolMult,
-    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, vlfCalc: vlfCalc, vlfAt: vlfAt, earthCalc: earthCalc, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
+    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, vlfCalc: vlfCalc, vlfAt: vlfAt, earthCalc: earthCalc, gradeCalc: gradeCalc, gradeAt: gradeAt, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
     toolPages: toolPages, toolEpisode: toolEpisode, toolOfVideo: toolOfVideo, toolHref: toolHref, TOOL_KINDS: TOOL_KINDS, TOOL_EP: TOOL_EP, SHARE_TO: SHARE_TO,
     parseSymbol: parseSymbol, parseTime: parseTime, fmtTime: fmtTime, slugify: slugify, siteStats: siteStats, filterVideos: filterVideos,
     libraryVideos: libraryVideos, newBlock: newBlock, BLOCKS: BLOCKS, fill: fill, hrefOf: hrefOf, accentVars: accentVars,
