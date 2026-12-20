@@ -157,12 +157,12 @@ function bayGlyph(cls) {
    Schema 2: the site is a list of pages, each page a list of sections ("blocks").
    Everything a visitor reads lives in this data, so the Studio can change all of it. */
 var AREA_COLORS = { blue: 'var(--blue)', orange: 'var(--orange)', green: 'var(--green)', yellow: 'var(--yellow)', red: 'var(--red)' };
-var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq', 'vlf', 'earth', 'grade'];
+var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq', 'vlf', 'earth', 'grade', 'ohm'];
 var MOTIF_NAMES = {
   bay: 'Feeder bay (general)', curve: 'Inverse-time curves', clock: 'Clock number', knee: 'Excitation curve',
   spike: 'Voltage spikes', plate: 'CT nameplate', ramp: 'Voltage along a cable', links: 'Link box',
   diff: 'Differential zone', polarity: 'CT polarity', gis: 'GIS enclosure', charge: 'Cable capacitance and shunt reactor',
-  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence', vlf: 'Very low frequency wave', earth: 'Touch and step voltage over a grid', grade: 'Two relay curves and the grading margin'
+  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence', vlf: 'Very low frequency wave', earth: 'Touch and step voltage over a grid', grade: 'Two relay curves and the grading margin', ohm: 'A pole measured with four leads'
 };
 /* Interface wording. Each can be changed under Studio, Site, Wording. */
 var LABELS = {
@@ -265,16 +265,17 @@ var BLOCKS = {
   tov: { name: 'Tool: surge arrester Ur and Uc', about: 'The nameplate, the operating duty test and an overvoltage against Uc and Ur of a metal-oxide surge arrester (IEC 60099-4).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   seq: { name: 'Tool: operating sequence', about: 'The rated operating sequence of a circuit-breaker and the instants inside it (IEC 62271-100, IEC 60050-441).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   vlf: { name: 'Tool: VLF cable test', about: 'The three a.c. tests after installation of an MV cable, the very low frequency wave and the charging current (IEC 60502-2, IEC 60060-3).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  ohm: { name: 'Tool: micro-ohm test', about: 'The resistance of the main circuit: the test current, the reference and the limit of the routine test, the increase after a type test (IEC 62271-1).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   grade: { name: 'Tool: grading margin', about: 'Two inverse-time relays in series: the gap between their operate times and the sum it has to cover (IEC 60255-151).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   earth: { name: 'Tool: step and touch voltage', about: 'The tolerable body current, the tolerable touch and step voltages, and a grid held against them (IEEE Std 80).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   tools: { name: 'Bench index', about: 'One card for every interactive tool on the site, with a link to its page.', f: { eyebrow: 's', title: 's' } },
   standards: { name: 'Standards index', about: 'Every document the videos cite, with the episodes that cite it.', f: { note: 's' } }
 };
-var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'tools'];
+var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'tools'];
 /* The interactive tools. Each one is a kind of section. The episode it belongs to and the drawing on its card are fixed here. */
-var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade'];
-var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25, vlf: 26, earth: 27, grade: 28 };
-var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq', vlf: 'vlf', earth: 'earth', grade: 'grade' };
+var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm'];
+var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25, vlf: 26, earth: 27, grade: 28, ohm: 29 };
+var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq', vlf: 'vlf', earth: 'earth', grade: 'grade', ohm: 'ohm' };
 function normButtons(x, strict) {
   var out = arr(x).map(function (b) { b = obj(b); return { label: str(b.label), to: str(b.to).trim(), pri: !!b.pri }; });
   return strict ? out.filter(function (b) { return b.label.trim(); }) : out;
@@ -362,6 +363,7 @@ function newBlock(type) {
     vlf: clone(BENCH_TEXT.vlf),
     earth: clone(BENCH_TEXT.earth),
     grade: clone(BENCH_TEXT.grade),
+    ohm: clone(BENCH_TEXT.ohm),
     tools: { eyebrow: '', title: '' },
     standards: { note: '' }
   }[type] || {};
@@ -920,7 +922,19 @@ function artGrade() {
     '<text class="m-t" x="' + f1(x + 8) + '" y="' + f1(y2 - 9) + '">0.22 s</text>' +
     '<text class="m-t m-ty" x="204" y="62">R2</text><text class="m-t" x="176" y="120">R1</text>';
 }
-var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq, vlf: artVlf, earth: artEarth, grade: artGrade };
+/* One closed pole measured with four leads (a sketch): the current leads at the ends, the sensing leads inside them, and the reading of
+   the episode's assumed example, 40.0 µΩ. */
+function artOhm() {
+  return '<path class="m-l" style="stroke-width:5" d="M162 48H294"/>' +
+    '<path class="m-f" d="M200 37V59M228 37V59M256 37V59"/>' +
+    '<path class="m-l" style="stroke-width:1.6" d="M168 48V124H190M288 48V124H266"/>' +
+    '<path class="m-y" style="stroke-width:1.6" d="M184 48V92H206V106M272 48V92H250V106"/>' +
+    '<circle class="m-sf" cx="168" cy="48" r="4.5"/><circle class="m-sf" cx="288" cy="48" r="4.5"/>' +
+    '<circle class="m-yf" cx="184" cy="48" r="4.5"/><circle class="m-yf" cx="272" cy="48" r="4.5"/>' +
+    '<rect class="m-f" x="190" y="106" width="76" height="36" rx="3"/>' +
+    '<text class="m-t m-ty" x="228" y="130" text-anchor="middle">40.0 µΩ</text>';
+}
+var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq, vlf: artVlf, earth: artEarth, grade: artGrade, ohm: artOhm };
 function motifArt(name) { return (ART[name] || artBay)(); }
 
 /* ---------- the home page drawing: the three areas as feeder bays on a 380 kV busbar ---------- */
@@ -1289,9 +1303,9 @@ function bPromo(data, b, ctx) {
   var P = 'block:' + b.id + ':', t = b.buttons.length ? hrefOf(data, b.buttons[0].to) : null;
   var art = '<svg viewBox="140 14 176 152" aria-hidden="true" focusable="false">' + motifArt(b.art) + '</svg>';
   return '<section class="sec"><div class="wrap teaser"><div class="teaser-copy">' +
-    tx(ctx, 'p', 'eyebrow', P + 'eyebrow', b.eyebrow, { ph: 'Small line above the heading' }) +
-    tx(ctx, 'h2', 'h2', P + 'title', b.title, { ph: 'Heading' }) +
-    tx(ctx, 'p', 'teaser-p', P + 'text', b.text, { ph: 'Text' }) + btnRow(data, b.buttons, ctx, b.id) + '</div>' +
+    tx(ctx, 'p', 'eyebrow', P + 'eyebrow', b.eyebrow, { ph: 'Small line above the heading', fill: data }) +
+    tx(ctx, 'h2', 'h2', P + 'title', b.title, { ph: 'Heading', fill: data }) +
+    tx(ctx, 'p', 'teaser-p', P + 'text', b.text, { ph: 'Text', fill: data }) + btnRow(data, b.buttons, ctx, b.id) + '</div>' +
     (t && !ctx.edit ? '<a class="teaser-art" href="' + esc(t.href) + '"' + (t.kind === 'ext' ? ' target="_blank" rel="noopener"' : '') + ' aria-label="' + esc(b.buttons[0].label) + '">' + art + '</a>' : '<div class="teaser-art">' + art + '</div>') +
     '</div></section>';
 }
@@ -1374,7 +1388,7 @@ var RENDER = {
   curve: function (data, b, ctx, page) { return bCurve(data, b, ctx, page); }, clock: function (data, b, ctx, page) { return bClock(data, b, ctx, page); },
   charge: function (data, b, ctx, page) { return bCharge(data, b, ctx, page); }, pd: function (data, b, ctx, page) { return bPd(data, b, ctx, page); },
   plate: function (data, b, ctx, page) { return bPlate(data, b, ctx, page); }, sheath: function (data, b, ctx, page) { return bSheath(data, b, ctx, page); },
-  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); }, vlf: function (data, b, ctx, page) { return bVlf(data, b, ctx, page); }, earth: function (data, b, ctx, page) { return bEarth(data, b, ctx, page); }, grade: function (data, b, ctx, page) { return bGrade(data, b, ctx, page); },
+  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); }, vlf: function (data, b, ctx, page) { return bVlf(data, b, ctx, page); }, earth: function (data, b, ctx, page) { return bEarth(data, b, ctx, page); }, grade: function (data, b, ctx, page) { return bGrade(data, b, ctx, page); }, ohm: function (data, b, ctx, page) { return bOhm(data, b, ctx, page); },
   tools: function (data, b, ctx, page) { return bTools(data, b, ctx, page); }
 };
 /* The bar the owner sees on each section in edit mode. */
@@ -3533,6 +3547,215 @@ BENCH_TEXT.grade = {
     'The start values are the episode\'s example, every one assumed: R1 400 A and TMS 0.10, R2 600 A and TMS 0.15, both on curve A with an assigned error of 5 %, break time 60 ms, overshoot time 30 ms, allowance 50 ms, 4800 A through both. R1 operates in 0.275 s, at its latest 288.5 ms. The current is out by 348.5 ms. With the overshoot time and the allowance: 428.5 ms. R2 needs TMS ≥ 0.141. With 0.15 it operates in 0.495 s, at its earliest 457.4 ms, with 28.9 ms in reserve. At 2400 A the reserve is 101 ms.',
     'For history: the 1986 edition of IEEE Std 242 (the Buff Book) says the interval between inverse-time overcurrent relays is usually 0.3 to 0.4 s, and lists 0.08 s breaker opening time, 0.10 s relay overtravel and a safety factor of 0.22 s. That edition is superseded by IEEE Std 242-2001, which IEEE lists as inactive-reserved since 25 March 2021. With 100 ms in place of the 30 ms of overshoot time, as in the episode, the example needs TMS ≥ 0.164.',
     'Not here: the tables of IEEE Std 242-2001, the text of IEEE Std C37.230-2020, manufacturers\' margin formulas, breaker times from IEC 62271-100, fuses, instantaneous elements, earth-fault relays and directional schemes. This is not a setting procedure: a setting study works from the full text of the standards and from the declared data of the relays and breakers.'
+  ]
+};
+
+/* ---------- the bench for episode 29: the micro-ohm test (the resistance of the main circuit) ----------
+   Read on 20 December 2026 (the fact-check table of the project doc day-29-micro-ohm-test.md), IEC 62271-1:2017 with Amendment 1:2021:
+   8.1 c) the measurement of the resistance of the main circuit is a routine test; 8.4 the DC voltage drop or the resistance of each pole,
+   under conditions as similar as possible to the measurement before the continuous current test, with a test current in the range of
+   7.4.4, not above 1.2 × Ru; for assemblies the expected resistance may have to be calculated from the relevant type tests.
+   7.4.4.1 the procedure: nearest accessible points, the average of three measurements with one no-load open-and-close cycle of each
+   switching device between them, DC; rated continuous current of 50 A or less: that current, −20 % to 0 %; above 50 A: any convenient
+   value from 50 A (included) up to the rated continuous current; after a test: the identical procedure, both measurements at ambient
+   temperature and no more than 10 K apart, the increase being the difference between the two averages.
+   7.4.4.2 not above 100 % for each phase after making and breaking tests; 7.4.4.3 not above 20 % for each phase after other tests, and
+   above it a continuous current test (7.5); both are default values by their notes. 7.5.5 Ru is measured before the continuous current
+   test at ambient air temperature by 7.4.4. 11.3.7 and 11.5.3 d) the manufacturer's documents for site tests and maintenance limits.
+   IEC 60050-441: 441-15-02 and 441-13-02, main circuit. IEC 62271-1:2007, 6.4.1 note (replaced in 2017): shown as history.
+   Not from a standard, and said so on the page: every start value, the voltage I × R, the percentages and the heat I² × R. */
+
+/* round values for the two current sliders; the rule of 7.4.4.1 itself works for any value */
+var OHM_IR = [10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300];
+var OHM_IT = [5, 8, 10, 13, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250, 300, 400, 500, 600, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300];
+BENCH_NUM.ji = [0, OHM_IR.length - 1, 1, OHM_IR.indexOf(2000)]; BENCH_NUM.jt = [0, OHM_IT.length - 1, 1, OHM_IT.indexOf(100)];
+BENCH_NUM.ja = [5, 200, 0.1, 39.6]; BENCH_NUM.jb = [5, 200, 0.1, 40.3]; BENCH_NUM.jc = [5, 200, 0.1, 40.1];
+BENCH_NUM.jp = [5, 260, 0.1, 41.5]; BENCH_NUM.jq = [5, 260, 0.1, 42.3]; BENCH_NUM.jr = [5, 260, 0.1, 44];
+BENCH_NUM.je = [5, 200, 0.1, 40]; BENCH_NUM.jf = [5, 500, 0.1, 46]; BENCH_NUM.jd = [0, 30, 1, 4];
+BENCH_PICK.jk = ['other', 'mb']; BENCH_START.jk = 'other';
+TOOL_KEYS.ohm = ['ji', 'jt', 'ja', 'jb', 'jc', 'jp', 'jq', 'jr', 'je', 'jf', 'jk', 'jd'];
+function ohmIr(b) { return OHM_IR[Math.max(0, Math.min(OHM_IR.length - 1, Math.round(b.ji)))]; }
+function ohmIt(b) { return OHM_IT[Math.max(0, Math.min(OHM_IT.length - 1, Math.round(b.jt)))]; }
+/* micro-ohms with one decimal as they are read (40.0), an average with two (40.00), a percentage with one, rounded half up */
+function ohmR(r) { return (Math.round(r * 10 + 1e-7) / 10).toFixed(1); }
+function ohmR2(r) { return (Math.round(r * 100 + 1e-7) / 100).toFixed(2); }
+function ohmPct(p) { return (Math.round(Math.abs(p) * 10 + 1e-7) / 10).toFixed(1); }
+function ohmA(a) { return a >= 10000 ? fNum(a) : String(parseFloat(a.toFixed(1))); }
+function ohmVolt(v) { return v >= 1 ? v.toFixed(2) + ' V' : v >= 1e-4 ? (v * 1000).toFixed(2) + ' mV' : (v * 1e6).toFixed(1) + ' µV'; }
+BENCH_SHOW.ji = function (b) { return ohmA(ohmIr(b)) + ' A'; }; BENCH_SHOW.jt = function (b) { return ohmA(ohmIt(b)) + ' A'; };
+['ja', 'jb', 'jc', 'jp', 'jq', 'jr', 'je', 'jf'].forEach(function (k) { BENCH_SHOW[k] = function (b) { return ohmR(+b[k]) + ' µΩ'; }; });
+BENCH_SHOW.jd = function (b) { return tidy(b.jd) + ' K'; };
+
+function ohmCalc(b) {
+  var Ir = ohmIr(b), It = ohmIt(b), small = Ir <= 50, lo = small ? Math.round(Ir * 0.8 * 1e6) / 1e6 : 50, hi = Ir;
+  var why = It < lo - 1e-9 ? 'low' : It > hi + 1e-9 ? 'high' : '';
+  var ru = Math.round((+b.ja + +b.jb + +b.jc) / 3 * 1e6) / 1e6, limit = Math.round(ru * 1.2 * 1e6) / 1e6;
+  var poles = [['A', +b.jp], ['B', +b.jq], ['C', +b.jr]].map(function (p) { return { name: p[0], r: p[1], pct: p[1] / ru * 100, ok: p[1] <= limit + 1e-9 }; });
+  var before = +b.je, after = +b.jf, inc = (after - before) / before * 100, mb = b.jk === 'mb', crit = mb ? 100 : 20;
+  return {
+    Ir: Ir, It: It, small: small, lo: lo, hi: hi, inside: !why, why: why, ru: ru, limit: limit, poles: poles,
+    within: poles.filter(function (p) { return p.ok; }).length, top: poles.reduce(function (m, p) { return p.r > m.r ? p : m; }, poles[0]),
+    volt: It * ru * 1e-6, voltLo: lo * ru * 1e-6, voltHi: hi * ru * 1e-6, heatRu: Ir * Ir * ru * 1e-6, heatLim: Ir * Ir * limit * 1e-6,
+    before: before, after: after, diff: after - before, inc: inc, mb: mb, crit: crit, incOk: inc <= crit + 1e-9, dT: +b.jd, dTok: +b.jd <= 10
+  };
+}
+function ohmWarn(t) { return '<span class="warn">' + t + '</span>'; }
+
+/* part 1: the range of the test current on a logarithmic axis, 1 A to 10 kA, and the chosen current on it */
+function ohmRange(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = 150, x0 = nar ? 14 : 24, pw = W - 2 * x0;
+  function X(a) { return x0 + Math.log(a) / Math.LN10 / 4 * pw; }
+  var xa = X(C.lo), xb = X(C.hi), xt = X(C.It), cw = nar ? 7.7 : 8.6, la = ohmA(C.lo) + ' A', lb = ohmA(C.hi) + ' A', e;
+  var out = '<svg class="bc cp oh' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The test current on a logarithmic axis from 1 A to 10 kA. Allowed: ' + ohmA(C.lo) + ' A to ' + ohmA(C.hi) +
+    ' A. Chosen: ' + ohmA(C.It) + ' A, ' + (C.inside ? 'inside' : 'outside') + ' the range.">';
+  for (e = 0; e <= 4; e++) {
+    out += '<path class="bc-grid" d="M' + f1(X(Math.pow(10, e))) + ' 56V104"/><text class="bc-ax" x="' + f1(X(Math.pow(10, e))) + '" y="124" text-anchor="' + (e === 0 ? 'start' : e === 4 ? 'end' : 'middle') + '">' +
+      ['1 A', '10 A', '100 A', '1 kA', '10 kA'][e] + '</text>';
+  }
+  out += '<path class="bc-frame" d="M' + x0 + ' 104H' + (x0 + pw) + '"/>';
+  out += '<rect class="oh-band" x="' + f1(xa) + '" y="62" width="' + f1(Math.max(xb - xa, 2)) + '" height="34"/><path class="oh-edge" d="M' + f1(xa) + ' 56V102M' + f1(xb) + ' 56V102"/>';
+  /* the two ends of the range are written outside the band where there is room, so that they stay clear of each other */
+  var outA = xa - 6 - la.length * cw >= x0, outB = xb + 6 + lb.length * cw <= x0 + pw;
+  out += '<text class="oh-t" x="' + f1(outA ? xa - 6 : xa + 6) + '" y="50" text-anchor="' + (outA ? 'end' : 'start') + '">' + la + '</text>' +
+    '<text class="oh-t" x="' + f1(outB ? xb + 6 : xb - 6) + '" y="50" text-anchor="' + (outB ? 'start' : 'end') + '">' + lb + '</text>';
+  out += '<path class="' + (C.inside ? 'oh-mark' : 'oh-mark out') + '" d="M' + f1(xt) + ' 56V104"/><circle class="' + (C.inside ? 'bc-dot' : 'oh-dot-out') + '" cx="' + f1(xt) + '" cy="79" r="7"/>';
+  out += '<text class="oh-t' + (C.inside ? ' on' : ' bad') + '" x="' + f1(Math.max(x0 + 2, Math.min(x0 + pw - 2, xt))) + '" y="22" text-anchor="' + (xt < x0 + 70 ? 'start' : xt > x0 + pw - 70 ? 'end' : 'middle') + '">test: ' + ohmA(C.It) + ' A</text>';
+  out += '<text class="bc-ax dim" x="' + f1(W / 2) + '" y="' + (H - 4) + '" text-anchor="middle">Direct current (logarithmic scale)</text>';
+  return out + '</svg>';
+}
+function ohmOutA(b) {
+  var C = ohmCalc(b), range = ohmA(C.lo) + ' to ' + ohmA(C.hi), it = ohmA(C.It) + ' A';
+  var verdict = C.inside ? 'inside the range' : C.why === 'low' ? ohmWarn('below ' + ohmA(C.lo) + ' A: outside the range') : ohmWarn('above the rated continuous current: outside the range');
+  var out = '<div class="bench-read">' + bigRead('Test current of 7.4.4.1, ' + sy('DC'), range, 'A', C.small ? 'the rated continuous current itself, −20 % to 0 %' : 'any convenient value from 50 A up to the rated continuous current') +
+    '<div class="read-side"><span class="read-l">Chosen test current</span><span class="read-t">' + it + ' <small>' + verdict + '</small></span>' +
+    '<span class="read-l gap">Voltage across the pole</span><span class="read-t">' + ohmVolt(C.volt) + ' <small>at ' + ohmR2(C.ru) + ' µΩ, arithmetic</small></span></div></div>';
+  out += '<div class="bench-chart">' + ohmRange(C) + '</div>' + chartKey([['key-band', 'Allowed by 7.4.4.1'], [C.inside ? 'key-ring' : 'key-you', 'The chosen test current']]);
+  out += '<div class="tbl kv wrap"><table><caption>IEC 62271-1:2017, 7.4.4.1: the test current</caption><tbody>' + kvRows([
+    ['Rated continuous current of 50 A or less', 'that current, −20 % to 0 %'],
+    ['Above 50 A', 'any convenient value from 50 A up to it'],
+    ['Here: ' + ohmA(C.Ir) + ' A', range + ' A'],
+    ['Chosen: ' + it, verdict],
+    ['Voltage: ' + ohmA(C.It) + ' A × ' + ohmR2(C.ru) + ' µΩ <small>(arithmetic, with the R<sub>u</sub> of part 2)</small>', ohmVolt(C.volt)],
+    ['At ' + ohmA(C.lo) + ' A, and at ' + ohmA(C.hi) + ' A', ohmVolt(C.voltLo) + '<br>' + ohmVolt(C.voltHi)]
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the standard:</b> the measurement is made with direct current, and the two cases of the test current are those of 7.4.4.1. <b>Arithmetic:</b> the voltage I × R. The sliders step through round values; the rule itself holds for any value.</p>';
+  return out;
+}
+
+/* part 2: the three poles of the routine test as bars against Ru and 1.2 × Ru */
+function ohmBars(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, x0 = nar ? 8 : 16, wMax = W - 2 * x0, rowH = 40, top0 = 26, H = top0 + 3 * rowH + 28;
+  var end = Math.max(C.limit / 0.8, C.top.r * 1.05);
+  function X(r) { return x0 + r / end * wMax; }
+  var out = '<svg class="bc cp oh' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The three poles against the reference of ' + ohmR2(C.ru) + ' micro-ohms and the limit of ' + ohmR2(C.limit) +
+    ' micro-ohms. ' + C.poles.map(function (p) { return 'Pole ' + p.name + ': ' + ohmR(p.r) + ' micro-ohms, ' + (p.ok ? 'within' : 'above') + ' the limit.'; }).join(' ') + '">';
+  var yb = top0 + 3 * rowH, step = [1, 2, 5, 10, 20, 50, 100, 200, 500].filter(function (s) { return end / s <= (nar ? 5 : 8); })[0] || 1000, t;
+  for (t = 0; t <= end; t += step) {
+    out += '<path class="bc-grid" d="M' + f1(X(t)) + ' ' + top0 + 'V' + yb + '"/><text class="bc-ax dim" x="' + f1(X(t)) + '" y="' + (yb + 17) + '" text-anchor="' + (t === 0 ? 'start' : 'middle') + '">' + t + (t === 0 ? ' µΩ' : '') + '</text>';
+  }
+  var xr = f1(X(C.ru)), xl = f1(X(C.limit)), dr = 'M' + xr + ' 18V' + top0, dl = 'M' + xl + ' 18V' + top0;
+  C.poles.forEach(function (p, i) {
+    var y = top0 + i * rowH;
+    /* the figures stand beside the pole's name, and the two lines cross the bars only, so that no line runs through a figure */
+    out += '<text class="gs-n" x="' + x0 + '" y="' + (y + 16) + '">Pole ' + p.name + ' · <tspan class="gs-v' + (p.ok ? ' on' : ' bad') + '">' + ohmR(p.r) + ' µΩ · ' + ohmPct(p.pct) + ' %</tspan></text>';
+    out += '<rect class="' + (p.ok ? 'ob-in' : 'ob-out') + '" x="' + x0 + '" y="' + (y + 22) + '" width="' + f1(Math.max(X(p.r) - x0, 1.5)) + '" height="13"/>';
+    dr += 'M' + xr + ' ' + (y + 19) + 'V' + (y + 38); dl += 'M' + xl + ' ' + (y + 19) + 'V' + (y + 38);
+  });
+  out += '<path class="oh-ru" d="' + dr + '"/><path class="oh-lim" d="' + dl + '"/>';
+  out += '<text class="oh-t dim" x="' + f1(X(C.ru) - 5) + '" y="14" text-anchor="end">Ru</text><text class="oh-t dim" x="' + f1(X(C.limit) + 5) + '" y="14">1.2 × Ru</text>';
+  return out + '</svg>';
+}
+function ohmOutB(b) {
+  var C = ohmCalc(b), all = C.within === 3;
+  var out = '<div class="bench-read">' + bigRead('Routine limit, 1.2 × ' + sy('R<sub>u</sub>'), ohmR2(C.limit), 'µΩ', sy('R<sub>u</sub>') + ' = ' + ohmR2(C.ru) + ' µΩ, the average of the three reference readings') +
+    '<div class="read-side"><span class="read-l">Poles not above the limit</span><span class="read-t">' + (all ? '3 of 3' : ohmWarn(C.within + ' of 3')) + '</span>' +
+    '<span class="read-l gap">Highest pole</span><span class="read-t">' + (C.top.ok ? ohmR(C.top.r) + ' µΩ' : ohmWarn(ohmR(C.top.r) + ' µΩ')) + ' <small>' + ohmPct(C.top.pct) + ' % of ' + sy('R<sub>u</sub>') + '</small></span></div></div>';
+  out += '<div class="bench-chart">' + ohmBars(C) + '</div>' + chartKey([['key-fix', 'Ru, the reference'], ['key-lim', '1.2 × Ru, the limit of 8.4']]);
+  var ru = sy('R<sub>u</sub>');
+  out += '<div class="tbl kv wrap"><table><caption>IEC 62271-1:2017, 7.5.5 and 8.4</caption><tbody>' + kvRows([
+    [ru + ': the average of ' + ohmR(+b.ja) + ', ' + ohmR(+b.jb) + ' and ' + ohmR(+b.jc) + ' µΩ <small>(7.4.4.1, 7.5.5)</small>', ohmR2(C.ru) + ' µΩ'],
+    ['Limit of the routine test: 1.2 × ' + ru + ' <small>(8.4)</small>', ohmR2(C.limit) + ' µΩ']
+  ].concat(C.poles.map(function (p) {
+    return ['Pole ' + p.name + ': ' + ohmR(p.r) + ' µΩ, ' + ohmPct(p.pct) + ' % of ' + ru, p.ok ? '≤ 1.2 × ' + ru : ohmWarn('> 1.2 × ' + ru)];
+  }), [['Heat in one pole at ' + ohmA(C.Ir) + ' A, I² × R <small>(arithmetic)</small>: at ' + ru + ', and at the limit', fBi(C.heatRu) + ' W<br>' + fBi(C.heatLim) + ' W']])) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the standard:</b> ' + sy('R<sub>u</sub>') + ' is measured on the type-tested unit before its continuous current test, at ambient air temperature, by the procedure of 7.4.4: the average of three measurements (7.5.5). ' +
+    'In the routine test the DC voltage drop or the resistance of each pole is measured under conditions as similar as possible, with a test current in the range of 7.4.4, and is not above 1.2 × ' + sy('R<sub>u</sub>') + ' (8.4). ' +
+    'The limit is a ratio, not a fixed number of µΩ. For assemblies, the expected resistance may have to be calculated from the relevant type tests. <b>Arithmetic:</b> the percentages and the heat I² × R at the rated continuous current of part 1.</p>';
+  return out;
+}
+
+/* part 3: the increase after a type test on a percentage axis, with the two default criteria */
+function ohmRise(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = 128, x0 = nar ? 14 : 24, pw = W - 2 * x0, inc = Math.max(C.inc, 0), end = Math.max(120, inc * 1.12);
+  var step = [20, 50, 100, 200, 500, 1000, 2000, 5000].filter(function (s) { return end / s <= (nar ? 4 : 8); })[0] || 10000, t;
+  function X(p) { return x0 + p / end * pw; }
+  var out = '<svg class="bc cp oh' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The increase of ' + (C.inc < 0 ? 'minus ' : '') + ohmPct(C.inc) + ' per cent against the criterion of ' + C.crit + ' per cent.">';
+  for (t = 0; t <= end; t += step) {
+    out += '<path class="bc-grid" d="M' + f1(X(t)) + ' 40V84"/><text class="bc-ax" x="' + f1(X(t)) + '" y="102" text-anchor="' + (t === 0 ? 'start' : X(t) > x0 + pw - 24 ? 'end' : 'middle') + '">' + t + ' %</text>';
+  }
+  out += '<path class="bc-frame" d="M' + x0 + ' 84H' + (x0 + pw) + '"/>';
+  out += '<rect class="' + (C.incOk ? 'ob-in' : 'ob-out') + '" x="' + x0 + '" y="52" width="' + f1(Math.max(X(inc) - x0, 2)) + '" height="22"/>';
+  [[20, !C.mb], [100, C.mb]].forEach(function (m) {
+    if (m[0] > end) return;
+    out += '<path class="' + (m[1] ? 'oh-lim' : 'oh-lim off') + '" d="M' + f1(X(m[0])) + ' 30V84"/><text class="oh-t' + (m[1] ? '' : ' dim') + '" x="' + f1(X(m[0])) + '" y="22" text-anchor="middle">' + m[0] + ' %</text>';
+  });
+  out += '<text class="bc-ax dim" x="' + f1(W / 2) + '" y="' + (H - 4) + '" text-anchor="middle">Increase of the resistance</text>';
+  return out + '</svg>';
+}
+function ohmOutC(b) {
+  var C = ohmCalc(b), sign = C.inc < -1e-9 ? '−' : '+', inc = sign + ohmPct(C.inc), kind = C.mb ? 'making and breaking tests' : 'other tests', clause = C.mb ? '7.4.4.2' : '7.4.4.3';
+  var verdict = C.incOk ? 'not above the ' + C.crit + ' % of ' + clause : C.mb ? ohmWarn('above 100 %: the criterion of 7.4.4.2 is not met') : ohmWarn('above 20 %: a continuous current test follows (7.4.4.3)');
+  var out = '<div class="bench-read">' + bigRead('Increase after the test', C.incOk ? inc : ohmWarn(inc), '%', ohmR(C.after) + ' µΩ after, ' + ohmR(C.before) + ' µΩ before · ' + verdict) +
+    '<div class="read-side"><span class="read-l">Criterion for ' + kind + '</span><span class="read-t">' + C.crit + ' % <small>' + clause + ', a default value</small></span>' +
+    '<span class="read-l gap">The two measurements</span><span class="read-t">' + (C.dTok ? tidy(C.dT) + ' K apart' : ohmWarn(tidy(C.dT) + ' K apart')) + ' <small>' + (C.dTok ? 'not more than 10 K' : ohmWarn('more than the 10 K of 7.4.4.1')) + '</small></span></div></div>';
+  out += '<div class="bench-chart">' + ohmRise(C) + '</div>' + chartKey([['key-lim', 'The criterion that applies here'], ['key-other', 'The other criterion']]);
+  out += '<div class="tbl kv wrap"><table><caption>IEC 62271-1:2017, 7.4.4.1 to 7.4.4.3</caption><tbody>' + kvRows([
+    ['The increase: ' + ohmR(C.after) + ' − ' + ohmR(C.before) + ' = ' + (C.diff < -1e-9 ? '−' : '') + ohmR(Math.abs(C.diff)) + ' µΩ <small>(the difference of the two averages)</small>', inc + ' %'],
+    ['After making and breaking tests, for each phase <small>(7.4.4.2)</small>', 'up to 100 %'],
+    ['After other tests, for each phase <small>(7.4.4.3)</small>', 'up to 20 %'],
+    ['Here: ' + kind + ', ' + inc + ' %', C.incOk ? 'not above ' + C.crit + ' %' : ohmWarn('above ' + C.crit + ' %')],
+    ['The two measurements: ' + tidy(C.dT) + ' K apart <small>(7.4.4.1: no more than 10 K)</small>', C.dTok ? 'within 10 K' : ohmWarn('over 10 K')]
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the standard:</b> after the test the measurement is repeated by the identical procedure, both measurements at ambient temperature and no more than 10 K apart; conditioning of the contacts is acceptable, as the manufacturer recommends (no-load operation cycles, or the rated continuous current for some time). ' +
+    'Above 20 % after other tests, a continuous current test is applied to determine whether the test object can carry its rated continuous current. ' +
+    '<b>Both figures are default values:</b> by their notes, a product standard can give its own method or criterion where the default does not suit a design. The criterion is applied to each phase on its own.</p>';
+  return out;
+}
+function bOhm(data, b, ctx, page) {
+  var s = ctx.bench || benchDefaults();
+  function part(n, title, small, controls, id, out) {
+    return '<div class="tool-part"><h3><b>' + n + '</b>' + title + (small ? ' <small>' + small + '</small>' : '') + '</h3><div class="tool-grid"><form class="controls" autocomplete="off">' + controls +
+      '</form><div class="tool-out" id="' + id + '" aria-live="polite">' + out + '</div></div></div>';
+  }
+  function group(legend, inner) { return '<fieldset class="grp"><legend>' + legend + '</legend>' + inner + '</fieldset>'; }
+  return '<section class="sec tight"><div class="wrap">' + toolCrumbs(data, b, page) + '<div class="tool" id="tool-ohm">' + toolHead(data, b, ctx, 'IEC 62271-1', page) +
+    part(1, 'With what current?', 'IEC 62271-1:2017, 7.4.4.1',
+      benchSlider(s, 'ji', 'Rated continuous current, ' + sy('I<sub>r</sub>')) + benchSlider(s, 'jt', 'Test current, ' + sy('DC')), 'ohm-out-a', ohmOutA(s)) +
+    part(2, 'Compared with what: the reference and the limit', '7.5.5 and 8.4',
+      group('The reference: three readings on the type-tested unit', benchSlider(s, 'ja', 'First reading') + benchSlider(s, 'jb', 'Second reading') + benchSlider(s, 'jc', 'Third reading')) +
+      group('The routine test: each pole', benchSlider(s, 'jp', 'Pole A') + benchSlider(s, 'jq', 'Pole B') + benchSlider(s, 'jr', 'Pole C')), 'ohm-out-b', ohmOutB(s)) +
+    part(3, 'After a type test', '7.4.4.1 to 7.4.4.3',
+      benchSlider(s, 'je', 'Before the test, the average') + benchSlider(s, 'jf', 'After the test, the average') +
+      '<div><span class="ctl-l">Kind of test</span>' + benchPick(s, 'jk', [['other', 'Other tests'], ['mb', 'Making and breaking']], 'n2 txt') + '</div>' +
+      benchSlider(s, 'jd', 'Ambient temperature: how far apart') + benchReset('ohm'), 'ohm-out-c', ohmOutC(s)) +
+    listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+BENCH_OUTS.ohm = [['ohm-out-a', ohmOutA], ['ohm-out-b', ohmOutB], ['ohm-out-c', ohmOutC]];
+
+/* The starting text of the tool. It is content, so the owner can change it. */
+BENCH_TEXT.ohm = {
+  eyebrow: 'IEC 62271-1:2017+AMD1:2021 · 7.4.4 · 7.5.5 · 8.4',
+  title: 'The micro-ohm test: the current and the limit',
+  text: 'A closed pole is measured with direct current. Set a rated continuous current and a test current to see the range of 7.4.4.1, give three reference readings and three poles for the limit of the routine test, and check an increase after a type test. The start values are the episode\'s example, and every one of them is assumed.',
+  notes: [
+    'IEC 62271-1:2017 with Amendment 1:2021 (consolidated edition 2.1), the current text. The measurement of the resistance of the main circuit is one of the routine tests (8.1 c). “Micro-ohm test” and “contact resistance test” are working names.',
+    'The main circuit of a switching device is all its conducting parts in the circuit it is designed to close or open (IEV 441-15-02). The main circuit of an assembly is all its conducting parts in a circuit meant to transmit electrical energy (IEV 441-13-02).',
+    '7.4.4.1, the procedure: measured with DC at the nearest accessible points on either side of the contacts or connections checked. The value is the average of three measurements, with one no-load open-and-close cycle of each switching device, and one remove-and-replace cycle of a removable part, between them. Test current: for a rated continuous current of 50 A or less, that current with a tolerance of −20 % to 0 %; above 50 A, any convenient value from 50 A up to the rated continuous current. In some designs only several contacts or connections in series, or the complete pole, can be measured.',
+    '7.5.5 and 8.4: the reference Ru is measured before the continuous current test, with the test object at ambient air temperature, by that procedure. It serves to compare the type-tested unit with all the other units of the same type. In the routine test the DC voltage drop or the resistance of each pole is measured under conditions as similar as possible, with a test current in the range of 7.4.4, and is not above 1.2 × Ru. For assemblies, the expected resistance may have to be calculated from the relevant type tests.',
+    '7.4.4.2 and 7.4.4.3, after type tests: the measurement is repeated by the identical procedure, both at ambient temperature and no more than 10 K apart, and the increase is the difference between the two averages. Not above 100 % for each phase after making and breaking tests. Not above 20 % for each phase after other tests; above that, a continuous current test is applied to determine whether the test object can carry its rated continuous current. Both figures are default values: a product standard can give its own.',
+    'On site, Part 1 points to the manufacturer\'s documents. The installation instructions should include a schedule of recommended site tests and the measurements to record for future maintenance (11.3.7). The maintenance manual should give the limits of measurable values beyond which corrective action is necessary, and the resistance of the main circuits is on that list (11.5.3 d). The bench gives no site limit of its own.',
+    'The start values are the episode\'s example, every one assumed: a pole rated 2000 A, a test current of 100 A, reference readings of 39.6, 40.3 and 40.1 µΩ (Ru 40.0 µΩ, limit 48.0 µΩ) and poles at 41.5, 42.3 and 44.0 µΩ. Move a pole to 52.0 µΩ to see one above the limit. Arithmetic, not figures of the standard: the voltage I × R (4.0 mV at 100 A), the percentages, and the heat I² × R (160 W at 2000 A through 40 µΩ, 192 W at the limit).',
+    'For history: a note of the 2007 edition (6.4.1, replaced in 2017) said that a higher reading alone is not reliable evidence of a bad contact or connection, and that the test is then repeated with a higher current, as close as possible to the rated normal current. Not here: IEC 62271-203 (GIS) and its measurements on site, the additions of IEC 62271-100, -102 and -200, IEEE C37.09, temperature correction of a reading, typical resistance values and dynamic resistance measurement. This is not a test procedure: a test is carried out from the full text of the standards and from the manufacturer\'s instructions.'
   ]
 };
 
@@ -6167,7 +6390,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     buildDocument: buildDocument, normalize: normalize, validate: validate, fnv: fnv, parseRoute: parseRoute, renderShell: renderShell,
     parseRef: parseRef, refIndex: refIndex, parseChapters: parseChapters, chaptersText: chaptersText, opTime: opTime, tolMult: tolMult,
-    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, vlfCalc: vlfCalc, vlfAt: vlfAt, earthCalc: earthCalc, gradeCalc: gradeCalc, gradeAt: gradeAt, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
+    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, vlfCalc: vlfCalc, vlfAt: vlfAt, earthCalc: earthCalc, gradeCalc: gradeCalc, gradeAt: gradeAt, ohmCalc: ohmCalc, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
     toolPages: toolPages, toolEpisode: toolEpisode, toolOfVideo: toolOfVideo, toolHref: toolHref, TOOL_KINDS: TOOL_KINDS, TOOL_EP: TOOL_EP, SHARE_TO: SHARE_TO,
     parseSymbol: parseSymbol, parseTime: parseTime, fmtTime: fmtTime, slugify: slugify, siteStats: siteStats, filterVideos: filterVideos,
     libraryVideos: libraryVideos, newBlock: newBlock, BLOCKS: BLOCKS, fill: fill, hrefOf: hrefOf, accentVars: accentVars,

@@ -846,3 +846,9 @@ body.has-pubbar .drawer-b.studio{padding-bottom:130px}
 .chart-key .kp>.key-gsshort{height:6px;margin-top:5px;border:0;background:var(--orange)}
 .tbl.kv th.kv-eq{color:var(--fg)}.tbl.kv th.kv-eq .sym{font:500 14px/1.5 var(--mono);white-space:nowrap}
 @media (max-width:720px){.tbl.kv th.kv-eq .sym{display:block;margin-top:4px;font-size:13px;white-space:normal}}
+.oh-band{fill:var(--yellow);opacity:.3}.oh-edge{fill:none;stroke:var(--yellow);stroke-width:2}
+.oh-t{font:600 14px/1 var(--mono);fill:var(--fg)}.oh-t.on{fill:var(--yellow)}.oh-t.bad{fill:var(--orange)}.oh-t.dim{fill:var(--soft);font-weight:500}.cp.nar .oh-t{font-size:12.5px}
+.oh-mark{fill:none;stroke:var(--yellow);stroke-width:1.5;stroke-dasharray:4 4}.oh-mark.out{stroke:var(--orange)}
+.oh-dot-out{fill:var(--orange);stroke:var(--deep);stroke-width:3}
+.ob-in{fill:var(--yellow)}.ob-out{fill:var(--orange)}
+.oh-ru{fill:none;stroke:var(--blue);stroke-width:2;stroke-dasharray:5 4}.oh-lim{fill:none;stroke:var(--blue);stroke-width:3}.oh-lim.off{stroke:var(--steel);stroke-width:1.5}
