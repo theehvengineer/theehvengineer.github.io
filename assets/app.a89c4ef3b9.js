@@ -157,12 +157,12 @@ function bayGlyph(cls) {
    Schema 2: the site is a list of pages, each page a list of sections ("blocks").
    Everything a visitor reads lives in this data, so the Studio can change all of it. */
 var AREA_COLORS = { blue: 'var(--blue)', orange: 'var(--orange)', green: 'var(--green)', yellow: 'var(--yellow)', red: 'var(--red)' };
-var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq', 'vlf', 'earth', 'grade', 'ohm'];
+var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone'];
 var MOTIF_NAMES = {
   bay: 'Feeder bay (general)', curve: 'Inverse-time curves', clock: 'Clock number', knee: 'Excitation curve',
   spike: 'Voltage spikes', plate: 'CT nameplate', ramp: 'Voltage along a cable', links: 'Link box',
   diff: 'Differential zone', polarity: 'CT polarity', gis: 'GIS enclosure', charge: 'Cable capacitance and shunt reactor',
-  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence', vlf: 'Very low frequency wave', earth: 'Touch and step voltage over a grid', grade: 'Two relay curves and the grading margin', ohm: 'A pole measured with four leads'
+  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence', vlf: 'Very low frequency wave', earth: 'Touch and step voltage over a grid', grade: 'Two relay curves and the grading margin', ohm: 'A pole measured with four leads', zone: 'A line on the impedance plane, with the edge of a zone'
 };
 /* Interface wording. Each can be changed under Studio, Site, Wording. */
 var LABELS = {
@@ -265,17 +265,18 @@ var BLOCKS = {
   tov: { name: 'Tool: surge arrester Ur and Uc', about: 'The nameplate, the operating duty test and an overvoltage against Uc and Ur of a metal-oxide surge arrester (IEC 60099-4).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   seq: { name: 'Tool: operating sequence', about: 'The rated operating sequence of a circuit-breaker and the instants inside it (IEC 62271-100, IEC 60050-441).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   vlf: { name: 'Tool: VLF cable test', about: 'The three a.c. tests after installation of an MV cable, the very low frequency wave and the charging current (IEC 60502-2, IEC 60060-3).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  zone: { name: 'Tool: edge of Zone 1', about: 'A distance zone in secondary ohms, its edge as a band for an assumed accuracy, and what a test set injects for a three-phase fault (IEV 448; IEC 60255-121 by its sample).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   ohm: { name: 'Tool: micro-ohm test', about: 'The resistance of the main circuit: the test current, the reference and the limit of the routine test, the increase after a type test (IEC 62271-1).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   grade: { name: 'Tool: grading margin', about: 'Two inverse-time relays in series: the gap between their operate times and the sum it has to cover (IEC 60255-151).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   earth: { name: 'Tool: step and touch voltage', about: 'The tolerable body current, the tolerable touch and step voltages, and a grid held against them (IEEE Std 80).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   tools: { name: 'Bench index', about: 'One card for every interactive tool on the site, with a link to its page.', f: { eyebrow: 's', title: 's' } },
   standards: { name: 'Standards index', about: 'Every document the videos cite, with the episodes that cite it.', f: { note: 's' } }
 };
-var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'tools'];
+var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'tools'];
 /* The interactive tools. Each one is a kind of section. The episode it belongs to and the drawing on its card are fixed here. */
-var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm'];
-var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25, vlf: 26, earth: 27, grade: 28, ohm: 29 };
-var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq', vlf: 'vlf', earth: 'earth', grade: 'grade', ohm: 'ohm' };
+var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone'];
+var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25, vlf: 26, earth: 27, grade: 28, ohm: 29, zone: 30 };
+var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq', vlf: 'vlf', earth: 'earth', grade: 'grade', ohm: 'ohm', zone: 'zone' };
 function normButtons(x, strict) {
   var out = arr(x).map(function (b) { b = obj(b); return { label: str(b.label), to: str(b.to).trim(), pri: !!b.pri }; });
   return strict ? out.filter(function (b) { return b.label.trim(); }) : out;
@@ -364,6 +365,7 @@ function newBlock(type) {
     earth: clone(BENCH_TEXT.earth),
     grade: clone(BENCH_TEXT.grade),
     ohm: clone(BENCH_TEXT.ohm),
+    zone: clone(BENCH_TEXT.zone),
     tools: { eyebrow: '', title: '' },
     standards: { note: '' }
   }[type] || {};
@@ -934,7 +936,22 @@ function artOhm() {
     '<rect class="m-f" x="190" y="106" width="76" height="36" rx="3"/>' +
     '<text class="m-t m-ty" x="228" y="130" text-anchor="middle">40.0 µΩ</text>';
 }
-var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq, vlf: artVlf, earth: artEarth, grade: artGrade, ohm: artOhm };
+/* The impedance plane with a line on it, and the edge of Zone 1 as a band on that line: the episode's assumed example, 80 % of the line
+   with an assumed ±5 %, so 76 % to 84 %. A sketch: no shape of a zone is drawn. */
+function artZone() {
+  var ox = 172, oy = 146, a = 66 * Math.PI / 180, len = 132, c = Math.cos(a), s = Math.sin(a);
+  function px(k) { return ox + len * k * c; }
+  function py(k) { return oy - len * k * s; }
+  function P(k) { return f1(px(k)) + ' ' + f1(py(k)); }
+  return '<path class="m-f" d="M' + ox + ' 20V' + oy + 'H302"/>' +
+    '<path class="m-l" style="stroke-width:3" d="M' + ox + ' ' + oy + 'L' + P(1) + '"/>' +
+    '<path class="m-y" style="stroke-width:14;opacity:.5;stroke-linecap:butt" d="M' + P(0.7) + 'L' + P(0.9) + '"/>' +
+    '<path class="m-y" style="stroke-width:1.6" d="M' + f1(px(0.8) - 12) + ' ' + f1(py(0.8) + 5.3) + 'L' + f1(px(0.8) + 12) + ' ' + f1(py(0.8) - 5.3) + '"/>' +
+    '<circle class="m-sf" cx="' + f1(px(1)) + '" cy="' + f1(py(1)) + '" r="4.5"/><circle class="m-yf" cx="' + f1(px(0.8)) + '" cy="' + f1(py(0.8)) + '" r="4.5"/>' +
+    '<text class="m-t m-ty" x="' + f1(px(0.8) + 18) + '" y="' + f1(py(0.8) + 9) + '">76 to 84 %</text>' +
+    '<text class="m-t" x="296" y="138" text-anchor="end">R</text><text class="m-t" x="' + (ox + 9) + '" y="30">X</text>';
+}
+var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq, vlf: artVlf, earth: artEarth, grade: artGrade, ohm: artOhm, zone: artZone };
 function motifArt(name) { return (ART[name] || artBay)(); }
 
 /* ---------- the home page drawing: the three areas as feeder bays on a 380 kV busbar ---------- */
@@ -1388,7 +1405,7 @@ var RENDER = {
   curve: function (data, b, ctx, page) { return bCurve(data, b, ctx, page); }, clock: function (data, b, ctx, page) { return bClock(data, b, ctx, page); },
   charge: function (data, b, ctx, page) { return bCharge(data, b, ctx, page); }, pd: function (data, b, ctx, page) { return bPd(data, b, ctx, page); },
   plate: function (data, b, ctx, page) { return bPlate(data, b, ctx, page); }, sheath: function (data, b, ctx, page) { return bSheath(data, b, ctx, page); },
-  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); }, vlf: function (data, b, ctx, page) { return bVlf(data, b, ctx, page); }, earth: function (data, b, ctx, page) { return bEarth(data, b, ctx, page); }, grade: function (data, b, ctx, page) { return bGrade(data, b, ctx, page); }, ohm: function (data, b, ctx, page) { return bOhm(data, b, ctx, page); },
+  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); }, vlf: function (data, b, ctx, page) { return bVlf(data, b, ctx, page); }, earth: function (data, b, ctx, page) { return bEarth(data, b, ctx, page); }, grade: function (data, b, ctx, page) { return bGrade(data, b, ctx, page); }, ohm: function (data, b, ctx, page) { return bOhm(data, b, ctx, page); }, zone: function (data, b, ctx, page) { return bZone(data, b, ctx, page); },
   tools: function (data, b, ctx, page) { return bTools(data, b, ctx, page); }
 };
 /* The bar the owner sees on each section in edit mode. */
@@ -4477,6 +4494,283 @@ BENCH_TEXT.vlf = {
   ]
 };
 
+/* ---------- the bench for episode 30: the edge of Zone 1 of a distance relay ----------
+   Read on 21 December 2026 (the fact-check table of the project doc day-30-zone1-edge.md):
+   IEC 60050-448 (IEV, on Electropedia): 448-14-01 distance protection; 448-14-02 zones of non-unit protection, with its note (the shortest
+   zone usually corresponds to an impedance slightly smaller than that of the protected section and is normally instantaneous; zones with
+   a longer reach are normally time-delayed to obtain selectivity); 448-14-05 underreach, 448-14-07 overreach (the shortest zone setting
+   shorter, or longer, than the protected section); 448-14-06 erroneous underreaching, 448-14-08 erroneous overreaching (the reach, due
+   to measurement errors, shorter or longer than the zone setting); 448-14-14 source impedance ratio.
+   IEC 60255-121:2014: the official sample only: scope, definitions 3.1 to 3.8 (3.8: SIR), 4.1, and the titles of every clause, figure and
+   table. Its test clauses 5, 6 and 7 and its annexes were NOT read. So this bench shows no test point, ramp, step, tolerance or SIR value
+   of the standard, and its accuracy is a number the visitor assumes.
+   Not from a standard, and said so on the page: every start value, the secondary ohms (primary ohms × CT ratio ÷ VT ratio), R and X of
+   the reach point, the band for the assumed accuracy, U = I × Z for a three-phase fault, and E ÷ (1 + SIR) for a fault without
+   resistance at the end of the zone with both impedances at the same angle. */
+
+/* round values for three sliders; none of these lists is taken from a standard */
+var ZONE_CT = [50, 100, 150, 200, 250, 300, 400, 500, 600, 750, 800, 1000, 1200, 1250, 1500, 1600, 2000, 2500, 3000, 4000];
+var ZONE_VT = [11, 13.8, 22, 33, 66, 110, 115, 132, 220, 230, 275, 380, 400, 500];
+var ZONE_SIR = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 30, 50, 100];
+BENCH_NUM.zl = [1, 200, 0.1, 20]; BENCH_NUM.za = [30, 89, 1, 80];
+BENCH_NUM.zc = [0, ZONE_CT.length - 1, 1, ZONE_CT.indexOf(600)]; BENCH_PICK.zs = ['1', '5']; BENCH_START.zs = '1';
+BENCH_NUM.zv = [0, ZONE_VT.length - 1, 1, ZONE_VT.indexOf(132)]; BENCH_PICK.zw = ['100', '110']; BENCH_START.zw = '110';
+BENCH_NUM.zr = [50, 130, 1, 80]; BENCH_NUM.ze = [0.5, 15, 0.5, 5]; BENCH_NUM.zf = [40, 140, 1, 79];
+BENCH_PICK.zm = ['i', 'u']; BENCH_START.zm = 'i'; BENCH_NUM.zi = [0.2, 10, 0.1, 2]; BENCH_NUM.zu = [1, 60, 0.5, 16]; BENCH_NUM.zx = [85, 115, 0.1, 101.5];
+BENCH_NUM.zk = [0, ZONE_SIR.length - 1, 1, ZONE_SIR.indexOf(5)];
+TOOL_KEYS.zone = ['zl', 'za', 'zc', 'zs', 'zv', 'zw', 'zr', 'ze', 'zf', 'zm', 'zi', 'zu', 'zx', 'zk'];
+BENCH_REDRAW.zm = 1;
+function zoneAt(list, i) { return list[Math.max(0, Math.min(list.length - 1, Math.round(i)))]; }
+/* secondary ohms with two decimals (8.00), and with more where the line itself is below 1 Ω at the relay, so that three figures always show;
+   primary ohms always with two; a percentage with at most one decimal (76, 101.5); volts with two (15.20); amperes with three (2.105) */
+var ZONE_DEC = 2;
+function zoneO(z) { var k = Math.pow(10, ZONE_DEC); return (Math.round(z * k + 1e-7) / k).toFixed(ZONE_DEC); }
+function zoneO2(z) { return (Math.round(z * 100 + 1e-7) / 100).toFixed(2); }
+function zoneP(p) { return String(parseFloat((Math.round(p * 10 + (p < 0 ? -1e-7 : 1e-7)) / 10).toFixed(1))); }
+function zoneP1(p) { return (Math.round(Math.abs(p) * 10 + 1e-7) / 10).toFixed(1); }
+function zoneV(v) { return (Math.round(v * 100 + 1e-7) / 100).toFixed(2); }
+function zoneI(a) { return (Math.round(a * 1000 + 1e-7) / 1000).toFixed(3); }
+function zoneSigned(p) { return (p < -1e-9 ? '−' : p > 1e-9 ? '+' : '') + zoneP1(p); }
+function zoneCalc(b) {
+  var r6 = function (x) { return Math.round(x * 1e6) / 1e6; };
+  var zp = +b.zl, ang = +b.za, rad = ang * Math.PI / 180, ctp = zoneAt(ZONE_CT, b.zc), cts = +b.zs, vtp = zoneAt(ZONE_VT, b.zv), vts = +b.zw;
+  var ctr = ctp / cts, vtr = vtp * 1000 / vts, zs = r6(zp * ctr / vtr), reach = +b.zr, zset = r6(zs * reach / 100);
+  ZONE_DEC = zs >= 1 ? 2 : zs >= 0.1 ? 3 : zs >= 0.01 ? 4 : 5;
+  var acc = +b.ze, zlo = r6(zset * (1 - acc / 100)), zhi = r6(zset * (1 + acc / 100)), plo = r6(reach * (1 - acc / 100)), phi = r6(reach * (1 + acc / 100));
+  var f = +b.zf, E = vts / Math.sqrt(3), cur = +b.zi, volt = +b.zu, byU = b.zm === 'u', xf = +b.zx, err = r6(xf - 100), sir = zoneAt(ZONE_SIR, b.zk);
+  return {
+    zp: zp, ang: ang, ctp: ctp, cts: cts, vtp: vtp, vts: vts, ctr: ctr, vtr: vtr, zs: zs, reach: reach, zset: zset, zsetP: r6(zp * reach / 100),
+    R: zset * Math.cos(rad), X: zset * Math.sin(rad), kind: reach < 100 ? 'under' : reach > 100 ? 'over' : 'equal',
+    acc: acc, zlo: zlo, zhi: zhi, plo: plo, phi: phi, f: f, zf: r6(zs * f / 100), where: f < plo - 1e-9 ? 'in' : f > phi + 1e-9 ? 'out' : 'band', paper: f < reach ? 'in' : f > reach ? 'out' : 'edge',
+    E: E, byU: byU, cur: cur, volt: volt, uLo: cur * zlo, uSet: cur * zset, uHi: cur * zhi, iLo: volt / zlo, iSet: volt / zset, iHi: volt / zhi,
+    over: byU ? volt > E + 1e-9 : cur * zhi > E + 1e-9, xf: xf, zfound: r6(zset * xf / 100), err: err, inAcc: Math.abs(err) <= acc + 1e-9, dir: err > 1e-9 ? 'long' : err < -1e-9 ? 'short' : 'on',
+    sir: sir, uRel: E / (1 + sir), pRel: 100 / (1 + sir), zSrc: r6(sir * zset)
+  };
+}
+BENCH_SHOW.zl = function (b) { return num(b.zl, 1) + ' Ω'; }; BENCH_SHOW.za = function (b) { return tidy(b.za) + '°'; };
+BENCH_SHOW.zc = function (b) { return zoneAt(ZONE_CT, b.zc) + ' A'; }; BENCH_SHOW.zv = function (b) { return zoneAt(ZONE_VT, b.zv) + ' kV'; };
+BENCH_SHOW.zr = function (b) { return tidy(b.zr) + ' %'; }; BENCH_SHOW.ze = function (b) { return '±' + tidy(b.ze) + ' %'; }; BENCH_SHOW.zf = function (b) { return tidy(b.zf) + ' %'; };
+BENCH_SHOW.zi = function (b) { return num(b.zi, 1) + ' A'; }; BENCH_SHOW.zu = function (b) { return num(b.zu, 1) + ' V'; };
+BENCH_SHOW.zx = function (b) { return zoneP(+b.zx) + ' % · ' + zoneO(zoneCalc(b).zfound) + ' Ω'; };
+BENCH_SHOW.zk = function (b) { return String(zoneAt(ZONE_SIR, b.zk)); };
+function zoneWarn(t) { return '<span class="warn">' + t + '</span>'; }
+/* the smallest step of the series 1, 2, 5 that gives no more than `most` steps over the range, and the lettering of a tick for that step */
+function zoneStep(range, most) { var e = Math.pow(10, Math.floor(Math.log(range / most) / Math.LN10 + 1e-9)), m = range / most / e; return (m <= 1 + 1e-9 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * e; }
+function zoneTick(t, step) { var d = step >= 1 ? 0 : Math.ceil(-Math.log(step) / Math.LN10 - 1e-9); return String(parseFloat(t.toFixed(d))); }
+
+/* part 1: the impedance plane with the line and the reach of Zone 1 on it. The shape of the zone is the relay's own and is not drawn. */
+function zonePlane(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 300 : 320, L = nar ? 42 : 52, R = 14, T = 16, Bm = 40, pw = W - L - R, ph = H - T - Bm;
+  var rad = C.ang * Math.PI / 180, cos = Math.cos(rad), sin = Math.sin(rad), zmax = Math.max(C.zs, C.zset), cw = nar ? 7.6 : 8.5;
+  var la = 'line end · ' + zoneO(C.zs) + ' Ω', lb = 'Zone 1 · ' + zoneO(C.zset) + ' Ω', lw = Math.max(la.length, lb.length) * cw + 14;
+  var s = Math.min((pw - lw) / (zmax * cos), ph / (zmax * sin * 1.1)), ox = L, oy = T + ph;
+  function X(r) { return ox + r * s; }
+  function Y(x) { return oy - x * s; }
+  var out = '<svg class="bc cp zn' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The impedance plane, resistance across and reactance up, in secondary ohms. The line runs from the origin at ' + tidy(C.ang) +
+    ' degrees to ' + zoneO(C.zs) + ' ohms. The reach of Zone 1 is the point at ' + zoneO(C.zset) + ' ohms on it.">';
+  var step = zoneStep(ph / s, nar ? 5 : 6), t, n, longest = 1;
+  /* long tick figures (0.0015, 15000) need a wider margin on the left: the plane is then laid out once more */
+  for (n = 0; n * step * s <= ph + 0.5; n++) longest = Math.max(longest, zoneTick(n * step, step).length);
+  if (longest * (nar ? 7.3 : 8.5) + 11 > L) {
+    L = Math.ceil(longest * (nar ? 7.3 : 8.5) + 11); pw = W - L - R; ox = L;
+    s = Math.min((pw - lw) / (zmax * cos), ph / (zmax * sin * 1.1)); step = zoneStep(ph / s, nar ? 5 : 6);
+  }
+  for (n = 0; n * step * s <= ph + 0.5; n++) {
+    t = n * step;
+    out += '<path class="bc-grid" d="M' + L + ' ' + f1(Y(t)) + 'H' + (L + pw) + '"/><text class="bc-ax" x="' + (L - 7) + '" y="' + f1(Y(t) + 4) + '" text-anchor="end">' + zoneTick(t, step) + '</text>';
+  }
+  for (n = 1; n * step * s <= pw + 0.5; n++) out += '<path class="bc-grid minor" d="M' + f1(X(n * step)) + ' ' + T + 'V' + oy + '"/><text class="bc-ax" x="' + f1(X(n * step)) + '" y="' + (oy + 17) + '" text-anchor="middle">' + zoneTick(n * step, step) + '</text>';
+  out += '<path class="bc-frame" d="M' + L + ' ' + T + 'V' + oy + 'H' + (L + pw) + '"/>';
+  var ex = X(C.zs * cos), ey = Y(C.zs * sin), zx = X(C.zset * cos), zy = Y(C.zset * sin), arc = 30;
+  out += '<path class="zn-arc" d="M' + (ox + arc) + ' ' + oy + 'A' + arc + ' ' + arc + ' 0 0 0 ' + f1(ox + arc * cos) + ' ' + f1(oy - arc * sin) + '"/><text class="bc-ax dim" x="' + f1(ox + (arc + 8) * Math.cos(rad / 2)) + '" y="' + f1(oy - (arc + 8) * Math.sin(rad / 2) + 4) + '">' + tidy(C.ang) + '°</text>';
+  out += '<path class="zn-line" d="M' + ox + ' ' + oy + 'L' + f1(ex) + ' ' + f1(ey) + '"/>';
+  if (C.zset > C.zs) out += '<path class="zn-ext" d="M' + f1(ex) + ' ' + f1(ey) + 'L' + f1(zx) + ' ' + f1(zy) + '"/>';
+  out += '<circle class="zn-end" cx="' + f1(ex) + '" cy="' + f1(ey) + '" r="4.5"/><circle class="bc-dot" cx="' + f1(zx) + '" cy="' + f1(zy) + '" r="6.5"/>';
+  /* the two labels stand to the right of their points; where the points are close, the labels are moved apart */
+  var ya = ey + 4, yb = zy + 4, gap = 17 - Math.abs(ya - yb);
+  if (gap > 0) { if (ya <= yb) { ya -= gap / 2; yb += gap / 2; } else { ya += gap / 2; yb -= gap / 2; } }
+  out += '<text class="zn-t dim" x="' + f1(ex + 11) + '" y="' + f1(ya) + '">' + la + '</text><text class="zn-t on" x="' + f1(zx + 11) + '" y="' + f1(yb) + '">' + lb + '</text>';
+  out += '<text class="bc-ax dim" x="' + f1(L + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">R across, X up, in Ω secondary</text>';
+  return out + '</svg>';
+}
+function zoneOutA(b) {
+  var C = zoneCalc(b), words = C.kind === 'under' ? ['underreach', 'shorter than the protected section (448-14-05)'] : C.kind === 'over' ? ['overreach', 'longer than the protected section (448-14-07)'] : ['the whole section', 'neither shorter nor longer than the protected section'];
+  var out = '<div class="bench-read">' + bigRead('Zone 1 in secondary ohms', zoneO(C.zset), 'Ω', tidy(C.reach) + ' % of a line of ' + zoneO(C.zs) + ' Ω secondary · ' + zoneO2(C.zsetP) + ' Ω primary') +
+    '<div class="read-side"><span class="read-l">The line at the relay</span><span class="read-t">' + zoneO(C.zs) + ' Ω <small>' + num(C.zp, 1) + ' Ω × ' + tidy(C.ctr) + ' ÷ ' + tidy(C.vtr) + '</small></span>' +
+    '<span class="read-l gap">The setting, in the words of the ' + sy('IEV') + '</span><span class="read-t">' + words[0] + ' <small>' + words[1] + '</small></span></div></div>';
+  out += '<div class="bench-chart">' + zonePlane(C) + '</div>' + chartKey([['key-other', 'The line'], ['key-ring', 'The reach of Zone 1']]);
+  out += '<p class="chart-note">A sketch of the impedance plane with the line and one point on it. The shape of the zone is the relay\'s own and is not drawn.</p>';
+  out += '<div class="tbl kv wrap"><table><caption>Arithmetic on the values set here</caption><tbody>' + kvRows([
+    ['CT ratio: ' + C.ctp + ' A ÷ ' + C.cts + ' A', tidy(C.ctr)],
+    ['VT ratio: ' + C.vtp + ' kV ÷ ' + C.vts + ' V', tidy(C.vtr)],
+    ['Line: ' + num(C.zp, 1) + ' Ω × ' + tidy(C.ctr) + ' ÷ ' + tidy(C.vtr), zoneO(C.zs) + ' Ω'],
+    ['Zone 1: ' + tidy(C.reach) + ' % of it', zoneO(C.zset) + ' Ω'],
+    ['Its point on the plane at ' + tidy(C.ang) + '°: R, then X', C.R.toFixed(ZONE_DEC + 1) + ' Ω<br>' + C.X.toFixed(ZONE_DEC + 1) + ' Ω']
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the vocabulary:</b> zones are the reaches of the measuring elements. The shortest usually corresponds to an impedance slightly smaller than that of the protected section and is normally instantaneous (IEV 448-14-02, note). ' +
+    'A setting shorter than the protected section is an underreach setting, a longer one an overreach setting (448-14-05, -07). <b>Arithmetic:</b> the ratios, the secondary ohms and the point on the plane. The reach is yours to set: the 80 % of the start is assumed, not a value of a standard.</p>';
+  return out;
+}
+
+/* a strip on a linear axis: a band, the setting inside it and one point; used along the line (part 2) and around the setting (part 3) */
+function zoneStrip(o) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = 156, x0 = nar ? 14 : 24, pw = W - 2 * x0, cw = nar ? 7.7 : 8.6;
+  function X(v) { return x0 + (v - o.lo) / (o.hi - o.lo) * pw; }
+  var xa = X(o.band[0]), xb = X(o.band[1]), xs = X(o.set), xp = X(o.point), step = zoneStep(o.hi - o.lo, nar ? 5 : 7), t, n;
+  var out = '<svg class="bc cp zn' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + o.aria + '">';
+  for (n = Math.ceil(o.lo / step - 1e-9); n * step <= o.hi + 1e-9; n++) {
+    t = n * step;
+    out += '<path class="bc-grid" d="M' + f1(X(t)) + ' 66V112"/><text class="bc-ax" x="' + f1(X(t)) + '" y="130" text-anchor="' + (X(t) < x0 + 16 ? 'start' : X(t) > x0 + pw - 16 ? 'end' : 'middle') + '">' + tidy(t) + ' %</text>';
+  }
+  out += '<path class="bc-frame" d="M' + x0 + ' 112H' + (x0 + pw) + '"/>';
+  if (o.line != null) {
+    out += '<path class="zn-line" d="M' + x0 + ' 112H' + f1(X(Math.min(o.line, o.hi))) + '"/>';
+    if (o.line < o.hi) out += '<path class="zn-ext" d="M' + f1(X(o.line)) + ' 112H' + (x0 + pw) + '"/><path class="zn-tick" d="M' + f1(X(o.line)) + ' 104V120"/>';
+  }
+  out += '<rect class="oh-band" x="' + f1(xa) + '" y="70" width="' + f1(Math.max(xb - xa, 2)) + '" height="36"/><path class="oh-edge" d="M' + f1(xa) + ' 64V110M' + f1(xb) + ' 64V110"/>';
+  var outA = xa - 6 - o.labels.band[0].length * cw >= x0, outB = xb + 6 + o.labels.band[1].length * cw <= x0 + pw;
+  out += '<text class="oh-t" x="' + f1(outA ? xa - 6 : xa + 6) + '" y="58" text-anchor="' + (outA ? 'end' : 'start') + '">' + o.labels.band[0] + '</text>' +
+    '<text class="oh-t" x="' + f1(outB ? xb + 6 : xb - 6) + '" y="58" text-anchor="' + (outB ? 'start' : 'end') + '">' + o.labels.band[1] + '</text>';
+  function anchor(x, len) { var half = len * cw / 2; return x - half < x0 ? ['start', x0] : x + half > x0 + pw ? ['end', x0 + pw] : ['middle', x]; }
+  var as = anchor(xs, o.labels.set.length), ap = anchor(xp, o.labels.point.length);
+  out += '<path class="zn-set" d="M' + f1(xs) + ' 42V110"/><text class="oh-t on" x="' + f1(as[1]) + '" y="36" text-anchor="' + as[0] + '">' + o.labels.set + '</text>';
+  out += '<path class="' + (o.bad ? 'oh-mark out' : 'zn-pt') + '" d="M' + f1(xp) + ' 66V112"/><circle class="' + (o.bad ? 'oh-dot-out' : 'zn-dot') + '" cx="' + f1(xp) + '" cy="88" r="6.5"/>';
+  out += '<text class="oh-t' + (o.bad ? ' bad' : '') + '" x="' + f1(ap[1]) + '" y="16" text-anchor="' + ap[0] + '">' + o.labels.point + '</text>';
+  out += '<text class="bc-ax dim" x="' + f1(W / 2) + '" y="' + (H - 4) + '" text-anchor="middle">' + o.axis + '</text>';
+  return out + '</svg>';
+}
+function zoneOutB(b) {
+  var C = zoneCalc(b), f = tidy(C.f) + ' %', acc = '±' + tidy(C.acc) + ' %';
+  var verdict = C.where === 'band' ? 'inside the band: it may fall in Zone 1, or not' : C.where === 'in' ? 'inside Zone 1 even at the shortest reach' : 'outside Zone 1 even at the longest reach';
+  var paper = C.paper === 'in' ? 'inside Zone 1' : C.paper === 'out' ? 'outside Zone 1' : 'on the edge itself';
+  var range = zoneO(C.zlo) + ' to ' + zoneO(C.zhi);
+  /* a range is a long figure: it is set smaller on the narrowest phones, and from 13 characters on everywhere, so that it stays on one line */
+  var out = '<div class="bench-read">' + bigRead('The edge, with ' + acc + ' assumed', range, 'Ω', zoneP(C.plo) + ' % to ' + zoneP(C.phi) + ' % of the line · ' + zoneO(C.zhi - C.zlo) + ' Ω wide').replace('class="read-v"', 'class="read-v zn-range' + (range.length > 12 ? ' zn-long' : '') + '"') +
+    '<div class="read-side"><span class="read-l">A fault at ' + f + ' of the line</span><span class="read-t">' + zoneO(C.zf) + ' Ω <small>' + verdict + '</small></span>' +
+    '<span class="read-l gap">On paper, with the edge as a line</span><span class="read-t">' + paper + ' <small>the setting is ' + tidy(C.reach) + ' %</small></span></div></div>';
+  var lo = Math.min(C.reach - 20, C.plo - 4, C.f - 4), hi = Math.max(C.reach + 20, C.phi + 4, C.f + 4);
+  out += '<div class="bench-chart">' + zoneStrip({ lo: lo, hi: hi, band: [C.plo, C.phi], set: C.reach, point: C.f, line: 100, axis: 'Position along the line (100 % is its far end)',
+    labels: { band: [zoneP(C.plo) + ' %', zoneP(C.phi) + ' %'], set: 'set: ' + tidy(C.reach) + ' %', point: 'fault: ' + f },
+    aria: 'Along the line: Zone 1 is set to ' + tidy(C.reach) + ' per cent; with the assumed accuracy its edge lies between ' + zoneP(C.plo) + ' and ' + zoneP(C.phi) + ' per cent. The fault is at ' + tidy(C.f) + ' per cent.' }) + '</div>' +
+    chartKey([['key-band', 'The edge, for the assumed accuracy'], ['key-sel', 'The setting'], ['key-other', 'The line'], ['key-fix', 'The fault']]);
+  out += '<div class="tbl kv wrap"><table><caption>The band: arithmetic on an assumed accuracy</caption><tbody>' + kvRows([
+    ['The setting: ' + tidy(C.reach) + ' % of the line', zoneO(C.zset) + ' Ω'],
+    ['Shortest reach, − ' + tidy(C.acc) + ' %: ' + zoneP(C.plo) + ' % of the line', zoneO(C.zlo) + ' Ω'],
+    ['Longest reach, + ' + tidy(C.acc) + ' %: ' + zoneP(C.phi) + ' % of the line', zoneO(C.zhi) + ' Ω'],
+    ['Fault at ' + f + ': ' + (C.where === 'band' ? 'inside the band' : C.where === 'in' ? 'short of the band' : 'beyond the band'), zoneO(C.zf) + ' Ω']
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the vocabulary:</b> with measurement errors the reach can be shorter than the zone setting (erroneous underreaching, IEV 448-14-06) or longer (erroneous overreaching, 448-14-08). So the reach that is set is a number, and the reach obtained has to be measured. ' +
+    '<b>Assumed:</b> the ' + acc + '. It is not a value of IEC 60255-121, whose accuracy clauses were not read: put in the figure that belongs to your relay. ' +
+    '<b>An illustration:</b> the fault is a point on the line itself, without fault resistance, and the band is the setting plus and minus the assumed accuracy.</p>';
+  return out;
+}
+function zoneOutC(b) {
+  var C = zoneCalc(b), acc = '±' + tidy(C.acc) + ' %', eV = zoneV(C.E) + ' V', err = zoneSigned(C.err) + ' %';
+  var found = C.inAcc ? 'inside the assumed ' + acc : zoneWarn('outside the assumed ' + acc);
+  var dir = C.dir === 'long' ? ['Longer than the setting: erroneous overreaching', '<span class="zn-nb">IEV 448-14-08</span>'] : C.dir === 'short' ? ['Shorter than the setting: erroneous underreaching', '<span class="zn-nb">IEV 448-14-06</span>'] : ['On the setting itself: neither of the two terms', '–'];
+  var head = C.byU ? bigRead('Current at the setting', zoneI(C.iSet), 'A', num(C.volt, 1) + ' V ÷ ' + zoneO(C.zset) + ' Ω in each phase · an illustration')
+    : bigRead('Voltage in each phase at the setting', zoneV(C.uSet), 'V', num(C.cur, 1) + ' A × ' + zoneO(C.zset) + ' Ω · an illustration');
+  var across = C.byU ? zoneI(C.iLo) + ' A to ' + zoneI(C.iHi) + ' A' : zoneV(C.uLo) + ' V to ' + zoneV(C.uHi) + ' V';
+  var out = '<div class="bench-read">' + head + '<div class="read-side"><span class="read-l">Across the band</span><span class="read-t">' + (C.over ? zoneWarn(across) : across) + (C.over ? ' <small>' + zoneWarn((C.byU ? num(C.volt, 1) + ' V is ' : '') + 'above the ' + eV + ' of the VT secondary') + '</small>' : '') + '</span>' +
+    '<span class="read-l gap">Edge found by the test</span><span class="read-t">' + zoneO(C.zfound) + ' Ω <small>' + err + ' of the setting · ' + found + '</small></span></div></div>';
+  var w = Math.max(C.acc * 1.6, Math.abs(C.err) * 1.25, 2);
+  out += '<div class="bench-chart">' + zoneStrip({ lo: 100 - w, hi: 100 + w, band: [100 - C.acc, 100 + C.acc], set: 100, point: C.xf, bad: !C.inAcc, axis: 'Impedance, as a share of the setting',
+    labels: { band: [zoneO(C.zlo) + ' Ω', zoneO(C.zhi) + ' Ω'], set: 'set: ' + zoneO(C.zset) + ' Ω', point: 'found: ' + zoneO(C.zfound) + ' Ω' },
+    aria: 'Around the setting of ' + zoneO(C.zset) + ' ohms: the assumed band from ' + zoneO(C.zlo) + ' to ' + zoneO(C.zhi) + ' ohms, and the edge found at ' + zoneO(C.zfound) + ' ohms, ' + (C.inAcc ? 'inside' : 'outside') + ' the band.' }) + '</div>' +
+    chartKey([['key-band', 'The assumed ' + acc], ['key-sel', 'The setting'], [C.inAcc ? 'key-fix' : 'key-you', 'The edge found']]);
+  function row(label, z) { return [label + ', ' + zoneO(z) + ' Ω', C.byU ? zoneI(C.volt / z) + ' A' : zoneV(C.cur * z) + ' V']; }
+  out += '<div class="tbl kv wrap"><table><caption>' + (C.byU ? 'A three-phase fault at a constant ' + num(C.volt, 1) + ' ' + sy('V') + ': I = U ÷ Z' : 'A three-phase fault at a constant ' + num(C.cur, 1) + ' ' + sy('A') + ': U = I × Z') + '</caption><tbody>' + kvRows([
+    row('At the shortest reach', C.zlo), row('At the setting', C.zset), row('At the longest reach', C.zhi),
+    ['Phase voltage of the VT secondary: ' + C.vts + ' V ÷ √3', C.over ? zoneWarn(eV) : eV],
+    ['Edge found: ' + zoneP(C.xf) + ' % of ' + zoneO(C.zset) + ' Ω', zoneO(C.zfound) + ' Ω'],
+    ['Its distance from the setting', err],
+    [dir[0], dir[1]]
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>An illustration, not text of the standard:</b> a test set injects voltages and currents, not an impedance. For a three-phase fault each phase sees U = I × Z, so the edge can be approached at a constant current or at a constant voltage. Phase-to-earth loops need the residual compensation factor and are left out. ' +
+    '<b>From the titles of IEC 60255-121:</b> Annex I (normative) is on ramping methods for testing the basic characteristic accuracy and names the pseudo-continuous ramp and the ramp of shots. Their rules were not read. ' +
+    '<b>The edge found</b> is held against the accuracy you assumed in part 2, not against a limit of the standard.</p>';
+  return out;
+}
+
+/* part 4: the relay voltage for a fault at the end of the zone against the source impedance ratio, on a logarithmic axis from 0.1 to 100 */
+function zoneSir(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 240 : 260, L = nar ? 46 : 56, R = nar ? 14 : 20, T = 16, Bm = 44, pw = W - L - R, ph = H - T - Bm;
+  function X(k) { return L + (Math.log(k) / Math.LN10 + 1) / 3 * pw; }
+  function Y(p) { return T + (100 - p) / 100 * ph; }
+  var out = '<svg class="bc cp zn' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The relay voltage for a fault at the end of the zone, as a share of the phase voltage, against the source impedance ratio from 0.1 to 100. At a ratio of ' +
+    C.sir + ' it is ' + zoneP1(C.pRel) + ' per cent.">';
+  var p, e, i, pts = [];
+  for (p = 0; p <= 100; p += 25) out += '<path class="bc-grid" d="M' + L + ' ' + f1(Y(p)) + 'H' + (L + pw) + '"/><text class="bc-ax" x="' + (L - 7) + '" y="' + f1(Y(p) + 4) + '" text-anchor="end">' + p + ' %</text>';
+  for (e = -1; e <= 2; e++) out += '<path class="bc-grid minor" d="M' + f1(X(Math.pow(10, e))) + ' ' + T + 'V' + (T + ph) + '"/><text class="bc-ax" x="' + f1(X(Math.pow(10, e))) + '" y="' + (T + ph + 17) + '" text-anchor="' + (e === 2 ? 'end' : 'middle') + '">' + ['0.1', '1', '10', '100'][e + 1] + '</text>';
+  for (i = 0; i <= 60; i++) { e = 0.1 * Math.pow(1000, i / 60); pts.push(f1(X(e)) + ',' + f1(Y(100 / (1 + e)))); }
+  out += '<polyline class="bc-sel" points="' + pts.join(' ') + '"/>';
+  var x = X(C.sir), y = Y(C.pRel);
+  out += '<path class="zn-proj" d="M' + L + ' ' + f1(y) + 'H' + f1(x) + 'V' + (T + ph) + '"/><circle class="bc-dot" cx="' + f1(x) + '" cy="' + f1(y) + '" r="6.5"/>';
+  /* the curve falls from the top left to the bottom right, so the top right corner is always free for the figure */
+  out += '<text class="zn-t on" x="' + (L + pw - 10) + '" y="' + (T + 22) + '" text-anchor="end">SIR ' + C.sir + ': ' + zoneP1(C.pRel) + ' % · ' + zoneV(C.uRel) + ' V</text>';
+  out += '<rect class="bc-frame" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '"/>';
+  out += '<text class="bc-ax dim" x="' + f1(L + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Source impedance ratio (logarithmic scale)</text>';
+  return out + '</svg>';
+}
+function zoneOutD(b) {
+  var C = zoneCalc(b), eV = zoneV(C.E) + ' V';
+  function at(k) { return zoneV(C.E / (1 + k)) + ' V<br>' + zoneP1(100 / (1 + k)) + ' %'; }
+  var out = '<div class="bench-read">' + bigRead('Relay voltage, fault at the end of the zone', zoneV(C.uRel), 'V', zoneP1(C.pRel) + ' % of ' + eV + ' · E ÷ (1 + ' + sy('SIR') + '), arithmetic') +
+    '<div class="read-side"><span class="read-l">Source impedance ratio</span><span class="read-t">' + C.sir + ' <small>source impedance ÷ impedance of the protected zone (3.8)</small></span>' +
+    '<span class="read-l gap">In ohms here</span><span class="read-t">' + zoneO(C.zSrc) + ' Ω <small>of source behind a zone of ' + zoneO(C.zset) + ' Ω</small></span></div></div>';
+  out += '<div class="bench-chart">' + zoneSir(C) + '</div>' + chartKey([['key-sel', 'E ÷ (1 + SIR), as a share of E'], ['key-ring', 'The ratio chosen here']]);
+  out += '<div class="tbl kv wrap"><table><caption>A voltage divider: E ÷ (1 + ' + sy('SIR') + ')</caption><tbody>' + kvRows([
+    ['E, the phase voltage of the VT secondary: ' + C.vts + ' V ÷ √3', eV],
+    ['The episode\'s three: ' + sy('SIR') + ' 1', at(1)], [sy('SIR') + ' 5', at(5)], [sy('SIR') + ' 50', at(50)],
+    ['Here: ' + sy('SIR') + ' ' + C.sir, at(C.sir)]
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the standard:</b> the source impedance ratio is, at a given measurement location, commonly one end of a line, the ratio of the power system source impedance to the impedance of the protected zone (3.8, IEV 448-14-14). ' +
+    '<b>Arithmetic:</b> a voltage divider, for a fault without resistance at the end of the zone, with both impedances at the same angle. <b>From the titles of IEC 60255-121:</b> under dynamic performance, 5.4.3 is on operate time and transient overreach, with SIR diagrams. No SIR value of the standard is shown here: those clauses were not read.</p>';
+  return out;
+}
+function bZone(data, b, ctx, page) {
+  var s = ctx.bench || benchDefaults(), byU = s.zm === 'u';
+  function part(n, title, small, controls, id, out) {
+    return '<div class="tool-part"><h3><b>' + n + '</b>' + title + (small ? ' <small>' + small + '</small>' : '') + '</h3><div class="tool-grid"><form class="controls" autocomplete="off">' + controls +
+      '</form><div class="tool-out" id="' + id + '" aria-live="polite">' + out + '</div></div></div>';
+  }
+  function group(legend, inner) { return '<fieldset class="grp"><legend>' + legend + '</legend>' + inner + '</fieldset>'; }
+  function pick(label, key, items) { return '<div><span class="ctl-l">' + label + '</span>' + benchPick(s, key, items, 'n2 txt') + '</div>'; }
+  return '<section class="sec tight"><div class="wrap">' + toolCrumbs(data, b, page) + '<div class="tool" id="tool-zone">' + toolHead(data, b, ctx, 'IEC 60255-121', page) +
+    part(1, 'The line, as the relay sees it', 'arithmetic · IEV 448-14-02, -05, -07',
+      group('The line', benchSlider(s, 'zl', 'Impedance, primary') + benchSlider(s, 'za', 'Line angle')) +
+      group('Current transformer', benchSlider(s, 'zc', 'Primary current') + pick('Secondary current', 'zs', [['1', '1 A'], ['5', '5 A']])) +
+      group('Voltage transformer', benchSlider(s, 'zv', 'Primary voltage') + pick('Secondary voltage', 'zw', [['100', '100 V'], ['110', '110 V']])) +
+      group('Zone 1', benchSlider(s, 'zr', 'Reach, as a share of the line')), 'zone-out-a', zoneOutA(s)) +
+    part(2, 'Why the edge is a band', 'IEV 448-14-06, -08 · an assumed accuracy',
+      benchSlider(s, 'ze', 'Accuracy of the reach, assumed') + benchSlider(s, 'zf', 'A fault, as a share of the line'), 'zone-out-b', zoneOutB(s)) +
+    part(3, 'What a test set injects, and finds', 'an illustration · three-phase fault',
+      pick('The fault is simulated at', 'zm', [['i', 'Constant current'], ['u', 'Constant voltage']]) +
+      (byU ? benchSlider(s, 'zu', 'Voltage in each phase') : benchSlider(s, 'zi', 'Current in each phase')) +
+      benchSlider(s, 'zx', 'Edge found, % of the setting'), 'zone-out-c', zoneOutC(s)) +
+    part(4, 'The source impedance ratio', '3.8 of IEC 60255-121 · arithmetic',
+      benchSlider(s, 'zk', 'Source impedance ratio, ' + sy('SIR')) + benchReset('zone'), 'zone-out-d', zoneOutD(s)) +
+    listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+BENCH_OUTS.zone = [['zone-out-a', zoneOutA], ['zone-out-b', zoneOutB], ['zone-out-c', zoneOutC], ['zone-out-d', zoneOutD]];
+
+/* The starting text of the tool. It is content, so the owner can change it. */
+BENCH_TEXT.zone = {
+  eyebrow: 'IEC 60050-448 (IEV) · IEC 60255-121:2014, official sample · assumed values',
+  title: 'The edge of Zone 1: a band, not a line',
+  text: 'A distance zone is set in ohms, and its edge is found by test. Set a line, its instrument transformers and the reach of Zone 1; then an accuracy of your own, to see the band; then what a test set would inject for a three-phase fault. Every value is assumed, and the bench shows no test value of IEC 60255-121.',
+  notes: [
+    'What was read of IEC 60255-121:2014 (edition 1.0, the current edition): its official sample only. That is the scope, the definitions 3.1 to 3.8, 4.1, and the title of every clause, figure and table. Its test clauses 5, 6 and 7 and its annexes were not read. So this bench shows no test point, ramp, step, tolerance or SIR value of the standard, and the accuracy here is a number you assume.',
+    'From its scope (clause 1): the standard gives minimum requirements for the functional and performance evaluation of the distance protection function, and defines how performance tests are documented and published. It covers distance protection whose operating characteristic can be defined on an impedance plane. Series-compensated lines are outside its scope.',
+    'IEC 60050-448 (IEV): distance protection is a non-unit protection whose operation and selectivity depend on a local measurement, from which the equivalent distance to the fault is evaluated by comparison with zone settings (448-14-01). Zones are the reaches of the measuring elements. The shortest usually corresponds to an impedance slightly smaller than that of the protected section and is normally instantaneous; zones with a longer reach are normally time-delayed to obtain selectivity (448-14-02, note).',
+    'Underreach: the shortest zone setting corresponds to a reach shorter than the protected section. Overreach: longer than the protected section (448-14-05, 448-14-07). Erroneous underreaching and erroneous overreaching: the reach, due to measurement errors, is shorter or longer than the zone setting (448-14-06, 448-14-08).',
+    'Source impedance ratio (3.8 of the standard, IEV 448-14-14): at a given measurement location, commonly one end of a line, the ratio of the power system source impedance to the impedance of the protected zone.',
+    'Arithmetic and illustrations, not text of a standard: secondary ohms = primary ohms × CT ratio ÷ VT ratio; R and X of the reach point; the band for the accuracy you assume; U = I × Z in each phase for a three-phase fault; and the relay voltage E ÷ (1 + SIR) for a fault without resistance at the end of the zone, with both impedances at the same angle. The sliders for the CT, the VT and the SIR step through round values that are not taken from a standard.',
+    'The start values are the episode\'s example, every one assumed: a line of 20 Ω primary at 80°, CT 600/1 A and VT 132 kV/110 V, so 10.00 Ω secondary; Zone 1 at 80 %, 8.00 Ω; an accuracy of ±5 %, so 7.60 Ω to 8.40 Ω, 76 % to 84 % of the line, with faults at 79 % and at 81 % both inside the band; at 2 A, 15.20 V, 16.00 V and 16.80 V; an edge found at 8.12 Ω, +1.5 %; and 50.0 %, 16.7 % and 2.0 % of the phase voltage at SIR 1, 5 and 50. The 80 % and the ±5 % are not values of the standard. “Zone 1” is the working name for the shortest zone.',
+    'Not here: phase-to-earth loops and the residual compensation factor, the shape of the characteristic and its resistive reach, the directional lines, time delays, dynamic performance, IEEE C37.113 and recommended zone settings, instrument transformer requirements, power swing, switch onto fault and series compensation. This is not a test procedure: a test is carried out from the full text of the standards and from the manufacturer\'s instructions.'
+  ]
+};
+
 /* ---------- Studio: the owner's editing area ----------
    Every field writes into the draft copy of the content. "Publish changes" rebuilds the page
    from the draft and saves it as the new version of the site.
@@ -6390,7 +6684,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     buildDocument: buildDocument, normalize: normalize, validate: validate, fnv: fnv, parseRoute: parseRoute, renderShell: renderShell,
     parseRef: parseRef, refIndex: refIndex, parseChapters: parseChapters, chaptersText: chaptersText, opTime: opTime, tolMult: tolMult,
-    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, vlfCalc: vlfCalc, vlfAt: vlfAt, earthCalc: earthCalc, gradeCalc: gradeCalc, gradeAt: gradeAt, ohmCalc: ohmCalc, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
+    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, vlfCalc: vlfCalc, vlfAt: vlfAt, earthCalc: earthCalc, gradeCalc: gradeCalc, gradeAt: gradeAt, ohmCalc: ohmCalc, zoneCalc: zoneCalc, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
     toolPages: toolPages, toolEpisode: toolEpisode, toolOfVideo: toolOfVideo, toolHref: toolHref, TOOL_KINDS: TOOL_KINDS, TOOL_EP: TOOL_EP, SHARE_TO: SHARE_TO,
     parseSymbol: parseSymbol, parseTime: parseTime, fmtTime: fmtTime, slugify: slugify, siteStats: siteStats, filterVideos: filterVideos,
     libraryVideos: libraryVideos, newBlock: newBlock, BLOCKS: BLOCKS, fill: fill, hrefOf: hrefOf, accentVars: accentVars,

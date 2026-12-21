@@ -852,3 +852,13 @@ body.has-pubbar .drawer-b.studio{padding-bottom:130px}
 .oh-dot-out{fill:var(--orange);stroke:var(--deep);stroke-width:3}
 .ob-in{fill:var(--yellow)}.ob-out{fill:var(--orange)}
 .oh-ru{fill:none;stroke:var(--blue);stroke-width:2;stroke-dasharray:5 4}.oh-lim{fill:none;stroke:var(--blue);stroke-width:3}.oh-lim.off{stroke:var(--steel);stroke-width:1.5}
+.zn-line{fill:none;stroke:var(--steel);stroke-width:4;stroke-linecap:round}.zn-ext{fill:none;stroke:var(--steel);stroke-width:2;stroke-dasharray:5 5}
+.zn-tick{fill:none;stroke:var(--steel);stroke-width:2}.zn-end{fill:var(--steel);stroke:var(--deep);stroke-width:2}
+.zn-arc{fill:none;stroke:var(--muted);stroke-width:1.5}.zn-proj{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:3 4}
+.zn-t{font:600 14px/1 var(--mono);fill:var(--fg)}.zn-t.on{fill:var(--yellow)}.zn-t.dim{fill:var(--soft);font-weight:500}.cp.nar .zn-t{font-size:12.5px}
+.zn-set{fill:none;stroke:var(--yellow);stroke-width:3}.zn-pt{fill:none;stroke:var(--blue);stroke-width:1.5;stroke-dasharray:4 4}.zn-dot{fill:var(--blue);stroke:var(--deep);stroke-width:3}
+
+.read-v.zn-long{font-size:58px}
+@media (max-width:620px){.read-v.zn-long{font-size:42px}}
+@media (max-width:360px){.read-v.zn-range{font-size:46px}.read-v.zn-range.zn-long{font-size:38px}}
+.zn-nb{white-space:nowrap}
