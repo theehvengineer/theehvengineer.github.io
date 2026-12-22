@@ -157,12 +157,12 @@ function bayGlyph(cls) {
    Schema 2: the site is a list of pages, each page a list of sections ("blocks").
    Everything a visitor reads lives in this data, so the Studio can change all of it. */
 var AREA_COLORS = { blue: 'var(--blue)', orange: 'var(--orange)', green: 'var(--green)', yellow: 'var(--yellow)', red: 'var(--red)' };
-var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone'];
+var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct'];
 var MOTIF_NAMES = {
   bay: 'Feeder bay (general)', curve: 'Inverse-time curves', clock: 'Clock number', knee: 'Excitation curve',
   spike: 'Voltage spikes', plate: 'CT nameplate', ramp: 'Voltage along a cable', links: 'Link box',
   diff: 'Differential zone', polarity: 'CT polarity', gis: 'GIS enclosure', charge: 'Cable capacitance and shunt reactor',
-  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence', vlf: 'Very low frequency wave', earth: 'Touch and step voltage over a grid', grade: 'Two relay curves and the grading margin', ohm: 'A pole measured with four leads', zone: 'A line on the impedance plane, with the edge of a zone'
+  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence', vlf: 'Very low frequency wave', earth: 'Touch and step voltage over a grid', grade: 'Two relay curves and the grading margin', ohm: 'A pole measured with four leads', zone: 'A line on the impedance plane, with the edge of a zone', pct: 'The same percent of three bars'
 };
 /* Interface wording. Each can be changed under Studio, Site, Wording. */
 var LABELS = {
@@ -266,17 +266,18 @@ var BLOCKS = {
   seq: { name: 'Tool: operating sequence', about: 'The rated operating sequence of a circuit-breaker and the instants inside it (IEC 62271-100, IEC 60050-441).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   vlf: { name: 'Tool: VLF cable test', about: 'The three a.c. tests after installation of an MV cable, the very low frequency wave and the charging current (IEC 60502-2, IEC 60060-3).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   zone: { name: 'Tool: edge of Zone 1', about: 'A distance zone in secondary ohms, its edge as a band for an assumed accuracy, and what a test set injects for a three-phase fault (IEV 448; IEC 60255-121 by its sample).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  pct: { name: 'Tool: percent impedance', about: 'What the percent on a transformer rating plate is a share of, the voltage that drives the rated current, the fault current behind it and the tolerance on the number (IEC 60076-1, IEC 60076-5).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   ohm: { name: 'Tool: micro-ohm test', about: 'The resistance of the main circuit: the test current, the reference and the limit of the routine test, the increase after a type test (IEC 62271-1).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   grade: { name: 'Tool: grading margin', about: 'Two inverse-time relays in series: the gap between their operate times and the sum it has to cover (IEC 60255-151).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   earth: { name: 'Tool: step and touch voltage', about: 'The tolerable body current, the tolerable touch and step voltages, and a grid held against them (IEEE Std 80).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   tools: { name: 'Bench index', about: 'One card for every interactive tool on the site, with a link to its page.', f: { eyebrow: 's', title: 's' } },
   standards: { name: 'Standards index', about: 'Every document the videos cite, with the episodes that cite it.', f: { note: 's' } }
 };
-var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'tools'];
+var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'tools'];
 /* The interactive tools. Each one is a kind of section. The episode it belongs to and the drawing on its card are fixed here. */
-var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone'];
-var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25, vlf: 26, earth: 27, grade: 28, ohm: 29, zone: 30 };
-var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq', vlf: 'vlf', earth: 'earth', grade: 'grade', ohm: 'ohm', zone: 'zone' };
+var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct'];
+var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25, vlf: 26, earth: 27, grade: 28, ohm: 29, zone: 30, pct: 31 };
+var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq', vlf: 'vlf', earth: 'earth', grade: 'grade', ohm: 'ohm', zone: 'zone', pct: 'pct' };
 function normButtons(x, strict) {
   var out = arr(x).map(function (b) { b = obj(b); return { label: str(b.label), to: str(b.to).trim(), pri: !!b.pri }; });
   return strict ? out.filter(function (b) { return b.label.trim(); }) : out;
@@ -366,6 +367,7 @@ function newBlock(type) {
     grade: clone(BENCH_TEXT.grade),
     ohm: clone(BENCH_TEXT.ohm),
     zone: clone(BENCH_TEXT.zone),
+    pct: clone(BENCH_TEXT.pct),
     tools: { eyebrow: '', title: '' },
     standards: { note: '' }
   }[type] || {};
@@ -951,7 +953,14 @@ function artZone() {
     '<text class="m-t m-ty" x="' + f1(px(0.8) + 18) + '" y="' + f1(py(0.8) + 9) + '">76 to 84 %</text>' +
     '<text class="m-t" x="296" y="138" text-anchor="end">R</text><text class="m-t" x="' + (ox + 9) + '" y="30">X</text>';
 }
-var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq, vlf: artVlf, earth: artEarth, grade: artGrade, ohm: artOhm, zone: artZone };
+/* The same 12 % of three different things, as in the episode: three bars (two reference impedances and a rated voltage; their lengths
+   are a sketch), each with its first 12 % marked. The 12 % is the episode's assumed example. */
+function artPct() {
+  function bar(y, w) { return '<rect class="m-f" x="162" y="' + y + '" width="' + w + '" height="15" rx="2"/><rect class="m-yf" x="162" y="' + y + '" width="' + f1(w * 0.12) + '" height="15" rx="2"/>'; }
+  return bar(34, 136) + bar(62, 92) + bar(90, 114) +
+    '<text class="m-t m-big m-ty" x="162" y="138">12 %</text><text class="m-t" x="214" y="138">of what?</text>';
+}
+var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq, vlf: artVlf, earth: artEarth, grade: artGrade, ohm: artOhm, zone: artZone, pct: artPct };
 function motifArt(name) { return (ART[name] || artBay)(); }
 
 /* ---------- the home page drawing: the three areas as feeder bays on a 380 kV busbar ---------- */
@@ -1405,7 +1414,7 @@ var RENDER = {
   curve: function (data, b, ctx, page) { return bCurve(data, b, ctx, page); }, clock: function (data, b, ctx, page) { return bClock(data, b, ctx, page); },
   charge: function (data, b, ctx, page) { return bCharge(data, b, ctx, page); }, pd: function (data, b, ctx, page) { return bPd(data, b, ctx, page); },
   plate: function (data, b, ctx, page) { return bPlate(data, b, ctx, page); }, sheath: function (data, b, ctx, page) { return bSheath(data, b, ctx, page); },
-  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); }, vlf: function (data, b, ctx, page) { return bVlf(data, b, ctx, page); }, earth: function (data, b, ctx, page) { return bEarth(data, b, ctx, page); }, grade: function (data, b, ctx, page) { return bGrade(data, b, ctx, page); }, ohm: function (data, b, ctx, page) { return bOhm(data, b, ctx, page); }, zone: function (data, b, ctx, page) { return bZone(data, b, ctx, page); },
+  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); }, vlf: function (data, b, ctx, page) { return bVlf(data, b, ctx, page); }, earth: function (data, b, ctx, page) { return bEarth(data, b, ctx, page); }, grade: function (data, b, ctx, page) { return bGrade(data, b, ctx, page); }, ohm: function (data, b, ctx, page) { return bOhm(data, b, ctx, page); }, zone: function (data, b, ctx, page) { return bZone(data, b, ctx, page); }, pct: function (data, b, ctx, page) { return bPct(data, b, ctx, page); },
   tools: function (data, b, ctx, page) { return bTools(data, b, ctx, page); }
 };
 /* The bar the owner sees on each section in edit mode. */
@@ -3773,6 +3782,255 @@ BENCH_TEXT.ohm = {
     'On site, Part 1 points to the manufacturer\'s documents. The installation instructions should include a schedule of recommended site tests and the measurements to record for future maintenance (11.3.7). The maintenance manual should give the limits of measurable values beyond which corrective action is necessary, and the resistance of the main circuits is on that list (11.5.3 d). The bench gives no site limit of its own.',
     'The start values are the episode\'s example, every one assumed: a pole rated 2000 A, a test current of 100 A, reference readings of 39.6, 40.3 and 40.1 µΩ (Ru 40.0 µΩ, limit 48.0 µΩ) and poles at 41.5, 42.3 and 44.0 µΩ. Move a pole to 52.0 µΩ to see one above the limit. Arithmetic, not figures of the standard: the voltage I × R (4.0 mV at 100 A), the percentages, and the heat I² × R (160 W at 2000 A through 40 µΩ, 192 W at the limit).',
     'For history: a note of the 2007 edition (6.4.1, replaced in 2017) said that a higher reading alone is not reliable evidence of a bad contact or connection, and that the test is then repeated with a higher current, as close as possible to the rated normal current. Not here: IEC 62271-203 (GIS) and its measurements on site, the additions of IEC 62271-100, -102 and -200, IEEE C37.09, temperature correction of a reading, typical resistance values and dynamic resistance measurement. This is not a test procedure: a test is carried out from the full text of the standards and from the manufacturer\'s instructions.'
+  ]
+};
+
+/* ---------- the bench for episode 31: the percent on a transformer's rating plate ----------
+   Read on 22 December 2026 (the fact-check table of the project doc day-31-percent-impedance.md):
+   IEC 60076-1:2011 (edition 3.0): 3.7.1 with its notes 1 and 2 (the short-circuit impedance of a pair of windings, Z = R + jX in ohms, a phase
+   impedance for a three-phase transformer, the principal tapping unless otherwise specified; z = 100 × Z ÷ Zref with Zref = U² ÷ Sr; the same
+   value as the ratio of the short-circuit voltage to the rated voltage); 3.4.7 (rated current); 5.1.1 (the highest assigned power is the rated
+   power); 8.2, item l (the plate carries the measured value, in percentage); 11.1.1, 11.1.2.1 c) and 11.4 (the routine measurement: the current
+   should equal the rated current and shall not be less than 50 % of it); clause 10 with Table 1 (tolerances); 6.5 (tappings).
+   IEC 60076-5:2006 (edition 3.0; a fourth edition is in draft and was NOT read): 3.2.2.2; 3.2.2.3 with Table 1 (recognized minimum values);
+   3.2.2.4 with Table 2 (of which one row was read: Um 145 kV and 170 kV); 4.1.2, formulas 1 to 3, written for three-phase transformers with
+   two separate windings. IEC 60050-421 (IEV): 421-07-01, 421-07-02.
+   Not from a standard, and said so on the page: every start value; the ohms from both sides and their ratio; what the same ohms read on a
+   lower power; the voltage at a lower test current (the impedance taken as constant); the multiple of the rated current, the current on the
+   other side by the voltage ratio and 100 ÷ z with the system neglected; the two ends of the tolerance band; and that the system is at the
+   rated voltage of the first winding with the fault at the terminals of the second. */
+
+/* round values for four sliders; none of these lists is taken from a standard */
+var PCT_S = [0.1, 0.16, 0.25, 0.4, 0.63, 1, 1.6, 2.5, 4, 6.3, 10, 16, 20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000]; /* rated power, MVA */
+var PCT_U = [0.4, 0.69, 3.3, 6.6, 11, 13.8, 20, 22, 33, 66, 110, 132, 220, 230, 275, 380, 400, 500]; /* voltage of a winding, kV */
+var PCT_K = [250, 500, 1000, 1500, 2500, 5000, 7500, 10000, 15000, 20000, 25000, 31500, 40000, 50000, 63000]; /* short-circuit apparent power of the system, MVA */
+/* IEC 60076-5:2006, Table 1: recognized minimum values of short-circuit impedance, transformers with two separate windings:
+   [rated power up to, in kVA; per cent]. The first row starts at 25 kVA; above 100 000 kVA the table reads "above 12.5 %". */
+var PCT_MIN = [[630, 4], [1250, 5], [2500, 6], [6300, 7], [25000, 8], [40000, 10], [63000, 11], [100000, 12.5]];
+BENCH_NUM.ys = [0, PCT_S.length - 1, 1, PCT_S.indexOf(50)]; BENCH_NUM.ya = [0, PCT_U.length - 1, 1, PCT_U.indexOf(132)]; BENCH_NUM.yb = [0, PCT_U.length - 1, 1, PCT_U.indexOf(33)];
+BENCH_NUM.yz = [2, 30, 0.1, 12]; BENCH_NUM.yl = [50, 100, 1, 70]; BENCH_NUM.yi = [25, 100, 1, 100];
+BENCH_NUM.yk = [0, PCT_K.length - 1, 1, PCT_K.indexOf(10000)]; BENCH_NUM.yq = [2, 30, 0.1, 12];
+TOOL_KEYS.pct = ['ys', 'ya', 'yb', 'yz', 'yl', 'yi', 'yk', 'yq'];
+function pctAt(list, i) { return list[Math.max(0, Math.min(list.length - 1, Math.round(i)))]; }
+/* a figure as the episode writes it: 348.5, 41.82, 2.61, 0.261; whole numbers from 1000, grouped from 10,000; three figures below 0.01 */
+function pctN(x) {
+  var a = Math.abs(x);
+  if (a >= 9999.5) return fNum(x);
+  if (a < 0.009995) return a === 0 ? '0' : String(parseFloat(x.toPrecision(3)));
+  var d = a >= 999.5 ? 0 : a >= 99.95 ? 1 : a >= 0.9995 ? 2 : a >= 0.09995 ? 3 : 4, k = Math.pow(10, d);
+  return (Math.round(x * k + 1e-9) / k).toFixed(d);
+}
+/* a percentage with at most two decimals (12, 8.4, 11.38); a multiple of the rated current with two (8.00); a signed distance with one */
+function pctP(p) { return String(parseFloat((Math.round(p * 100 + (p < 0 ? -1e-7 : 1e-7)) / 100).toFixed(2))); }
+function pctX(m) { return (Math.round(m * 100 + 1e-7) / 100).toFixed(2); }
+function pctSigned(p) { var v = Math.round(Math.abs(p) * 10 + 1e-7) / 10; return (v === 0 ? '' : p < 0 ? '−' : '+') + v.toFixed(1); }
+function pctBig(n) { return n >= 10000 ? fNum(n) : tidy(n); }
+function pctPow(mva) { return mva < 1 ? tidy(mva * 1000) + ' kVA' : pctBig(mva) + ' MVA'; }
+function pctKv(u) { return tidy(u) + ' kV'; }
+function pctVolt(kv) { return kv < 0.9995 ? [pctN(kv * 1000), 'V'] : [pctN(kv), 'kV']; }
+function pctVoltT(kv) { var v = pctVolt(kv); return v[0] + ' ' + v[1]; }
+/* the row of Table 1 for a rated power in kVA */
+function pctMin(kva) {
+  var i, from = 25;
+  for (i = 0; i < PCT_MIN.length; i++) { if (kva <= PCT_MIN[i][0]) return { z: PCT_MIN[i][1], from: from, to: PCT_MIN[i][0], open: false }; from = PCT_MIN[i][0] + 1; }
+  return { z: 12.5, from: 100001, to: null, open: true };
+}
+function pctMinRow(m) { return m.open ? 'above 100,000 kVA' : fNum(m.from) + ' to ' + fNum(m.to) + ' kVA'; }
+function pctCalc(b) {
+  var S = pctAt(PCT_S, b.ys), U1 = pctAt(PCT_U, b.ya), U2 = pctAt(PCT_U, b.yb), z = +b.yz, r3 = Math.sqrt(3);
+  var zref1 = U1 * U1 / S, zref2 = U2 * U2 / S, Z1 = z * zref1 / 100, Z2 = z * zref2 / 100, I1 = S * 1000 / (r3 * U1), I2 = S * 1000 / (r3 * U2);
+  var low = +b.yl, share = +b.yi, Sk = pctAt(PCT_K, b.yk), spec = +b.yq;
+  var Zs = U1 * U1 / Sk, zsys = 100 * S / Sk, Ik = U1 / (r3 * (Z1 + Zs)), Ik0 = U1 / (r3 * Z1);
+  var tol = spec >= 10 - 1e-9 ? 7.5 : 10, lo = spec * (1 - tol / 100), hi = spec * (1 + tol / 100), dev = (z - spec) / spec * 100;
+  var min = pctMin(Math.round(S * 1000));
+  return {
+    S: S, U1: U1, U2: U2, z: z, zref1: zref1, zref2: zref2, Z1: Z1, Z2: Z2, hiU: Math.max(U1, U2), loU: Math.min(U1, U2), ratio: Math.pow(Math.max(U1, U2) / Math.min(U1, U2), 2),
+    I1: I1, I2: I2, usc1: z * U1 / 100, usc2: z * U2 / 100, low: low, Slow: S * low / 100, zlow: z * low / 100,
+    share: share, utest: z * U1 / 100 * share / 100, itest: I1 * share / 100, testOk: share >= 50 - 1e-9,
+    Sk: Sk, Zs: Zs, zsys: zsys, Zt: Z1, Zsum: Z1 + Zs, Ik: Ik, times: 100 / (z + zsys), Ik2: Ik * U1 / U2, Ik0: Ik0, times0: 100 / z, Ik02: Ik0 * U1 / U2,
+    kva: Math.round(S * 1000), min: min, below: min.open ? z <= 12.5 + 1e-9 : z < min.z - 1e-9,
+    spec: spec, tol: tol, lo: lo, hi: hi, dev: dev, inTol: Math.abs(dev) <= tol + 1e-6, timesLo: 100 / lo, timesHi: 100 / hi
+  };
+}
+BENCH_SHOW.ys = function (b) { return pctPow(pctAt(PCT_S, b.ys)); };
+BENCH_SHOW.ya = function (b) { return pctKv(pctAt(PCT_U, b.ya)); }; BENCH_SHOW.yb = function (b) { return pctKv(pctAt(PCT_U, b.yb)); };
+BENCH_SHOW.yz = function (b) { return pctP(+b.yz) + ' %'; }; BENCH_SHOW.yq = function (b) { return pctP(+b.yq) + ' %'; };
+BENCH_SHOW.yl = function (b) { return tidy(b.yl) + ' % · ' + pctPow(pctAt(PCT_S, b.ys) * b.yl / 100); };
+BENCH_SHOW.yi = function (b) { return tidy(b.yi) + ' % · ' + pctN(pctCalc(b).itest) + ' A'; };
+BENCH_SHOW.yk = function (b) { return pctBig(pctAt(PCT_K, b.yk)) + ' MVA'; };
+function pctWarn(t) { return '<span class="warn">' + t + '</span>'; }
+
+/* bars that each stand for 100 % of something, with a share of it filled: the reference impedances of part 1 and the two gauges of part 2 */
+function pctBars(rows, aria) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, x0 = nar ? 12 : 20, pw = W - 2 * x0, rh = 72, H = 6 + rows.length * rh, i, r, y, w;
+  var out = '<svg class="bc cp pz' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + aria + '">';
+  for (i = 0; i < rows.length; i++) {
+    r = rows[i]; y = 6 + i * rh; w = Math.max(0, Math.min(1, r.frac)) * pw;
+    out += '<text class="oh-t dim" x="' + x0 + '" y="' + (y + 13) + '">' + r.head + '</text><text class="oh-t dim" x="' + (x0 + pw) + '" y="' + (y + 13) + '" text-anchor="end">' + r.full + '</text>';
+    out += '<rect class="pz-full" x="' + x0 + '" y="' + (y + 21) + '" width="' + pw + '" height="20" rx="2"/><rect class="' + (r.bad ? 'pz-bad' : 'pz-part') + '" x="' + x0 + '" y="' + (y + 21) + '" width="' + f1(Math.max(w, 2)) + '" height="20" rx="2"/>';
+    if (r.mark != null) out += '<path class="oh-ru" d="M' + f1(x0 + r.mark * pw) + ' ' + (y + 19) + 'V' + (y + 44) + '"/>';
+    out += '<text class="oh-t ' + (r.bad ? 'bad' : 'on') + '" x="' + x0 + '" y="' + (y + 59) + '">' + r.label + '</text>';
+  }
+  return out + '</svg>';
+}
+function pctOutA(b) {
+  var C = pctCalc(b), z = pctP(C.z) + ' %', u1 = pctKv(C.U1), u2 = pctKv(C.U2);
+  var out = '<div class="bench-read">' + bigRead('Impedance seen from the ' + u1 + ' winding', pctN(C.Z1), 'Ω', z + ' of ' + pctN(C.zref1) + ' Ω · in each phase') +
+    '<div class="read-side"><span class="read-l">Seen from the ' + u2 + ' winding</span><span class="read-t">' + pctN(C.Z2) + ' Ω <small>' + z + ' of ' + pctN(C.zref2) + ' Ω</small></span>' +
+    '<span class="read-l gap">The same ohms, on ' + pctPow(C.Slow) + '</span><span class="read-t">' + pctP(C.zlow) + ' % <small>' + (C.low >= 100 - 1e-9 ? 'the rated power itself' : 'a lower assigned power, ' + tidy(C.low) + ' % of the rated power') + '</small></span></div></div>';
+  out += '<div class="bench-chart">' + pctBars([
+    { head: 'Seen from ' + u1, full: '100 %: ' + pctN(C.zref1) + ' Ω', frac: C.z / 100, label: z + ' of it: ' + pctN(C.Z1) + ' Ω' },
+    { head: 'Seen from ' + u2, full: '100 %: ' + pctN(C.zref2) + ' Ω', frac: C.z / 100, label: z + ' of it: ' + pctN(C.Z2) + ' Ω' }
+  ], 'Two bars, each the reference impedance of one winding: ' + pctN(C.zref1) + ' ohms seen from ' + u1 + ' and ' + pctN(C.zref2) + ' ohms seen from ' + u2 + '. The same ' + pctP(C.z) + ' per cent of each is filled: ' + pctN(C.Z1) + ' ohms and ' + pctN(C.Z2) + ' ohms.') + '</div>' +
+    chartKey([['key-other', 'The reference impedance of the winding, 100 %'], ['key-band', 'The percent on the plate']]);
+  out += '<p class="chart-note">Each bar is drawn to its own length of 100 %: two values in ohms, one value in per cent.</p>';
+  out += '<div class="tbl kv wrap"><table><caption>Arithmetic on the values set here</caption><tbody>' + kvRows([
+    ['Reference impedance at ' + u1 + ': ' + tidy(C.U1) + '² ÷ ' + tidy(C.S), pctN(C.zref1) + ' Ω'],
+    [z + ' of it', pctN(C.Z1) + ' Ω'],
+    ['Reference impedance at ' + u2 + ': ' + tidy(C.U2) + '² ÷ ' + tidy(C.S), pctN(C.zref2) + ' Ω'],
+    [z + ' of it', pctN(C.Z2) + ' Ω'],
+    ['Ratio of the two impedances: (' + tidy(C.hiU) + ' ÷ ' + tidy(C.loU) + ')²', pctBig(C.ratio)],
+    ['The same ohms on ' + pctPow(C.Slow) + ': ' + z + ' × ' + tidy(C.low) + ' ÷ 100', pctP(C.zlow) + ' %']
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the standard:</b> the short-circuit impedance of a pair of windings is an equivalent series impedance, Z = R + jX in ohms, at one winding with the other short-circuited, at rated frequency and reference temperature; for a three-phase transformer it is a phase impedance (IEC 60076-1:2011, 3.7.1). ' +
+    'In relative form it is a share of the reference impedance of the same winding: z = 100 × Z ÷ Z<sub>ref</sub>, with Z<sub>ref</sub> = U² ÷ S<sub>r</sub> (note 2). If several values of power are assigned, for example with different methods of cooling, the highest is the rated power (5.1.1). ' +
+    '<b>Arithmetic:</b> the ohms from both sides, with U in kV and S<sub>r</sub> in MVA, their ratio, and what the same ohms read on a lower power. The transformer is yours to set: the one of the start is assumed.</p>';
+  return out;
+}
+function pctOutB(b) {
+  var C = pctCalc(b), z = pctP(C.z) + ' %', u1 = pctKv(C.U1), u2 = pctKv(C.U2), share = tidy(C.share) + ' %', v1 = pctVolt(C.usc1);
+  var test = C.share >= 100 - 1e-9 ? 'the rated current, as 11.4 asks' : C.testOk ? 'not less than 50 % of the rated current (11.4)' : pctWarn('below 50 % of the rated current: 11.4 does not allow it');
+  var out = '<div class="bench-read">' + bigRead('Short-circuit voltage, ' + u1 + ' winding', v1[0], v1[1], z + ' of ' + u1 + ' drives the rated current, ' + pctN(C.I1) + ' A') +
+    '<div class="read-side"><span class="read-l">At the ' + u2 + ' winding</span><span class="read-t">' + pctVoltT(C.usc2) + ' <small>' + z + ' of ' + u2 + ' drives ' + pctN(C.I2) + ' A</small></span>' +
+    '<span class="read-l gap">A test at ' + share + ' of the rated current</span><span class="read-t">' + (C.testOk ? pctVoltT(C.utest) : pctWarn(pctVoltT(C.utest))) + ' <small>' + test + '</small></span></div></div>';
+  out += '<div class="bench-chart">' + pctBars([
+    { head: 'Voltage, ' + u1 + ' winding', full: 'rated: ' + u1, frac: C.z / 100 * C.share / 100, label: pctVoltT(C.utest) + ' · ' + pctP(C.z * C.share / 100) + ' % of rated', bad: !C.testOk },
+    { head: 'Current in that winding', full: 'rated: ' + pctN(C.I1) + ' A', frac: C.share / 100, label: pctN(C.itest) + ' A · ' + share + ' of rated', mark: 0.5, bad: !C.testOk }
+  ], 'Two gauges for the short-circuit measurement on the ' + u1 + ' winding. The voltage applied is ' + pctVoltT(C.utest) + ', ' + pctP(C.z * C.share / 100) + ' per cent of the rated voltage. The current is ' + pctN(C.itest) + ' amperes, ' + tidy(C.share) + ' per cent of the rated current; the lower limit of 50 per cent is marked.') + '</div>' +
+    chartKey([[C.testOk ? 'key-band' : 'key-unr', 'What the test applies, and what flows'], ['key-fix', 'Test current: not less than 50 % of rated (11.4)']]);
+  out += '<div class="tbl kv wrap"><table><caption>The same number, as a voltage</caption><tbody>' + kvRows([
+    ['Rated current, ' + u1 + ' winding: ' + pctPow(C.S) + ' ÷ (√3 × ' + u1 + ')', pctN(C.I1) + ' A'],
+    ['Rated current, ' + u2 + ' winding', pctN(C.I2) + ' A'],
+    [z + ' of ' + u1, pctVoltT(C.usc1)],
+    [z + ' of ' + u2, pctVoltT(C.usc2)],
+    ['Check: ' + pctVoltT(C.usc1) + ' ÷ √3 ÷ ' + pctN(C.Z1) + ' Ω', pctN(C.I1) + ' A'],
+    ['At ' + share + ' of the rated current: voltage, then current', (C.testOk ? pctVoltT(C.utest) : pctWarn(pctVoltT(C.utest))) + '<br>' + pctN(C.itest) + ' A']
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the standard:</b> the relative value also equals the ratio of the voltage applied in a short-circuit measurement that makes the rated current flow, to the rated voltage. That applied voltage is the short-circuit voltage (3.7.1, note 2; IEV 421-07-01). ' +
+    'The measurement is a routine test (11.1.2.1, item c): at rated frequency, with voltage applied to one winding and the other short-circuited; the current should equal the rated current and shall not be less than 50 % of it; it is made quickly, so that temperature rises cause no significant errors, and the result is corrected to the reference temperature (11.4). The plate carries the measured value, in percentage (8.2, item l). ' +
+    '<b>Arithmetic:</b> the rated currents, from the rated power and the rated voltage (3.4.7), and the voltage at a lower test current, taken in proportion, with the impedance taken as constant.</p>';
+  return out;
+}
+
+/* part 3: the fault current as a multiple of the rated current against the percent on the plate, from 2 % to 30 %, with and without the system */
+function pctCurve(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 260 : 280, L = nar ? 44 : 54, R = nar ? 14 : 20, T = 16, Bm = 44, pw = W - L - R, ph = H - T - Bm, z0 = 2, z1 = 30, top = 50;
+  function X(z) { return L + (z - z0) / (z1 - z0) * pw; }
+  function Y(m) { return T + (1 - Math.min(m, top) / top) * ph; }
+  var out = '<svg class="bc cp pz' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The fault current as a multiple of the rated current, against the short-circuit impedance from 2 to 30 per cent. At ' + pctP(C.z) +
+    ' per cent it is ' + pctX(C.times) + ' times with this system and ' + pctX(C.times0) + ' times with the system neglected.">';
+  var m, z, i, a = [], n = [];
+  for (m = 0; m <= top; m += 10) out += '<path class="bc-grid" d="M' + L + ' ' + f1(Y(m)) + 'H' + (L + pw) + '"/><text class="bc-ax" x="' + (L - 7) + '" y="' + f1(Y(m) + 4) + '" text-anchor="end">' + m + ' ×</text>';
+  for (z = 5; z <= z1; z += 5) out += '<path class="bc-grid minor" d="M' + f1(X(z)) + ' ' + T + 'V' + (T + ph) + '"/><text class="bc-ax" x="' + f1(X(z)) + '" y="' + (T + ph + 17) + '" text-anchor="' + (z === z1 ? 'end' : 'middle') + '">' + z + ' %</text>';
+  for (i = 0; i <= 56; i++) { z = z0 + (z1 - z0) * i / 56; n.push(f1(X(z)) + ',' + f1(Y(100 / z))); a.push(f1(X(z)) + ',' + f1(Y(100 / (z + C.zsys)))); }
+  /* the recognized minimum of Table 1 for this rated power: a line at that percent, kept below the two lines of lettering */
+  out += '<path class="oh-ru" d="M' + f1(X(C.min.z)) + ' ' + (T + 54) + 'V' + (T + ph) + '"/>';
+  out += '<polyline class="bc-other" points="' + n.join(' ') + '"/><polyline class="bc-sel" points="' + a.join(' ') + '"/>';
+  var x = X(C.z), y = Y(C.times);
+  out += '<path class="zn-proj" d="M' + L + ' ' + f1(y) + 'H' + f1(x) + 'V' + (T + ph) + '"/><circle class="bc-dot" cx="' + f1(x) + '" cy="' + f1(y) + '" r="6.5"/>';
+  /* both curves fall from the top left to the bottom right, so the top right corner is always free for the figures */
+  out += '<text class="zn-t on" x="' + (L + pw - 10) + '" y="' + (T + 22) + '" text-anchor="end">' + pctP(C.z) + ' %: ' + pctX(C.times) + ' × rated</text>';
+  out += '<text class="zn-t dim" x="' + (L + pw - 10) + '" y="' + (T + 42) + '" text-anchor="end">system neglected: ' + pctX(C.times0) + ' ×</text>';
+  out += '<rect class="bc-frame" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '"/>';
+  out += '<text class="bc-ax dim" x="' + f1(L + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Short-circuit impedance on the plate</text>';
+  return out + '</svg>';
+}
+function pctOutC(b) {
+  var C = pctCalc(b), z = pctP(C.z) + ' %', u1 = pctKv(C.U1), u2 = pctKv(C.U2), minT = C.min.open ? 'above 12.5 %' : C.min.z.toFixed(1) + ' %';
+  var against = C.min.open ? (C.below ? 'not above 12.5 %' : 'above 12.5 %') : (C.below ? 'below it' : 'not below it');
+  var out = '<div class="bench-read">' + bigRead('Fault current, with this system', pctX(C.times), 'times', 'the rated current · ' + z + ' + ' + pctP(C.zsys) + ' % = ' + pctP(C.z + C.zsys) + ' %') +
+    '<div class="read-side"><span class="read-l">In the ' + u1 + ' winding</span><span class="read-t">' + pctN(C.Ik) + ' kA <small>' + pctN(C.Ik2) + ' kA on the ' + u2 + ' side, by the voltage ratio</small></span>' +
+    '<span class="read-l gap">With the system neglected</span><span class="read-t">' + pctX(C.times0) + ' × <small>100 ÷ ' + pctP(C.z) + ' · arithmetic</small></span></div></div>';
+  out += '<div class="bench-chart">' + pctCurve(C) + '</div>' + chartKey([['key-sel', 'With this system'], ['key-other', 'System neglected: 100 ÷ z'], ['key-ring', 'The value on the plate'], ['key-fix', 'Recognized minimum for this power: ' + minT.replace(' %', '&nbsp;%')]]);
+  out += '<div class="tbl kv wrap"><table><caption>IEC 60076-5:2006, 4.1.2, with the values set here</caption><tbody>' + kvRows([
+    ['Z<sub>t</sub> = ' + pctP(C.z) + ' × ' + tidy(C.U1) + '² ÷ (100 × ' + tidy(C.S) + '), formula 3', pctN(C.Zt) + ' Ω'],
+    ['Z<sub>s</sub> = ' + tidy(C.U1) + '² ÷ ' + pctBig(C.Sk) + ', formula 2', pctN(C.Zs) + ' Ω'],
+    ['I = ' + tidy(C.U1) + ' ÷ (√3 × ' + pctN(C.Zsum) + '), formula 1', pctN(C.Ik) + ' kA'],
+    ['That is, times the rated current of ' + pctN(C.I1) + ' A', pctX(C.times) + ' ×'],
+    ['On the ' + u2 + ' side: × ' + tidy(C.U1) + ' ÷ ' + tidy(C.U2), pctN(C.Ik2) + ' kA'],
+    ['System neglected: ' + u1 + ' side, then ' + u2 + ' side', pctN(C.Ik0) + ' kA<br>' + pctN(C.Ik02) + ' kA'],
+    ['Recognized minimum, ' + pctMinRow(C.min) + ' (Table 1)', minT],
+    ['The ' + z + ' of the plate against it', against]
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the standard</b> (the 2006 text; a fourth edition is in draft): for three-phase transformers with two separate windings, the symmetrical short-circuit current is I = U ÷ (√3 × (Z<sub>t</sub> + Z<sub>s</sub>)), in kA. Z<sub>s</sub> = U<sub>s</sub>² ÷ S, with S the short-circuit apparent power of the system. Z<sub>t</sub> = z<sub>t</sub> × U<sub>r</sub>² ÷ (100 × S<sub>r</sub>), with z<sub>t</sub> the measured short-circuit impedance, in per cent (IEC 60076-5:2006, 4.1.2). ' +
+    'Where S is not specified, Table 2 gives values to use: for U<sub>m</sub> 145 kV and 170 kV, 10,000 MVA in current European practice (3.2.2.4). Table 1 lists commonly recognized minimum values of short-circuit impedance (3.2.2.3); what the standard asks below them was not read. ' +
+    '<b>Assumed by the bench:</b> the system is at the rated voltage of the first winding, and the fault at the terminals of the second. <b>Arithmetic:</b> the multiple of the rated current, the current on the other side, and 100 ÷ z with the system neglected.</p>';
+  return out;
+}
+function pctOutD(b) {
+  var C = pctCalc(b), z = pctP(C.z) + ' %', spec = pctP(C.spec) + ' %', tol = '±' + tidy(C.tol) + ' %', range = pctP(C.lo) + ' to ' + pctP(C.hi), dev = pctSigned(C.dev) + ' %';
+  var where = C.inTol ? 'inside the tolerance' : pctWarn('outside the tolerance');
+  /* a range is a long figure: it is set smaller on the narrowest phones, and from 13 characters on everywhere, so that it stays on one line */
+  var out = '<div class="bench-read">' + bigRead('Tolerance band for a specified ' + spec, range, '%', tol + ' of the specified value · principal tapping, two windings').replace('class="read-v"', 'class="read-v zn-range' + (range.length > 12 ? ' zn-long' : '') + '"') +
+    '<div class="read-side"><span class="read-l">The measured value on the plate</span><span class="read-t">' + (C.inTol ? z : pctWarn(z)) + ' <small>' + dev + ' from the specified value · ' + where + '</small></span>' +
+    '<span class="read-l gap">Fault current across the band</span><span class="read-t">' + pctX(C.timesLo) + ' × to ' + pctX(C.timesHi) + ' × <small>the rated current · system neglected · arithmetic</small></span></div></div>';
+  var w = Math.max(C.tol * 1.6, Math.abs(C.dev) * 1.25, 2);
+  out += '<div class="bench-chart">' + zoneStrip({ lo: C.spec * (1 - w / 100), hi: C.spec * (1 + w / 100), band: [C.lo, C.hi], set: C.spec, point: C.z, bad: !C.inTol, axis: 'Short-circuit impedance, in per cent',
+    labels: { band: [pctP(C.lo) + ' %', pctP(C.hi) + ' %'], set: 'specified: ' + spec, point: 'measured: ' + z },
+    aria: 'Around the specified value of ' + pctP(C.spec) + ' per cent: the tolerance band from ' + pctP(C.lo) + ' to ' + pctP(C.hi) + ' per cent, and the measured value of ' + pctP(C.z) + ' per cent, ' + (C.inTol ? 'inside' : 'outside') + ' the band.' }) + '</div>' +
+    chartKey([['key-band', 'The tolerance of Table 1'], ['key-sel', 'The specified value'], [C.inTol ? 'key-fix' : 'key-you', 'The measured value on the plate']]);
+  out += '<div class="tbl kv wrap"><table><caption>IEC 60076-1:2011, Table 1: measured against specified</caption><tbody>' + kvRows([
+    ['Specified value: ' + (C.spec >= 10 - 1e-9 ? '10 % or more' : 'less than 10 %'), spec],
+    ['Its tolerance on the principal tapping', tol],
+    ['Lower end: ' + spec + ' × ' + parseFloat((1 - C.tol / 100).toFixed(3)), pctP(C.lo) + ' %'],
+    ['Upper end: ' + spec + ' × ' + parseFloat((1 + C.tol / 100).toFixed(3)), pctP(C.hi) + ' %'],
+    ['Measured value on the plate (part 1)', C.inTol ? z : pctWarn(z)],
+    ['Its distance from the specified value', C.inTol ? dev : pctWarn(dev)],
+    ['100 ÷ z at the two ends', pctX(C.timesLo) + ' ×<br>' + pctX(C.timesHi) + ' ×']
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the standard:</b> the tolerance on the measured short-circuit impedance of a separate-winding transformer with two windings is, on the principal tapping, ±7.5 % of the specified value when the impedance is 10 % or more and ±10 % when it is less; on any other tapping of the pair, ±10 % and ±15 % (IEC 60076-1:2011, clause 10, Table 1). ' +
+    'With a tapping range within ±5 % the impedance is specified at the principal tapping only; beyond ±5 % it is given, and measured, for the principal tapping and the extreme tappings (6.5, 11.4). IEC 60076-5 calculates the fault current with the measured value (3.2.2.2). ' +
+    '<b>Arithmetic:</b> the two ends of the band, and 100 ÷ z at each with the system neglected.</p>';
+  return out;
+}
+function bPct(data, b, ctx, page) {
+  var s = ctx.bench || benchDefaults();
+  function part(n, title, small, controls, id, out) {
+    return '<div class="tool-part"><h3><b>' + n + '</b>' + title + (small ? ' <small>' + small + '</small>' : '') + '</h3><div class="tool-grid"><form class="controls" autocomplete="off">' + controls +
+      '</form><div class="tool-out" id="' + id + '" aria-live="polite">' + out + '</div></div></div>';
+  }
+  function group(legend, inner) { return '<fieldset class="grp"><legend>' + legend + '</legend>' + inner + '</fieldset>'; }
+  return '<section class="sec tight"><div class="wrap">' + toolCrumbs(data, b, page) + '<div class="tool" id="tool-pct">' + toolHead(data, b, ctx, 'IEC 60076-1', page) +
+    part(1, 'Percent of what: the reference impedance', 'IEC 60076-1, 3.7.1 · 5.1.1 · arithmetic',
+      group('The transformer', benchSlider(s, 'ys', 'Rated power') + benchSlider(s, 'ya', 'Voltage of the first winding') + benchSlider(s, 'yb', 'Voltage of the second winding')) +
+      group('On the rating plate', benchSlider(s, 'yz', 'Short-circuit impedance, measured')) +
+      group('Another method of cooling', benchSlider(s, 'yl', 'A lower assigned power')), 'pct-out-a', pctOutA(s)) +
+    part(2, 'The same number, as a voltage', '3.7.1, note 2 · the routine test of 11.4',
+      benchSlider(s, 'yi', 'Test current, share of rated'), 'pct-out-b', pctOutB(s)) +
+    part(3, 'When a fault comes', 'IEC 60076-5:2006, 4.1.2 · Tables 1 and 2',
+      group('The system behind the first winding', benchSlider(s, 'yk', 'Short-circuit apparent power')), 'pct-out-c', pctOutC(s)) +
+    part(4, 'How exact is the number', 'IEC 60076-1, Table 1 · the tolerance',
+      benchSlider(s, 'yq', 'Specified value') + benchReset('pct'), 'pct-out-d', pctOutD(s)) +
+    listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+BENCH_OUTS.pct = [['pct-out-a', pctOutA], ['pct-out-b', pctOutB], ['pct-out-c', pctOutC], ['pct-out-d', pctOutD]];
+
+/* The starting text of the tool. It is content, so the owner can change it. */
+BENCH_TEXT.pct = {
+  eyebrow: 'IEC 60076-1:2011 · IEC 60076-5:2006 · IEC 60050-421 (IEV) · an assumed transformer',
+  title: '12 % on the nameplate: percent of what?',
+  text: 'The percent on a transformer\'s rating plate is a share of a reference impedance, and equally of the rated voltage. Set a transformer and the percent on its plate; see the ohms from both sides and the voltage that drives the rated current; then the fault current with a system behind it, and the tolerance on the number. The transformer of the start is assumed.',
+  notes: [
+    'IEC 60076-1:2011 (edition 3.0, the current edition), 3.7.1: the short-circuit impedance of a pair of windings is the equivalent series impedance Z = R + jX, in ohms, at rated frequency and reference temperature, across the terminals of one winding when the terminals of the other are short-circuited and further windings are open. For a three-phase transformer it is expressed as a phase impedance (equivalent star connection). With a tapped winding it is referred to the principal tapping, unless otherwise specified (note 1).',
+    'Note 2 of 3.7.1: in relative form, z = 100 × Z ÷ Zref in per cent, with the reference impedance of the same winding, Zref = U² ÷ Sr. U is the voltage of that winding (rated voltage or tapping voltage) and Sr the reference value of rated power. The relative value also equals the ratio of the voltage applied in a short-circuit measurement that makes the rated current (or tapping current) flow, to the rated voltage (or tapping voltage): the short-circuit voltage (IEV 421-07-01, impedance voltage at rated current).',
+    'Which power (5.1.1): if different values of apparent power are assigned, for example with different methods of cooling, the highest is the rated power. On the plate (8.2, item l): the short-circuit impedance, measured value in percentage. The measurement is a routine test (11.1.2.1, item c; 11.4): at rated frequency, with voltage applied to one winding and the other short-circuited; the current should equal the rated current and shall not be less than 50 % of it; it is made quickly, and the result is corrected to the reference temperature (11.1.1).',
+    'IEC 60076-5:2006 (edition 3.0), 4.1.2, for three-phase transformers with two separate windings: I = U ÷ (√3 × (Zt + Zs)) in kA (formula 1); Zs = Us² ÷ S in ohms per phase, S being the short-circuit apparent power of the system (formula 2); Zt = zt × Ur² ÷ (100 × Sr), zt being the measured short-circuit impedance at rated current and frequency, at the principal tap and at reference temperature, in per cent (formula 3). A fourth edition of this part is in draft and was not read, so the formula and both tables are those of the 2006 text.',
+    'Table 2 of IEC 60076-5:2006 gives the short-circuit apparent power of the system to use when it is not specified (3.2.2.4). The one row read for the episode: for Um 145 kV and 170 kV, 10,000 MVA in current European practice and 15,000 MVA in current North American practice. Any other value on the slider is your own.',
+    'Table 1 of IEC 60076-5:2006, commonly recognized minimum values of short-circuit impedance for transformers with two separate windings (3.2.2.3), by rated power: 25 to 630 kVA 4.0 %; 631 to 1,250 kVA 5.0 %; 1,251 to 2,500 kVA 6.0 %; 2,501 to 6,300 kVA 7.0 %; 6,301 to 25,000 kVA 8.0 %; 25,001 to 40,000 kVA 10.0 %; 40,001 to 63,000 kVA 11.0 %; 63,001 to 100,000 kVA 12.5 %; above 100,000 kVA above 12.5 %. The bench says only whether the plate value is below the row for the rated power: what the standard asks in that case was not read.',
+    'Tolerance (IEC 60076-1:2011, clause 10, Table 1) on the measured short-circuit impedance of a separate-winding transformer with two windings: on the principal tapping ±7.5 % of the specified value when the impedance is 10 % or more, ±10 % when it is less; on any other tapping of the pair ±10 % and ±15 %. With a tapping range within ±5 % the impedance is specified at the principal tapping only; beyond ±5 % it is given, and measured, for the principal tapping and the extreme tappings (6.5, 11.4). The bench works on the principal tapping only.',
+    'Arithmetic and assumptions of the bench, not text of a standard: the ohms from both sides and their ratio; what the same ohms read on a lower power; the rated currents, from the rated power and the rated voltage (3.4.7); the voltage at a lower test current, with the impedance taken as constant; the multiple of the rated current, the current on the other side by the voltage ratio, and 100 ÷ z with the system neglected; the two ends of the tolerance band. The system is taken at the rated voltage of the first winding, and the fault at the terminals of the second. The sliders for the power, the voltages and the system step through round values that are not taken from a standard.',
+    'The start values are the episode\'s example, an assumed transformer: three-phase, two windings, 50 MVA, 132/33 kV, 12 %, with a lower cooling stage of 35 MVA. So 348.5 Ω and 41.82 Ω at 132 kV, 21.78 Ω and 2.61 Ω at 33 kV, a ratio of 16; 8.4 % on 35 MVA; rated currents of 218.7 A and 874.8 A; a short-circuit voltage of 15.84 kV; with a system of 10,000 MVA, 12.5 % in total and 8.00 times the rated current, 1.75 kA at 132 kV and 7.00 kA at 33 kV; 8.33 times with the system neglected; and for a specified 12 %, 11.1 % to 12.9 %. That the 132 kV winding has Um 145 kV is assumed.',
+    'Not here: voltage drop, regulation and parallel operation (IEC 60076-8 was not read); the peak value and the duration of the short-circuit current, and the thermal and dynamic withstand (the rest of IEC 60076-5); load loss and the split of the impedance into resistance and reactance; zero-sequence impedance; multi-winding and auto-connected transformers; IEEE C57 practice. This is not a design, a specification or a test procedure: those are made from the full text of the standards.'
   ]
 };
 
@@ -6684,7 +6942,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     buildDocument: buildDocument, normalize: normalize, validate: validate, fnv: fnv, parseRoute: parseRoute, renderShell: renderShell,
     parseRef: parseRef, refIndex: refIndex, parseChapters: parseChapters, chaptersText: chaptersText, opTime: opTime, tolMult: tolMult,
-    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, vlfCalc: vlfCalc, vlfAt: vlfAt, earthCalc: earthCalc, gradeCalc: gradeCalc, gradeAt: gradeAt, ohmCalc: ohmCalc, zoneCalc: zoneCalc, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
+    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, vlfCalc: vlfCalc, vlfAt: vlfAt, earthCalc: earthCalc, gradeCalc: gradeCalc, gradeAt: gradeAt, ohmCalc: ohmCalc, zoneCalc: zoneCalc, pctCalc: pctCalc, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
     toolPages: toolPages, toolEpisode: toolEpisode, toolOfVideo: toolOfVideo, toolHref: toolHref, TOOL_KINDS: TOOL_KINDS, TOOL_EP: TOOL_EP, SHARE_TO: SHARE_TO,
     parseSymbol: parseSymbol, parseTime: parseTime, fmtTime: fmtTime, slugify: slugify, siteStats: siteStats, filterVideos: filterVideos,
     libraryVideos: libraryVideos, newBlock: newBlock, BLOCKS: BLOCKS, fill: fill, hrefOf: hrefOf, accentVars: accentVars,

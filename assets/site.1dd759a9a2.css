@@ -862,3 +862,4 @@ body.has-pubbar .drawer-b.studio{padding-bottom:130px}
 @media (max-width:620px){.read-v.zn-long{font-size:42px}}
 @media (max-width:360px){.read-v.zn-range{font-size:46px}.read-v.zn-range.zn-long{font-size:38px}}
 .zn-nb{white-space:nowrap}
+.pz-full{fill:none;stroke:var(--steel);stroke-width:1.5}.pz-part{fill:var(--yellow);opacity:.55}.pz-bad{fill:var(--orange);opacity:.6}
