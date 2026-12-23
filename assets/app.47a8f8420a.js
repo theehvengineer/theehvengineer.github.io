@@ -157,12 +157,12 @@ function bayGlyph(cls) {
    Schema 2: the site is a list of pages, each page a list of sections ("blocks").
    Everything a visitor reads lives in this data, so the Studio can change all of it. */
 var AREA_COLORS = { blue: 'var(--blue)', orange: 'var(--orange)', green: 'var(--green)', yellow: 'var(--yellow)', red: 'var(--red)' };
-var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct'];
+var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool'];
 var MOTIF_NAMES = {
   bay: 'Feeder bay (general)', curve: 'Inverse-time curves', clock: 'Clock number', knee: 'Excitation curve',
   spike: 'Voltage spikes', plate: 'CT nameplate', ramp: 'Voltage along a cable', links: 'Link box',
   diff: 'Differential zone', polarity: 'CT polarity', gis: 'GIS enclosure', charge: 'Cable capacitance and shunt reactor',
-  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence', vlf: 'Very low frequency wave', earth: 'Touch and step voltage over a grid', grade: 'Two relay curves and the grading margin', ohm: 'A pole measured with four leads', zone: 'A line on the impedance plane, with the edge of a zone', pct: 'The same percent of three bars'
+  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence', vlf: 'Very low frequency wave', earth: 'Touch and step voltage over a grid', grade: 'Two relay curves and the grading margin', ohm: 'A pole measured with four leads', zone: 'A line on the impedance plane, with the edge of a zone', pct: 'The same percent of three bars', cool: 'Four cooling letters and 60 K'
 };
 /* Interface wording. Each can be changed under Studio, Site, Wording. */
 var LABELS = {
@@ -267,17 +267,18 @@ var BLOCKS = {
   vlf: { name: 'Tool: VLF cable test', about: 'The three a.c. tests after installation of an MV cable, the very low frequency wave and the charging current (IEC 60502-2, IEC 60060-3).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   zone: { name: 'Tool: edge of Zone 1', about: 'A distance zone in secondary ohms, its edge as a band for an assumed accuracy, and what a test set injects for a three-phase fault (IEV 448; IEC 60255-121 by its sample).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   pct: { name: 'Tool: percent impedance', about: 'What the percent on a transformer rating plate is a share of, the voltage that drives the rated current, the fault current behind it and the tolerance on the number (IEC 60076-1, IEC 60076-5).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  cool: { name: 'Tool: cooling letters', about: 'Read the four cooling letters of a liquid-immersed transformer, two cooling methods on one plate, and the temperature rise limits with a hotter site and with altitude (IEC 60076-2, IEC 60076-1).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   ohm: { name: 'Tool: micro-ohm test', about: 'The resistance of the main circuit: the test current, the reference and the limit of the routine test, the increase after a type test (IEC 62271-1).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   grade: { name: 'Tool: grading margin', about: 'Two inverse-time relays in series: the gap between their operate times and the sum it has to cover (IEC 60255-151).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   earth: { name: 'Tool: step and touch voltage', about: 'The tolerable body current, the tolerable touch and step voltages, and a grid held against them (IEEE Std 80).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   tools: { name: 'Bench index', about: 'One card for every interactive tool on the site, with a link to its page.', f: { eyebrow: 's', title: 's' } },
   standards: { name: 'Standards index', about: 'Every document the videos cite, with the episodes that cite it.', f: { note: 's' } }
 };
-var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'tools'];
+var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tools'];
 /* The interactive tools. Each one is a kind of section. The episode it belongs to and the drawing on its card are fixed here. */
-var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct'];
-var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25, vlf: 26, earth: 27, grade: 28, ohm: 29, zone: 30, pct: 31 };
-var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq', vlf: 'vlf', earth: 'earth', grade: 'grade', ohm: 'ohm', zone: 'zone', pct: 'pct' };
+var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool'];
+var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25, vlf: 26, earth: 27, grade: 28, ohm: 29, zone: 30, pct: 31, cool: 32 };
+var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq', vlf: 'vlf', earth: 'earth', grade: 'grade', ohm: 'ohm', zone: 'zone', pct: 'pct', cool: 'cool' };
 function normButtons(x, strict) {
   var out = arr(x).map(function (b) { b = obj(b); return { label: str(b.label), to: str(b.to).trim(), pri: !!b.pri }; });
   return strict ? out.filter(function (b) { return b.label.trim(); }) : out;
@@ -368,6 +369,7 @@ function newBlock(type) {
     ohm: clone(BENCH_TEXT.ohm),
     zone: clone(BENCH_TEXT.zone),
     pct: clone(BENCH_TEXT.pct),
+    cool: clone(BENCH_TEXT.cool),
     tools: { eyebrow: '', title: '' },
     standards: { note: '' }
   }[type] || {};
@@ -960,7 +962,15 @@ function artPct() {
   return bar(34, 136) + bar(62, 92) + bar(90, 114) +
     '<text class="m-t m-big m-ty" x="162" y="138">12 %</text><text class="m-t" x="214" y="138">of what?</text>';
 }
-var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq, vlf: artVlf, earth: artEarth, grade: artGrade, ohm: artOhm, zone: artZone, pct: artPct };
+/* The four cooling letters of the episode's example, each in its own box, and the limit behind them: 60 K at the top of the liquid
+   (IEC 60076-2:2011, Table 1). The first two letters describe the liquid inside, the last two the medium outside: hence the gap. */
+function artCool() {
+  function box(x, ch, on) { return '<rect class="' + (on ? 'm-y' : 'm-f') + '" x="' + x + '" y="34" width="28" height="36" rx="3"/><text class="m-t m-big' + (on ? ' m-ty' : '') + '" x="' + (x + 14) + '" y="60" text-anchor="middle">' + ch + '</text>'; }
+  return box(160, 'O', true) + box(192, 'N', true) + box(232, 'A', false) + box(264, 'N', false) +
+    '<path class="m-l" d="M160 84H220M232 84H292"/><text class="m-t" x="160" y="102">inside</text><text class="m-t" x="232" y="102">outside</text>' +
+    '<text class="m-t m-big m-ty" x="160" y="140">60 K</text><text class="m-t" x="212" y="140">behind them</text>';
+}
+var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq, vlf: artVlf, earth: artEarth, grade: artGrade, ohm: artOhm, zone: artZone, pct: artPct, cool: artCool };
 function motifArt(name) { return (ART[name] || artBay)(); }
 
 /* ---------- the home page drawing: the three areas as feeder bays on a 380 kV busbar ---------- */
@@ -1414,7 +1424,7 @@ var RENDER = {
   curve: function (data, b, ctx, page) { return bCurve(data, b, ctx, page); }, clock: function (data, b, ctx, page) { return bClock(data, b, ctx, page); },
   charge: function (data, b, ctx, page) { return bCharge(data, b, ctx, page); }, pd: function (data, b, ctx, page) { return bPd(data, b, ctx, page); },
   plate: function (data, b, ctx, page) { return bPlate(data, b, ctx, page); }, sheath: function (data, b, ctx, page) { return bSheath(data, b, ctx, page); },
-  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); }, vlf: function (data, b, ctx, page) { return bVlf(data, b, ctx, page); }, earth: function (data, b, ctx, page) { return bEarth(data, b, ctx, page); }, grade: function (data, b, ctx, page) { return bGrade(data, b, ctx, page); }, ohm: function (data, b, ctx, page) { return bOhm(data, b, ctx, page); }, zone: function (data, b, ctx, page) { return bZone(data, b, ctx, page); }, pct: function (data, b, ctx, page) { return bPct(data, b, ctx, page); },
+  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); }, vlf: function (data, b, ctx, page) { return bVlf(data, b, ctx, page); }, earth: function (data, b, ctx, page) { return bEarth(data, b, ctx, page); }, grade: function (data, b, ctx, page) { return bGrade(data, b, ctx, page); }, ohm: function (data, b, ctx, page) { return bOhm(data, b, ctx, page); }, zone: function (data, b, ctx, page) { return bZone(data, b, ctx, page); }, pct: function (data, b, ctx, page) { return bPct(data, b, ctx, page); }, cool: function (data, b, ctx, page) { return bCool(data, b, ctx, page); },
   tools: function (data, b, ctx, page) { return bTools(data, b, ctx, page); }
 };
 /* The bar the owner sees on each section in edit mode. */
@@ -2879,6 +2889,265 @@ BENCH_TEXT.bias = {
     '4.6.2: during CT saturation, within the effective range of current and beyond it within the operating range, the relay shall operate for internal faults and remain stable for external faults. The words "right" and "missed" on this bench compare the example with that aim; the bench is not a test of the standard.',
     'An illustration with assumed values, not text of the standard: the characteristic (the start current, then one straight line at the restraint percentage) is the example drawn for the episode. Figure 4 of the standard shows a typical biased characteristic with two restraint percentages, K1 and K2; it is not drawn here. The currents are in per unit after compensation, at two ends, in phase or in opposition; a mismatch or a saturated CT is shown as the CT at end 2 reporting a share of its current.',
     'The start values are the episode\'s external fault: 10 pu passing through and a 3 % mismatch. For its internal fault set 1 pu passing through, 0.5 pu fed from end 1 and no mismatch; for its saturated CT set 10 pu, no mismatch and 60 % reported. No value here is a setting for any relay: the manufacturer declares the characteristic, how the two currents are derived and every setting parameter, with guidance (4.4.2).'
+  ]
+};
+
+/* ---------- the bench for episode 32: the cooling letters of a transformer, and the temperature rise behind them ----------
+   Read on 23 December 2026 (the fact-check table of the project doc day-32-cooling-letters.md):
+   IEC 60076-2:2011 (edition 3.0), in the IEC's own sample, which ends at 7.2.1: 3.1, 3.2 (external and internal cooling medium), 3.3
+   (temperature rise), 4.1 with its notes 1 and 2 (the four-letter code), 4.2 (alternative cooling methods, with the two examples ONAN/ONAF and
+   ONAN/OFAF), 5.1 (normal cooling conditions for air), 6.1 (no plus tolerance), 6.2 with Table 1, 6.3.2 with Table 2 (a hotter site; altitude).
+   IEC 60076-1:2011: 8.2, item m (the type of cooling on the plate, "ONAN/ONAF 70/100 %"), 5.1.1, 6.6, 11.1.3 a, 11.1.4 b, 3.11.2, 8.3 c.
+   NOT read, and not on the bench: clause 7 (how the temperature rise test is made) and the annexes; water-cooled transformers (5.2, 6.3.3) and
+   load cycles (6.4) were read and are only named; limits for liquids of the first letter K or L; IEC 60076-7.
+   Not from a standard, and said so on the page: every start value; megavolt-amperes from a percentage; Table 1 less a correction; air
+   temperature plus rise; the staircase of the altitude correction; the drawing of the transformer.
+   Choices of the bench, said on the page: one excess for the three air temperatures of the site, as Table 2 lists them; an exact half kelvin
+   of altitude correction is rounded up; the correction for a hotter site and the one for altitude are shown apart, because how the two
+   combine was not read; the factory is taken below 1000 m. */
+
+/* the letters of 4.1, in paraphrase: [what the table of part 1 says, a short form for the drawing's description] */
+var COOL_1 = { O: 'mineral oil, or a synthetic insulating liquid, with a fire point of 300 °C or less', K: 'an insulating liquid with a fire point above 300 °C', L: 'an insulating liquid with no measurable fire point' };
+var COOL_2 = { N: 'natural thermosiphon flow, through the cooling equipment and in the windings', F: 'forced circulation through the cooling equipment, thermosiphon flow in the windings', D: 'forced circulation through the cooling equipment, directed from it into at least the main windings' };
+var COOL_3 = { A: 'air', W: 'water' };
+var COOL_4 = { N: 'natural convection', F: 'forced circulation (fans, pumps)' };
+/* round values of rated power in MVA for the slider of part 2; not taken from a standard */
+var COOL_S = [0.1, 0.16, 0.25, 0.4, 0.63, 1, 1.6, 2.5, 4, 6.3, 10, 16, 20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000];
+/* IEC 60076-2:2011, Table 2: recommended corrections for a site whose yearly average, monthly average of the hottest month and maximum are
+   20/30/40, 25/35/45, 30/40/50 and 35/45/55 °C: 0, −5, −10 and −15 K */
+var COOL_T2 = [0, 5, 10, 15];
+BENCH_PICK.wa = ['O', 'K', 'L']; BENCH_START.wa = 'O'; BENCH_PICK.wb = ['N', 'F', 'D']; BENCH_START.wb = 'N';
+BENCH_PICK.wc = ['A', 'W']; BENCH_START.wc = 'A'; BENCH_PICK.wd = ['N', 'F']; BENCH_START.wd = 'N';
+BENCH_PICK.wp = ['af', 'of']; BENCH_START.wp = 'af';
+BENCH_NUM.ws = [0, COOL_S.length - 1, 1, COOL_S.indexOf(50)]; BENCH_NUM.wl = [40, 100, 1, 70];
+BENCH_NUM.we = [0, 20, 1, 0]; BENCH_NUM.wh = [0, 4000, 50, 1800];
+TOOL_KEYS.cool = ['wa', 'wb', 'wc', 'wd', 'wp', 'ws', 'wl', 'we', 'wh'];
+function coolLetter(v, set, start) { v = String(v); return set[v] ? v : start; }
+function coolK(k) { return (k < 0 ? '−' + (-k) : String(k)) + ' K'; }
+function coolCalc(b) {
+  var a = coolLetter(b.wa, COOL_1, 'O'), m = coolLetter(b.wb, COOL_2, 'N'), c = coolLetter(b.wc, COOL_3, 'A'), d = coolLetter(b.wd, COOL_4, 'N');
+  var S = COOL_S[Math.max(0, Math.min(COOL_S.length - 1, Math.round(b.ws)))], low = +b.wl, pair = b.wp === 'of' ? 'of' : 'af';
+  /* Table 1, at continuous rated power: top liquid 60 K; average winding 65 K with ON.. and OF.., 70 K with OD..; winding hot spot 78 K */
+  var top = 60, avg = m === 'D' ? 70 : 65, hot = 78, ex = Math.max(0, Math.round(+b.we)), row = COOL_T2.indexOf(ex);
+  /* altitude: 1 K for every 400 m above 1000 m with natural air cooling, for every 250 m with forced air cooling; a half is rounded up here */
+  var h = +b.wh, over = Math.max(0, h - 1000), kAN = Math.round(over / 400 + 1e-9), kAF = Math.round(over / 250 + 1e-9), step = c === 'A' ? (d === 'F' ? 250 : 400) : 0;
+  var alt = step ? (d === 'F' ? kAF : kAN) : null;
+  return {
+    a: a, m: m, c: c, d: d, code: a + m + c + d, isO: a === 'O', isAir: c === 'A', forced: m !== 'N', directed: m === 'D', blown: d === 'F',
+    S: S, low: low, Slow: S * low / 100, pair: pair, first: 'ONAN', second: pair === 'of' ? 'OFAF' : 'ONAF', plate: 'ONAN/' + (pair === 'of' ? 'OFAF' : 'ONAF') + ' ' + tidy(low) + '/100 %',
+    top: top, avg: avg, hot: hot, ex: ex, row: row, topX: top - ex, avgX: avg - ex, hotX: hot - ex, siteY: 20 + ex, siteM: 30 + ex, siteMax: 40 + ex, liquid: 40 + ex + top - ex,
+    h: h, over: over, kAN: kAN, kAF: kAF, rawAN: over / 400, rawAF: over / 250, step: step, alt: alt, topA: alt == null ? null : top - alt, avgA: alt == null ? null : avg - alt, hotA: alt == null ? null : hot - alt
+  };
+}
+BENCH_SHOW.ws = function (b) { return pctPow(coolCalc(b).S); };
+BENCH_SHOW.wl = function (b) { var C = coolCalc(b); return tidy(C.low) + ' % · ' + pctPow(C.Slow); };
+BENCH_SHOW.we = function (b) { return coolCalc(b).ex + ' K'; };
+BENCH_SHOW.wh = function (b) { return tidy(b.wh) + ' m'; };
+
+/* part 1: a transformer that follows the four letters. A sketch: tank, core and windings, a cooler, and what moves the two media. */
+function coolSketch(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 200 : 236, g = '';
+  function head(x, y, dir, cls) {
+    var p = dir === 'r' ? [x + 6, y, x - 3, y - 5, x - 3, y + 5] : dir === 'l' ? [x - 6, y, x + 3, y - 5, x + 3, y + 5] : dir === 'u' ? [x, y - 6, x - 5, y + 3, x + 5, y + 3] : [x, y + 6, x - 5, y - 3, x + 5, y - 3];
+    return '<path class="' + cls + '" d="M' + p[0] + ' ' + p[1] + 'L' + p[2] + ' ' + p[3] + 'L' + p[4] + ' ' + p[5] + 'Z"/>';
+  }
+  function fan(x, y) { return '<circle class="cl-act" cx="' + x + '" cy="' + y + '" r="9"/><path class="cl-act" d="M' + (x - 6) + ' ' + (y - 6) + 'L' + (x + 6) + ' ' + (y + 6) + 'M' + (x - 6) + ' ' + (y + 6) + 'L' + (x + 6) + ' ' + (y - 6) + '"/>'; }
+  function pump(x, y, dir) { return '<circle class="cl-act fill" cx="' + x + '" cy="' + y + '" r="10"/>' + head(x, y, dir, 'cl-actf'); }
+  /* tank, core and two windings */
+  g += '<rect class="cl-tank" x="34" y="30" width="136" height="126" rx="3"/><path class="cl-core" d="M52 50H152M52 136H152"/>';
+  g += '<rect class="cl-wind" x="58" y="56" width="30" height="74" rx="2"/><rect class="cl-wind" x="116" y="56" width="30" height="74" rx="2"/>';
+  /* the liquid loop: out at the top, back at the bottom */
+  g += '<path class="cl-pipe" d="M170 48H236M236 142H170"/>' + head(204, 48, 'r', 'cl-pipef');
+  if (C.forced) g += pump(204, 142, 'l') + '<text class="cl-t on" x="204" y="126" text-anchor="middle">pump</text>';
+  else g += head(204, 142, 'l', 'cl-pipef');
+  /* in the windings: thermosiphon (N, F), or a flow directed into them (D) */
+  if (C.directed) g += '<path class="cl-act" d="M170 148H73V136M131 148V136"/>' + head(73, 132, 'u', 'cl-actf') + head(131, 132, 'u', 'cl-actf');
+  else g += '<path class="cl-nat" d="M47 124V66M105 124V66"/>' + head(47, 62, 'u', 'cl-natf') + head(105, 62, 'u', 'cl-natf');
+  /* the cooler, and the medium outside */
+  if (C.isAir) {
+    g += '<rect class="cl-tank" x="236" y="36" width="64" height="112" rx="3"/><path class="cl-fin" d="M249 42V142M262 42V142M275 42V142M288 42V142"/>';
+    if (C.blown) g += fan(253, 166) + fan(283, 166) + '<path class="cl-act" d="M253 30V16M268 30V16M283 30V16"/>' + head(253, 12, 'u', 'cl-actf') + head(268, 12, 'u', 'cl-actf') + head(283, 12, 'u', 'cl-actf') + '<text class="cl-t on" x="306" y="170">fans</text>';
+    else g += '<path class="cl-nat" d="M253 30V18M268 30V18M283 30V18"/>' + head(253, 14, 'u', 'cl-natf') + head(268, 14, 'u', 'cl-natf') + head(283, 14, 'u', 'cl-natf');
+    g += '<text class="cl-t" x="306" y="24">air</text>';
+  } else {
+    g += '<rect class="cl-tank" x="236" y="36" width="64" height="112" rx="3"/><path class="cl-coil" d="M300 124H252V106H284V88H252V70H300"/>';
+    g += '<path class="cl-coil" d="M300 124H338M300 70H338"/>' + head(334, 70, 'r', 'cl-coilf');
+    if (C.blown) g += pump(322, 124, 'l') + '<text class="cl-t on" x="322" y="150" text-anchor="middle">pump</text>';
+    else g += head(318, 124, 'l', 'cl-coilf');
+    g += '<text class="cl-t" x="306" y="56">water</text>';
+  }
+  g += '<text class="cl-t dim" x="34" y="176">inside: ' + C.a + ', ' + C.m + '</text><text class="cl-t dim" x="236" y="' + (C.isAir && C.blown ? 194 : 176) + '">outside: ' + C.c + ', ' + C.d + '</text>';
+  var said = 'A sketch of a transformer cooled as ' + C.code + ': the liquid inside is ' + COOL_1[C.a] + ', moved by ' + COOL_2[C.m] + '; the medium outside is ' + COOL_3[C.c] + ', moved by ' + COOL_4[C.d] + '.';
+  return '<svg class="bc cp cl' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + said + '">' + (nar ? '<g>' : '<g transform="translate(96 6) scale(1.12)">') + g + '</g></svg>';
+}
+function coolOutA(b) {
+  var C = coolCalc(b), note = '';
+  if (!C.isO) note += '<span class="read-l gap">Note 1 of 4.1</span><span class="read-t">' + C.a + ' <small>K and L are considered only for safety and environmental reasons</small></span>';
+  if (C.m !== 'N') note += '<span class="read-l gap">Note 2 of 4.1</span><span class="read-t">' + C.m + ' <small>' + (C.directed ? 'the pumps set the flow of liquid through the main windings' : 'the flow of liquid through the windings varies with the loading') + '</small></span>';
+  var out = '<div class="bench-read">' + bigRead('The cooling method, as the plate writes it', C.code, '', 'the liquid inside: ' + C.a + ', ' + C.m + ' · the medium outside: ' + C.c + ', ' + C.d) +
+    '<div class="read-side"><span class="read-l">Read letter by letter</span><span class="read-t">' + C.a + ' · ' + C.m + ' · ' + C.c + ' · ' + C.d + ' <small>which liquid · what moves it · which medium outside · what moves that</small></span>' + note + '</div></div>';
+  out += '<div class="bench-chart">' + coolSketch(C) + '</div>' + chartKey([['key-sel', 'Forced: a pump, fans, a directed flow'], ['key-fix', 'Natural: thermosiphon, natural convection']]);
+  out += '<p class="chart-note">The drawing is a sketch that follows the letters. It is not a figure of the standard.</p>';
+  out += '<div class="tbl kv wrap"><table><caption>The four letters of ' + C.code + '</caption><tbody>' + kvRows([
+    ['1st, the liquid inside: ' + COOL_1[C.a], C.a],
+    ['2nd, what moves it: ' + COOL_2[C.m], C.m],
+    ['3rd, the medium outside: ' + COOL_3[C.c], C.c],
+    ['4th, what moves that: ' + COOL_4[C.d], C.d]
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the standard:</b> the cooling method is identified by a four-letter code (IEC 60076-2:2011, 4.1). The internal cooling medium is the liquid in contact with the windings, which carries the heat of the losses to the external cooling medium; the external one, air or water, is outside the transformer\'s cooling system (3.2, 3.1). ' +
+    'The rating plate gives the type of cooling in all cases (IEC 60076-1:2011, 8.2, item m). <b>The bench reads any combination letter by letter,</b> as the episode reads ONAN, ONAF, OFAF, ODAF and OFWF. It does not say which combinations are built.</p>';
+  return out;
+}
+function coolOutB(b) {
+  var C = coolCalc(b), low = tidy(C.low) + ' %';
+  var what = C.pair === 'of' ? 'pumps and fans; under natural cooling a reduced power, for example when auxiliary power fails' : 'a set of fans, put into service at high loading; the liquid moves by thermosiphon in both cases';
+  var out = '<div class="bench-read">' + bigRead('Under ' + C.first + ', the first method', pctPow(C.Slow).split(' ')[0], pctPow(C.Slow).split(' ')[1], low + ' of the rated power of ' + pctPow(C.S)) +
+    '<div class="read-side"><span class="read-l">Under ' + C.second + '</span><span class="read-t">' + pctPow(C.S) + ' <small>the rated power: the value with the highest cooling capacity (4.2)</small></span>' +
+    '<span class="read-l gap">As the plate may write it</span><span class="read-t">' + C.plate + ' <small>IEC 60076-1:2011, 8.2, item m</small></span></div></div>';
+  out += '<div class="bench-chart">' + pctBars([
+    { head: C.first, full: 'rated power: ' + pctPow(C.S), frac: C.low / 100, label: pctPow(C.Slow) + ' · ' + low },
+    { head: C.second, full: 'the highest cooling capacity', frac: 1, label: pctPow(C.S) + ' · 100 %: the rated power' }
+  ], 'Two bars against the rated power of ' + pctPow(C.S) + ': ' + pctPow(C.Slow) + ', ' + tidy(C.low) + ' per cent, under ' + C.first + ', and the full rated power under ' + C.second + '.') + '</div>' +
+    chartKey([['key-other', 'The rated power, 100 %'], ['key-band', 'The power assigned to the cooling method']]);
+  out += '<div class="tbl kv wrap"><table><caption>Two cooling methods on one plate</caption><tbody>' + kvRows([
+    ['Under ' + C.first + ': ' + low + ' of ' + pctPow(C.S), pctPow(C.Slow)],
+    ['Under ' + C.second + ': the rated power', pctPow(C.S)],
+    ['The standard\'s example ' + C.first + '/' + C.second + ': ' + what, C.first + '/<br>' + C.second]
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the standard:</b> a transformer may be specified with alternative cooling methods. The specification and the rating plate then carry a power value for each; the rated power is the value with the highest cooling capacity; and the methods are listed in rising order of cooling capacity (IEC 60076-2:2011, 4.2). ' +
+    'Its two examples are ONAN/ONAF and ONAN/OFAF. On the plate the power values may be expressed as percentages of the rated power, for example ONAN/ONAF 70/100 % (IEC 60076-1:2011, 8.2, item m). <b>Arithmetic and assumed:</b> the megavolt-amperes, and the percentage and the rated power that you set.</p>';
+  return out;
+}
+
+/* part 3: the three limits of Table 1 on one scale of kelvin, each with what is left of it after a correction */
+function coolBars(rows, aria) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, x0 = nar ? 12 : 20, pw = W - 2 * x0, rh = 64, H = 30 + rows.length * rh, top = 80, i, r, y, k;
+  function X(v) { return x0 + Math.max(0, Math.min(top, v)) / top * pw; }
+  var out = '<svg class="bc cp pz' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + aria + '">';
+  for (k = 0; k <= top; k += 20) out += '<path class="bc-grid minor" d="M' + f1(X(k)) + ' 4V' + (H - 22) + '"/><text class="bc-ax" x="' + f1(X(k)) + '" y="' + (H - 6) + '" text-anchor="' + (k === 0 ? 'start' : k === top ? 'end' : 'middle') + '">' + k + ' K</text>';
+  for (i = 0; i < rows.length; i++) {
+    r = rows[i]; y = 4 + i * rh;
+    out += '<text class="oh-t dim" x="' + x0 + '" y="' + (y + 13) + '">' + r.head + '</text><text class="oh-t ' + (r.cut ? 'on' : 'dim') + '" x="' + (x0 + pw) + '" y="' + (y + 13) + '" text-anchor="end">' + r.label + '</text>';
+    out += '<rect class="pz-full" x="' + x0 + '" y="' + (y + 21) + '" width="' + f1(X(r.full) - x0) + '" height="20" rx="2"/><rect class="pz-part" x="' + x0 + '" y="' + (y + 21) + '" width="' + f1(Math.max(X(r.now) - x0, 2)) + '" height="20" rx="2"/>';
+  }
+  return out + '</svg>';
+}
+function coolOutC(b) {
+  var C = coolCalc(b), ex = C.ex, less = ex ? ', less ' + ex + ' K for the site (6.3.2)' : '', wind = C.directed ? 'OD..' : 'ON.. and OF..';
+  var t2 = C.row >= 0 ? coolK(-ex) : ex > 15 ? 'none: beyond its rows' : 'none: between its rows';
+  function was(v) { return ex ? ' <small>' + v + ' K of Table 1' + less + '</small>' : ' <small>Table 1, at rated power</small>'; }
+  /* on the narrow canvas the heading and the figure share one line: the figure is written shorter there */
+  var nar = chartNarrow();
+  function lab(full, now) { return !ex ? full + ' K' : nar ? full + ' − ' + ex + ' = ' + now + ' K' : full + ' K − ' + ex + ' K = ' + now + ' K'; }
+  var out = '<div class="bench-read">' + bigRead('Top liquid: the limit of its rise', String(C.topX), 'K', ex ? '60 K of Table 1' + less : 'Table 1, at rated power · no plus tolerance is permitted (6.1)') +
+    '<div class="read-side"><span class="read-l">Average winding, for ' + wind + '</span><span class="read-t">' + C.avgX + ' K' + was(C.avg) + '</span>' +
+    '<span class="read-l gap">Hot spot of the winding</span><span class="read-t">' + C.hotX + ' K' + was(C.hot) + '</span>' +
+    '<span class="read-l gap">The site these limits assume</span><span class="read-t">' + C.siteY + ' / ' + C.siteM + ' / ' + C.siteMax + ' °C <small>yearly average · monthly average of the hottest month · at any time' + (ex ? '' : ' (5.1)') + '</small></span></div></div>';
+  out += '<div class="bench-chart">' + coolBars([
+    { head: 'Top liquid', full: C.top, now: C.topX, cut: ex > 0, label: lab(C.top, C.topX) },
+    { head: 'Average winding, ' + (C.directed ? 'OD..' : 'ON.., OF..'), full: C.avg, now: C.avgX, cut: ex > 0, label: lab(C.avg, C.avgX) },
+    { head: 'Winding hot spot', full: C.hot, now: C.hotX, cut: ex > 0, label: lab(C.hot, C.hotX) }
+  ], 'The three temperature rise limits on one scale of kelvin. Table 1 gives ' + C.top + ', ' + C.avg + ' and ' + C.hot + ' kelvin for the top liquid, the average winding and the winding hot spot' +
+    (ex ? '; for a site ' + ex + ' kelvin above the normal values they become ' + C.topX + ', ' + C.avgX + ' and ' + C.hotX + ' kelvin.' : '.')) + '</div>' +
+    chartKey([['key-other', 'The limit of Table 1'], ['key-band', 'The limit for this site']]);
+  if (!C.isO) out += '<p class="chart-note">Your code starts with ' + C.a + '. Table 1, as read, is for a liquid of the first letter O: what applies to K and L liquids was not read.</p>';
+  if (!C.isAir) out += '<p class="chart-note">Your code has W. The normal cooling conditions and the correction shown here are those for air (5.1, 6.3.2): water-cooled transformers (5.2, 6.3.3) are not covered.</p>';
+  out += '<div class="tbl kv wrap"><table><caption>Table 1, and a hotter site</caption><tbody>' + kvRows([
+    ['Top liquid' + (ex ? ': 60 K − ' + ex + ' K' : ' (Table 1)'), C.topX + ' K'],
+    ['Average winding, ' + wind + (ex ? ': ' + C.avg + ' K − ' + ex + ' K' : ' (Table 1)'), C.avgX + ' K'],
+    ['Winding hot spot' + (ex ? ': 78 K − ' + ex + ' K' : ' (Table 1)'), C.hotX + ' K'],
+    ['The site: yearly average, hottest month, at any time', C.siteY + ' °C<br>' + C.siteM + ' °C<br>' + C.siteMax + ' °C'],
+    ['Correction that Table 2 recommends for those three values', t2],
+    ['Top liquid at its limit, with air at ' + C.siteMax + ' °C: ' + C.siteMax + ' °C + ' + C.topX + ' K', C.liquid + ' °C']
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the standard:</b> a temperature rise is the temperature of the part considered minus that of the external cooling medium (3.3). At continuous rated power, with solid insulation of class 105 °C in a liquid of the first letter O, the limits are 60 K for the top liquid, 65 K for the average winding with ON.. and OF.. cooling and 70 K with OD.., and 78 K for the winding hot spot (6.2, Table 1); no plus tolerance is permitted (6.1). ' +
+    'For air they assume a site not above 40 °C at any time, 30 °C as monthly average of the hottest month and 20 °C as yearly average (5.1). Where a site exceeds one or more of those values, every limit is reduced by the excess, rounded to a whole kelvin; Table 2 recommends 0 K, −5 K, −10 K and −15 K for 20/30/40, 25/35/45, 30/40/50 and 35/45/55 °C (6.3.2). Reduced limits are indicated on the rating plate. ' +
+    '<b>Choice of the bench:</b> one excess for all three values of the site, as Table 2 lists them. <b>Arithmetic:</b> the reduced limits, and air temperature plus rise.</p>';
+  return out;
+}
+
+/* part 4: the altitude correction as a staircase, 1 K for every 400 m (..AN) or 250 m (..AF) above 1000 m, rounded to a whole kelvin */
+function coolAlt(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 240 : 260, L = nar ? 40 : 50, R = nar ? 14 : 20, T = 16, Bm = 44, pw = W - L - R, ph = H - T - Bm, hMax = 4000, kMax = 12, h, k, a = [], f = [];
+  function X(m) { return L + m / hMax * pw; }
+  function Y(v) { return T + v / kMax * ph; }
+  var out = '<svg class="bc cp pz' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The reduction of the limits in the factory test against the altitude of the site, from 0 to 4000 metres: nothing up to 1000 metres, then 1 kelvin for every 400 metres with natural air cooling and for every 250 metres with forced air cooling, rounded to a whole kelvin. At ' +
+    tidy(C.h) + ' metres: ' + C.kAN + ' kelvin and ' + C.kAF + ' kelvin.">';
+  for (k = 0; k <= kMax; k += 4) out += '<path class="bc-grid" d="M' + L + ' ' + f1(Y(k)) + 'H' + (L + pw) + '"/><text class="bc-ax" x="' + (L - 7) + '" y="' + f1(Y(k) + 4) + '" text-anchor="end">' + (k ? '−' + k : '0') + ' K</text>';
+  for (h = 0; h <= hMax; h += 1000) out += '<path class="bc-grid minor" d="M' + f1(X(h)) + ' ' + T + 'V' + (T + ph) + '"/><text class="bc-ax" x="' + f1(X(h)) + '" y="' + (T + ph + 17) + '" text-anchor="' + (h === 0 ? 'start' : h === hMax ? 'end' : 'middle') + '">' + h + ' m</text>';
+  for (h = 0; h <= hMax; h += 10) { a.push(f1(X(h)) + ',' + f1(Y(Math.round(Math.max(0, h - 1000) / 400 + 1e-9)))); f.push(f1(X(h)) + ',' + f1(Y(Math.round(Math.max(0, h - 1000) / 250 + 1e-9)))); }
+  var selAN = C.step === 400, selAF = C.step === 250;
+  out += '<polyline class="' + (selAN ? 'bc-sel' : 'bc-other') + '" points="' + a.join(' ') + '"/><polyline class="' + (selAF ? 'bc-sel' : 'bc-other') + '" points="' + f.join(' ') + '"/>';
+  var x = X(C.h), kNow = C.alt == null ? null : C.alt;
+  if (kNow != null) out += '<path class="zn-proj" d="M' + L + ' ' + f1(Y(kNow)) + 'H' + f1(x) + 'V' + (T + ph) + '"/><circle class="bc-dot" cx="' + f1(x) + '" cy="' + f1(Y(kNow)) + '" r="6.5"/>';
+  else out += '<path class="zn-proj" d="M' + f1(x) + ' ' + T + 'V' + (T + ph) + '"/>';
+  out += '<rect class="bc-frame" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '"/><text class="bc-ax dim" x="' + f1(L + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Altitude of the site above sea level</text>';
+  return out + '</svg>';
+}
+function coolOutD(b) {
+  var C = coolCalc(b), hT = tidy(C.h) + ' m', overT = tidy(C.over) + ' m', air = C.alt != null, kind = C.blown ? '..AF' : '..AN';
+  var out = '<div class="bench-read">' + (air ?
+    bigRead('Limits in the factory test, for ' + C.code, C.alt ? '−' + C.alt : '0', 'K', C.over ? hT + ': ' + overT + ' above 1000 m, 1 K for every ' + C.step + ' m (' + kind + ')' : hT + ': not above 1000 m, no correction') :
+    bigRead('Limits in the factory test, for ' + C.code, '–', '', 'the rule that was read is for air cooling: ..AN and ..AF')) +
+    '<div class="read-side"><span class="read-l">Natural air, ..AN</span><span class="read-t">' + coolK(-C.kAN) + ' <small>' + (C.over ? overT + ' ÷ 400 m = ' + tidy(C.rawAN) + (C.rawAN === C.kAN ? '' : ', rounded') : 'not above 1000 m') + '</small></span>' +
+    '<span class="read-l gap">Forced air, ..AF</span><span class="read-t">' + coolK(-C.kAF) + ' <small>' + (C.over ? overT + ' ÷ 250 m = ' + tidy(C.rawAF) + (C.rawAF === C.kAF ? '' : ', rounded') : 'not above 1000 m') + '</small></span>' +
+    (air ? '<span class="read-l gap">Table 1 in the factory test, ' + C.code + '</span><span class="read-t">' + C.topA + ' · ' + C.avgA + ' · ' + C.hotA + ' K <small>top liquid · average winding · winding hot spot</small></span>' : '') + '</div></div>';
+  out += '<div class="bench-chart">' + coolAlt(C) + '</div>' + chartKey([[C.step === 400 ? 'key-sel' : 'key-other', 'Natural air, ..AN, 1 K for every 400 m: ' + coolK(-C.kAN).replace(' ', '&nbsp;')], [C.step === 250 ? 'key-sel' : 'key-other', 'Forced air, ..AF, 1 K for every 250 m: ' + coolK(-C.kAF).replace(' ', '&nbsp;')]].concat(air ? [['key-ring', 'This site, with ' + C.code]] : []));
+  if (!C.isO) out += '<p class="chart-note">Your code starts with ' + C.a + '. Table 1, as read, is for a liquid of the first letter O: what applies to K and L liquids was not read.</p>';
+  var rows = [
+    ['Above 1000 m: ' + hT + ' − 1000 m', overT],
+    ['Natural air (..AN): ' + overT + ' ÷ 400 m' + (C.rawAN === C.kAN ? '' : ' = ' + tidy(C.rawAN)), coolK(-C.kAN)],
+    ['Forced air (..AF): ' + overT + ' ÷ 250 m' + (C.rawAF === C.kAF ? '' : ' = ' + tidy(C.rawAF)), coolK(-C.kAF)]
+  ];
+  if (air) rows = rows.concat([
+    ['Top liquid in the factory test, ' + C.code + ': ' + C.top + ' K − ' + C.alt + ' K', C.topA + ' K'],
+    ['Average winding: ' + C.avg + ' K − ' + C.alt + ' K', C.avgA + ' K'],
+    ['Winding hot spot: ' + C.hot + ' K − ' + C.alt + ' K', C.hotA + ' K']
+  ]);
+  out += '<div class="tbl kv wrap"><table><caption>A site above 1000 m, a factory below</caption><tbody>' + kvRows(rows) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the standard:</b> where the site is more than 1000 m above sea level and the factory is not, the limits in the factory test (top liquid, average winding, hot spot) are reduced by 1 K for every 400 m above 1000 m with natural air cooling (..AN), and by 1 K for every 250 m with forced air cooling (..AF), rounded to a whole kelvin. Reduced limits are indicated on the rating plate (6.3.2). ' +
+    'The temperature-rise test is a type test, made on a transformer that is representative of others (IEC 60076-1:2011, 11.1.3 a, 3.11.2). <b>Choices of the bench:</b> the factory is taken below 1000 m; an exact half kelvin is rounded up; and this correction is shown apart from the one for a hotter site, because how the two combine was not read. <b>Arithmetic:</b> the steps and the reduced limits.</p>';
+  return out;
+}
+function bCool(data, b, ctx, page) {
+  var s = ctx.bench || benchDefaults();
+  function part(n, title, small, controls, id, out) {
+    return '<div class="tool-part"><h3><b>' + n + '</b>' + title + (small ? ' <small>' + small + '</small>' : '') + '</h3><div class="tool-grid"><form class="controls" autocomplete="off">' + controls +
+      '</form><div class="tool-out" id="' + id + '" aria-live="polite">' + out + '</div></div></div>';
+  }
+  function group(legend, inner) { return '<fieldset class="grp"><legend>' + legend + '</legend>' + inner + '</fieldset>'; }
+  function letters(key, label, cls) { return '<div><span class="ctl-l">' + label + '</span>' + benchPick(s, key, BENCH_PICK[key].map(function (v) { return [v, v]; }), cls + ' gd-seg') + '</div>'; }
+  return '<section class="sec tight"><div class="wrap">' + toolCrumbs(data, b, page) + '<div class="tool" id="tool-cool">' + toolHead(data, b, ctx, 'IEC 60076-2', page) +
+    part(1, 'Read the four letters', 'IEC 60076-2:2011, 4.1',
+      group('The liquid inside', letters('wa', '1st letter: which liquid', 'n3') + letters('wb', '2nd letter: what moves it', 'n3')) +
+      group('The medium outside', letters('wc', '3rd letter: which medium', 'n2') + letters('wd', '4th letter: what moves that', 'n2')), 'cool-out-a', coolOutA(s)) +
+    part(2, 'Two cooling methods on one plate', '4.2 · IEC 60076-1, 8.2 m · arithmetic',
+      '<div><span class="ctl-l">The standard\'s two examples</span>' + benchPick(s, 'wp', [['af', 'ONAN/ONAF'], ['of', 'ONAN/OFAF']], 'n2 txt') + '</div>' +
+      benchSlider(s, 'ws', 'Rated power') + benchSlider(s, 'wl', 'Power under ONAN, share of rated'), 'cool-out-b', coolOutB(s)) +
+    part(3, 'The rise the cooling must hold', 'Table 1 · 5.1 · a hotter site, 6.3.2',
+      benchSlider(s, 'we', 'Site air, above the normal values'), 'cool-out-c', coolOutC(s)) +
+    part(4, 'A site above 1000 m', '6.3.2 · the factory test',
+      benchSlider(s, 'wh', 'Altitude of the site') + benchReset('cool'), 'cool-out-d', coolOutD(s)) +
+    listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+BENCH_OUTS.cool = [['cool-out-a', coolOutA], ['cool-out-b', coolOutB], ['cool-out-c', coolOutC], ['cool-out-d', coolOutD]];
+
+/* The starting text of the tool. It is content, so the owner can change it. */
+BENCH_TEXT.cool = {
+  eyebrow: 'IEC 60076-2:2011, official sample · IEC 60076-1:2011 · assumed values',
+  title: 'ONAN / ONAF: the letters, and the 60 K behind them',
+  text: 'Four letters on a transformer\'s rating plate, and each one answers one question about the heat. Choose the letters and read the code; put two cooling methods on one plate; then see the temperature rise the cooling must hold, for a hotter site and for a site above 1000 m. Of IEC 60076-2 the official sample was read, which ends before the test clause: the bench says nothing about how the temperature rise test is made.',
+  notes: [
+    'What was read of IEC 60076-2:2011 (edition 3.0, the current edition): the IEC\'s own sample, which runs to the end of 7.2.1. From it: 3.1 to 3.3, 4.1 with its two notes, 4.2, 5.1, 6.1, 6.2 with Table 1, and 6.3.2 with Table 2. Not read: the rest of clause 7, on how the temperature rise test is made, and the annexes. IEC 60076-1:2011 was read in the full text of one copy.',
+    'The code (4.1). First letter, the internal cooling medium: O, mineral oil or a synthetic insulating liquid with a fire point of 300 °C or less; K, an insulating liquid with a fire point above 300 °C; L, an insulating liquid with no measurable fire point. Note 1: K and L are considered only for safety and environmental reasons. Second letter, what moves it: N, natural thermosiphon flow through the cooling equipment and in the windings; F, forced circulation through the cooling equipment, thermosiphon flow in the windings; D, forced circulation through the cooling equipment, directed from it into at least the main windings.',
+    'Note 2 of 4.1: with D the pumps set the flow of liquid through the main windings; with F the flow through the windings varies with the loading. Third letter, the external cooling medium: A, air; W, water. Fourth letter, what moves that: N, natural convection; F, forced circulation (fans, pumps).',
+    'Alternative cooling methods (4.2): a transformer may be specified with them; the specification and the rating plate carry a power value for each; the rated power is the value with the highest cooling capacity; the methods are listed in rising order of cooling capacity. The standard\'s examples: ONAN/ONAF, a set of fans put into service at high loading, the liquid moving by thermosiphon in both cases; ONAN/OFAF, pumps and fans, and a reduced power under natural cooling, for example when auxiliary power fails. On the plate (IEC 60076-1:2011, 8.2, item m): the type of cooling, with the powers as percentages of the rated power, for example ONAN/ONAF 70/100 %.',
+    'Temperature rise (3.3): the temperature of the part considered minus the temperature of the external cooling medium. Table 1, at continuous rated power, for solid insulation of class 105 °C in a liquid of the first letter O: top insulating liquid 60 K; average winding 65 K for ON.. and OF.., 70 K for OD..; winding hot spot 78 K. No plus tolerance is permitted (6.1). Limits for K and L liquids were not read.',
+    'Normal cooling conditions for air at the site (5.1): not above 40 °C at any time, 30 °C as monthly average of the hottest month, 20 °C as yearly average. A site that exceeds one or more of those values (6.3.2): every limit of Table 1 is reduced by the excess, rounded to a whole kelvin. Table 2 recommends 0 K for 20/30/40 °C, −5 K for 25/35/45 °C, −10 K for 30/40/50 °C and −15 K for 35/45/55 °C. The bench takes one excess for all three values, as Table 2 lists them; for a site where the three differ, read 6.3.2 in the full text.',
+    'Altitude (6.3.2): where the site is more than 1000 m above sea level and the factory is not, the limits in the factory test are reduced by 1 K for every 400 m above 1000 m with natural air cooling (..AN), and by 1 K for every 250 m with forced air cooling (..AF), rounded to a whole kelvin. Reduced limits, for a hot site or for altitude, are indicated on the rating plate. The clause that was read gives the rule and no reason. The bench rounds an exact half kelvin up, takes the factory below 1000 m, and shows this correction apart from the one for a hotter site: how the two combine was not read.',
+    'Who proves it (IEC 60076-1:2011): the temperature-rise test is a type test (11.1.3 a), made on a transformer that is representative of others (3.11.2). It shall demonstrate that the cooling equipment can dissipate the maximum total loss on any tapping, and that the winding temperature rise at any tapping stays within the specified maximum (6.6). Winding hot-spot temperature-rise measurements are a special test (11.1.4 b).',
+    'Arithmetic, assumed values and the drawing: the megavolt-amperes of each cooling method; Table 1 less a correction; the top liquid at its limit as air temperature plus rise, which is the definition of 3.3 read backwards; the steps of altitude. The start values are the episode\'s: ONAN; ONAN/ONAF 70/100 % of an assumed 50 MVA, so 35 MVA without the fans; the normal cooling conditions, so 60, 65 and 78 K and a top liquid at 100 °C with air at 40 °C; and an assumed site at 1800 m, so −2 K for ..AN and −3 K for ..AF. The transformer of part 1 is a sketch. The slider for the rated power steps through round values that are not taken from a standard.',
+    'Not here: how the temperature rise test is made (clause 7); hot-spot calculation and loading (IEC 60076-7 was not read); water-cooled transformers (5.2, 6.3.3) and limits for a load cycle (6.4), which were read and are only named; dry-type transformers (IEC 60076-11); the IEEE cooling classes. This is not a design, a specification or a test procedure: those are made from the full text of the standards.'
   ]
 };
 
@@ -6942,7 +7211,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     buildDocument: buildDocument, normalize: normalize, validate: validate, fnv: fnv, parseRoute: parseRoute, renderShell: renderShell,
     parseRef: parseRef, refIndex: refIndex, parseChapters: parseChapters, chaptersText: chaptersText, opTime: opTime, tolMult: tolMult,
-    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, vlfCalc: vlfCalc, vlfAt: vlfAt, earthCalc: earthCalc, gradeCalc: gradeCalc, gradeAt: gradeAt, ohmCalc: ohmCalc, zoneCalc: zoneCalc, pctCalc: pctCalc, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
+    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, vlfCalc: vlfCalc, vlfAt: vlfAt, earthCalc: earthCalc, gradeCalc: gradeCalc, gradeAt: gradeAt, ohmCalc: ohmCalc, zoneCalc: zoneCalc, pctCalc: pctCalc, coolCalc: coolCalc, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
     toolPages: toolPages, toolEpisode: toolEpisode, toolOfVideo: toolOfVideo, toolHref: toolHref, TOOL_KINDS: TOOL_KINDS, TOOL_EP: TOOL_EP, SHARE_TO: SHARE_TO,
     parseSymbol: parseSymbol, parseTime: parseTime, fmtTime: fmtTime, slugify: slugify, siteStats: siteStats, filterVideos: filterVideos,
     libraryVideos: libraryVideos, newBlock: newBlock, BLOCKS: BLOCKS, fill: fill, hrefOf: hrefOf, accentVars: accentVars,

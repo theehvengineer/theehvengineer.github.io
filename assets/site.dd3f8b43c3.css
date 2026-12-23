@@ -863,3 +863,8 @@ body.has-pubbar .drawer-b.studio{padding-bottom:130px}
 @media (max-width:360px){.read-v.zn-range{font-size:46px}.read-v.zn-range.zn-long{font-size:38px}}
 .zn-nb{white-space:nowrap}
 .pz-full{fill:none;stroke:var(--steel);stroke-width:1.5}.pz-part{fill:var(--yellow);opacity:.55}.pz-bad{fill:var(--orange);opacity:.6}
+.cl-tank{fill:none;stroke:var(--steel);stroke-width:2}.cl-core{fill:none;stroke:var(--steel);stroke-width:5;stroke-linecap:round}.cl-wind{fill:var(--panel-2);stroke:var(--soft);stroke-width:1.5}
+.cl-pipe{fill:none;stroke:var(--steel);stroke-width:3;stroke-linecap:round}.cl-pipef{fill:var(--soft)}.cl-fin{fill:none;stroke:var(--steel);stroke-width:1.5}
+.cl-act{fill:none;stroke:var(--yellow);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.cl-act.fill{fill:var(--deep)}.cl-actf{fill:var(--yellow)}
+.cl-nat{fill:none;stroke:var(--blue);stroke-width:2;stroke-dasharray:5 4}.cl-natf{fill:var(--blue)}.cl-coil{fill:none;stroke:var(--blue);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.cl-coilf{fill:var(--blue)}
+.cl-t{font:500 12px/1 var(--mono);fill:var(--soft)}.cl-t.on{fill:var(--yellow);font-weight:600}.cl-t.dim{fill:var(--muted)}.cp.nar .cl-t{font-size:13.5px}
