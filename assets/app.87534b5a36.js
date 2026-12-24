@@ -157,12 +157,12 @@ function bayGlyph(cls) {
    Schema 2: the site is a list of pages, each page a list of sections ("blocks").
    Everything a visitor reads lives in this data, so the Studio can change all of it. */
 var AREA_COLORS = { blue: 'var(--blue)', orange: 'var(--orange)', green: 'var(--green)', yellow: 'var(--yellow)', red: 'var(--red)' };
-var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool'];
+var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests'];
 var MOTIF_NAMES = {
   bay: 'Feeder bay (general)', curve: 'Inverse-time curves', clock: 'Clock number', knee: 'Excitation curve',
   spike: 'Voltage spikes', plate: 'CT nameplate', ramp: 'Voltage along a cable', links: 'Link box',
   diff: 'Differential zone', polarity: 'CT polarity', gis: 'GIS enclosure', charge: 'Cable capacitance and shunt reactor',
-  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence', vlf: 'Very low frequency wave', earth: 'Touch and step voltage over a grid', grade: 'Two relay curves and the grading margin', ohm: 'A pole measured with four leads', zone: 'A line on the impedance plane, with the edge of a zone', pct: 'The same percent of three bars', cool: 'Four cooling letters and 60 K'
+  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence', vlf: 'Very low frequency wave', earth: 'Touch and step voltage over a grid', grade: 'Two relay curves and the grading margin', ohm: 'A pole measured with four leads', zone: 'A line on the impedance plane, with the edge of a zone', pct: 'The same percent of three bars', cool: 'Four cooling letters and 60 K', tests: 'Five kinds of test on a cable system'
 };
 /* Interface wording. Each can be changed under Studio, Site, Wording. */
 var LABELS = {
@@ -267,6 +267,7 @@ var BLOCKS = {
   vlf: { name: 'Tool: VLF cable test', about: 'The three a.c. tests after installation of an MV cable, the very low frequency wave and the charging current (IEC 60502-2, IEC 60060-3).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   zone: { name: 'Tool: edge of Zone 1', about: 'A distance zone in secondary ohms, its edge as a band for an assumed accuracy, and what a test set injects for a three-phase fault (IEV 448; IEC 60255-121 by its sample).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   pct: { name: 'Tool: percent impedance', about: 'What the percent on a transformer rating plate is a share of, the voltage that drives the rated current, the fault current behind it and the tolerance on the number (IEC 60076-1, IEC 60076-5).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  tests: { name: 'Tool: five kinds of test', about: 'Find the standard for a rated voltage, read who makes each of the five kinds of test on a cable system, on what and what for, and hold one test against the object of another (IEC 62067, official sample; no test value).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   cool: { name: 'Tool: cooling letters', about: 'Read the four cooling letters of a liquid-immersed transformer, two cooling methods on one plate, and the temperature rise limits with a hotter site and with altitude (IEC 60076-2, IEC 60076-1).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   ohm: { name: 'Tool: micro-ohm test', about: 'The resistance of the main circuit: the test current, the reference and the limit of the routine test, the increase after a type test (IEC 62271-1).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   grade: { name: 'Tool: grading margin', about: 'Two inverse-time relays in series: the gap between their operate times and the sum it has to cover (IEC 60255-151).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
@@ -274,11 +275,11 @@ var BLOCKS = {
   tools: { name: 'Bench index', about: 'One card for every interactive tool on the site, with a link to its page.', f: { eyebrow: 's', title: 's' } },
   standards: { name: 'Standards index', about: 'Every document the videos cite, with the episodes that cite it.', f: { note: 's' } }
 };
-var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tools'];
+var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'tools'];
 /* The interactive tools. Each one is a kind of section. The episode it belongs to and the drawing on its card are fixed here. */
-var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool'];
-var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25, vlf: 26, earth: 27, grade: 28, ohm: 29, zone: 30, pct: 31, cool: 32 };
-var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq', vlf: 'vlf', earth: 'earth', grade: 'grade', ohm: 'ohm', zone: 'zone', pct: 'pct', cool: 'cool' };
+var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests'];
+var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25, vlf: 26, earth: 27, grade: 28, ohm: 29, zone: 30, pct: 31, cool: 32, tests: 33 };
+var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq', vlf: 'vlf', earth: 'earth', grade: 'grade', ohm: 'ohm', zone: 'zone', pct: 'pct', cool: 'cool', tests: 'tests' };
 function normButtons(x, strict) {
   var out = arr(x).map(function (b) { b = obj(b); return { label: str(b.label), to: str(b.to).trim(), pri: !!b.pri }; });
   return strict ? out.filter(function (b) { return b.label.trim(); }) : out;
@@ -370,6 +371,7 @@ function newBlock(type) {
     zone: clone(BENCH_TEXT.zone),
     pct: clone(BENCH_TEXT.pct),
     cool: clone(BENCH_TEXT.cool),
+    tests: clone(BENCH_TEXT.tests),
     tools: { eyebrow: '', title: '' },
     standards: { note: '' }
   }[type] || {};
@@ -970,7 +972,19 @@ function artCool() {
     '<path class="m-l" d="M160 84H220M232 84H292"/><text class="m-t" x="160" y="102">inside</text><text class="m-t" x="232" y="102">outside</text>' +
     '<text class="m-t m-big m-ty" x="160" y="140">60 K</text><text class="m-t" x="212" y="140">behind them</text>';
 }
-var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq, vlf: artVlf, earth: artEarth, grade: artGrade, ohm: artOhm, zone: artZone, pct: artPct, cool: artCool };
+/* Five ticked boxes for the five kinds of test, the last one lit (the test on the system as installed), over a sketch of a cable system:
+   two terminations and one joint. A sketch; the definitions are in IEC 62067:2022, 3.2.1 to 3.2.6. */
+function artTests() {
+  var out = '', i, x, on;
+  for (i = 0; i < 5; i++) {
+    x = 160 + i * 28; on = i === 4;
+    out += '<rect class="' + (on ? 'm-y' : 'm-f') + '" style="stroke-width:' + (on ? 2.5 : 1.5) + '" x="' + x + '" y="28" width="20" height="20" rx="3"/><path class="' + (on ? 'm-y' : 'm-l') + '" style="stroke-width:2" d="M' + (x + 5) + ' 38l4 4l7 -8"/>';
+  }
+  return out + '<path class="m-l" style="stroke-width:3" d="M170 84H286"/><rect class="m-f" x="162" y="66" width="9" height="36" rx="2"/><rect class="m-f" x="285" y="66" width="9" height="36" rx="2"/>' +
+    '<rect class="m-y" style="stroke-width:2" x="218" y="76" width="20" height="16" rx="4"/>' +
+    '<text class="m-t m-big m-ty" x="160" y="126">5 kinds of test</text><text class="m-t" x="160" y="146">who proves what?</text>';
+}
+var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq, vlf: artVlf, earth: artEarth, grade: artGrade, ohm: artOhm, zone: artZone, pct: artPct, cool: artCool, tests: artTests };
 function motifArt(name) { return (ART[name] || artBay)(); }
 
 /* ---------- the home page drawing: the three areas as feeder bays on a 380 kV busbar ---------- */
@@ -1424,7 +1438,7 @@ var RENDER = {
   curve: function (data, b, ctx, page) { return bCurve(data, b, ctx, page); }, clock: function (data, b, ctx, page) { return bClock(data, b, ctx, page); },
   charge: function (data, b, ctx, page) { return bCharge(data, b, ctx, page); }, pd: function (data, b, ctx, page) { return bPd(data, b, ctx, page); },
   plate: function (data, b, ctx, page) { return bPlate(data, b, ctx, page); }, sheath: function (data, b, ctx, page) { return bSheath(data, b, ctx, page); },
-  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); }, vlf: function (data, b, ctx, page) { return bVlf(data, b, ctx, page); }, earth: function (data, b, ctx, page) { return bEarth(data, b, ctx, page); }, grade: function (data, b, ctx, page) { return bGrade(data, b, ctx, page); }, ohm: function (data, b, ctx, page) { return bOhm(data, b, ctx, page); }, zone: function (data, b, ctx, page) { return bZone(data, b, ctx, page); }, pct: function (data, b, ctx, page) { return bPct(data, b, ctx, page); }, cool: function (data, b, ctx, page) { return bCool(data, b, ctx, page); },
+  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); }, vlf: function (data, b, ctx, page) { return bVlf(data, b, ctx, page); }, earth: function (data, b, ctx, page) { return bEarth(data, b, ctx, page); }, grade: function (data, b, ctx, page) { return bGrade(data, b, ctx, page); }, ohm: function (data, b, ctx, page) { return bOhm(data, b, ctx, page); }, zone: function (data, b, ctx, page) { return bZone(data, b, ctx, page); }, pct: function (data, b, ctx, page) { return bPct(data, b, ctx, page); }, cool: function (data, b, ctx, page) { return bCool(data, b, ctx, page); }, tests: function (data, b, ctx, page) { return bTests(data, b, ctx, page); },
   tools: function (data, b, ctx, page) { return bTools(data, b, ctx, page); }
 };
 /* The bar the owner sees on each section in edit mode. */
@@ -4442,6 +4456,288 @@ BENCH_TEXT.seq = {
   ]
 };
 
+/* ---------- the bench for episode 33: five kinds of test on a high-voltage cable system, and who proves what ----------
+   Read on 24 December 2026 (the fact-check table of the project doc day-33-cable-tests.md):
+   IEC 62067:2022 (edition 3.0, 21 April 2022), in the IEC's own sample pages and again in a second preview of the same pages: the foreword,
+   the introduction, the scope (clause 1), the definitions 3.2.1 to 3.2.6 and 3.3.1, and the full table of contents (the headings of clauses 9,
+   10, 11, 12.4, 12.5, 13.2, 13.3 and 16, the titles of Tables 4 and 12, of 8.5 and of Annex A).
+   IEC 60840:2020+AMD1:2023 (edition 5.1): its record at the IEC webstore, for the voltage range only.
+   NOT read, and not on the bench: the body of clauses 8 to 16. So the bench gives no test voltage, duration, number of heating cycles, length
+   of cable, frequency of sampling, sensitivity or acceptance criterion, no test sequence and no condition for the extension of prequalification.
+   Not from a standard, and said so on the page: the three stages of part 2 (the design, the product, the system as installed), which are the
+   episode's way of ordering the definitions; "one test does not answer for another", which is a reading of 3.2.1 to 3.2.6; the numbers of
+   headings, which were counted from the contents; the round values of the voltage slider.
+   Choices of the bench, said on the page: the standard is found from the rated voltage U, as both scopes are written, and the slider leaves out
+   the values between a rated voltage and the Um that a scope pairs with it (30 and 36 kV, 150 and 170 kV, 500 and 550 kV). */
+
+/* round values of the rated voltage U in kV for the slider of part 1; not taken from a standard */
+var TESTS_U = [10, 20, 30, 45, 66, 110, 132, 150, 220, 275, 330, 380, 400, 500];
+/* the kinds of test of 3.2.1 to 3.2.6, in paraphrase, in the order of the episode. stage: 0 the design, 1 the product, 2 the system as installed;
+   obj: the object that the definition names; sys: defined for the cable system; by: who makes it, where the definition names someone */
+var TESTS_ORDER = ['type', 'pq', 'ext', 'routine', 'sample', 'site'];
+var TESTS_K = {
+  type: { name: 'Type test', nar: 'Type', wide: 'Type test', def: '3.2.3', big: 'The type', stage: 0, obj: 'type', sys: true, by: '', lead: 'Before supplying', rest: 'on a general commercial basis, a type of cable system',
+    when: 'before supplying, on a general commercial basis, a type of cable system', on: 'a type of cable system',
+    show: 'to demonstrate satisfactory performance characteristics to meet the intended application',
+    sent: 'a test made before supplying, on a general commercial basis, a type of cable system, to demonstrate satisfactory performance characteristics to meet the intended application',
+    where: 'Clause 12', heads: 'seven electrical test headings in 12.4, fifteen non-electrical in 12.5' },
+  pq: { name: 'Prequalification test', nar: 'Prequalification', wide: 'Prequalification test', def: '3.2.4', big: 'Long term', stage: 0, obj: 'long', sys: true, by: '', lead: 'Before supplying', rest: 'on a general commercial basis, a type of cable system',
+    when: 'before supplying, on a general commercial basis, a type of cable system', on: 'the complete cable system',
+    show: 'to demonstrate satisfactory long term performance of the complete cable system',
+    sent: 'a test made before supplying, on a general commercial basis, a type of cable system, to demonstrate satisfactory long term performance of the complete cable system',
+    where: '13.2', heads: 'its headings: 13.2.3 to 13.2.6' },
+  ext: { name: 'Extension of prequalification test', nar: 'Extension', wide: 'Extension of prequalification', def: '3.2.5', big: 'Long term', stage: 0, obj: 'long', sys: true, by: '', lead: 'The same aim', rest: 'as the prequalification test, taking into account an already prequalified cable system',
+    when: 'with the same aim as the prequalification test, taking into account an already prequalified cable system', on: 'the complete cable system, with an already prequalified one taken into account',
+    show: 'to demonstrate satisfactory long term performance of the complete cable system',
+    sent: 'a test with the same aim as the prequalification test, made taking into account an already prequalified cable system',
+    where: '13.3', heads: 'one heading, after the prequalification test of 13.2' },
+  routine: { name: 'Routine test', nar: 'Routine', wide: 'Routine test', def: '3.2.1', big: 'Each one', stage: 1, obj: 'unit', sys: false, by: 'the manufacturer', lead: 'By the manufacturer', rest: 'on each manufactured component',
+    when: 'on each manufactured component', on: 'each manufactured component: a length of cable or an accessory',
+    show: 'to check that it meets the specified requirements',
+    sent: 'a test made by the manufacturer on each manufactured component, a length of cable or an accessory, to check that it meets the specified requirements',
+    where: 'Clause 9', heads: 'three test headings: partial discharge test, voltage test, electrical test on oversheath of the cable' },
+  sample: { name: 'Sample test', nar: 'Sample', wide: 'Sample test', def: '3.2.2', big: 'Samples', stage: 1, obj: 'lot', sys: false, by: 'the manufacturer', lead: 'By the manufacturer', rest: 'at a specified frequency',
+    when: 'at a specified frequency', on: 'samples of completed cable, or components taken from a completed cable or accessory',
+    show: 'to verify that the finished product meets the specified requirements',
+    sent: 'a test made by the manufacturer on samples of completed cable, or components taken from a completed cable or accessory, at a specified frequency, to verify that the finished product meets the specified requirements',
+    where: 'Clause 10', heads: 'eleven test headings in clause 10; clause 11 follows with 11.1 and 11.2' },
+  site: { name: 'Electrical test after installation', nar: 'After installation', wide: 'Electrical test after installation', def: '3.2.6', big: 'As installed', stage: 2, obj: 'site', sys: true, by: '', lead: 'After installation', rest: 'as its name says',
+    when: 'after installation, as its name says', on: 'the cable system as installed',
+    show: 'to demonstrate the integrity of the cable system as installed',
+    sent: 'a test made to demonstrate the integrity of the cable system as installed',
+    where: 'Clause 16', heads: 'three test headings: 16.2, 16.3.1 and 16.3.2' }
+};
+/* the five objects, as the definitions name them; kinds: the tests whose definition names the object */
+var TESTS_OBJ = ['type', 'long', 'unit', 'lot', 'site'];
+var TESTS_O = {
+  type: { text: 'the performance of a type of cable system', pick: 'A type of cable system: its performance', kinds: ['type'] },
+  long: { text: 'the long term performance of the complete cable system', pick: 'The complete system: its long term performance', kinds: ['pq', 'ext'] },
+  unit: { text: 'one manufactured component: this length of cable, this accessory', pick: 'One manufactured component', kinds: ['routine'] },
+  lot: { text: 'the finished product, checked on samples', pick: 'The finished product, on samples', kinds: ['sample'] },
+  site: { text: 'the cable system as installed', pick: 'The cable system as installed', kinds: ['site'] }
+};
+/* test headings counted from the contents for the episode: [where, how many, the kind of test, what they are] */
+var TESTS_N = [['Clause 9', 3, 'routine', 'Routine tests'], ['Clause 10', 11, 'sample', 'Sample tests'], ['12.4', 7, 'type', 'Type tests, electrical'],
+  ['12.5', 15, 'type', 'Type tests, non-electrical'], ['Clause 16', 3, 'site', 'Tests after installation']];
+BENCH_NUM.au = [0, TESTS_U.length - 1, 1, TESTS_U.indexOf(380)];
+BENCH_PICK.ak = TESTS_ORDER.slice(); BENCH_START.ak = 'type';
+BENCH_PICK.ao = TESTS_OBJ.slice(); BENCH_START.ao = 'site';
+TOOL_KEYS.tests = ['au', 'ak', 'ao'];
+function testsCalc(b) {
+  var i = Math.max(0, Math.min(TESTS_U.length - 1, Math.round(Number(b.au) || 0))), U = TESTS_U[i];
+  var k = TESTS_K[String(b.ak)] ? String(b.ak) : BENCH_START.ak, o = TESTS_O[String(b.ao)] ? String(b.ao) : BENCH_START.ao;
+  var K = TESTS_K[k], O = TESTS_O[o], n = 0, j;
+  for (j = 0; j < TESTS_N.length; j++) if (TESTS_N[j][2] === k) n += TESTS_N[j][1];
+  return {
+    i: i, U: U, std: U > 500 ? 'none' : U > 150 ? '62067' : U > 30 ? '60840' : 'none', low: U <= 30,
+    k: k, K: K, o: o, O: O, letter: 'ABCDE'.charAt(TESTS_OBJ.indexOf(o)), named: K.obj === o, owners: O.kinds.slice(), stage: K.stage, sys: K.sys,
+    heads: n, counted: n > 0, quarter: 0.25
+  };
+}
+BENCH_SHOW.au = function (b) { return testsCalc(b).U + ' kV'; };
+
+/* part 1: the two ranges on one logarithmic scale of rated voltage, with the cable system of the slider */
+function testsScale(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = 150, L = nar ? 14 : 24, R = nar ? 30 : 44, pw = W - L - R, lo = 8, hi = 650, yb = 44, hb = 30, ya = yb + hb + 14;
+  function X(v) { return L + Math.log(v / lo) / Math.log(hi / lo) * pw; }
+  function band(a, z, name, on) {
+    return '<rect class="' + (on ? 'bc-band' : 'pz-full') + '" x="' + f1(X(a)) + '" y="' + yb + '" width="' + f1(X(z) - X(a)) + '" height="' + hb + '"/>' + (on ? '<rect class="ts-ring" style="stroke-width:1.5" x="' + f1(X(a)) + '" y="' + yb + '" width="' + f1(X(z) - X(a)) + '" height="' + hb + '"/>' : '') +
+      '<text class="ts-h' + (on ? ' on' : '') + '" x="' + f1((X(a) + X(z)) / 2) + '" y="' + (yb + hb / 2 + 4) + '" text-anchor="middle">' + name + '</text>';
+  }
+  function tick(v, um) {
+    return '<path class="bc-grid strong" d="M' + f1(X(v)) + ' ' + (yb - 6) + 'V' + (ya + 4) + '"/><text class="bc-ax" x="' + f1(X(v)) + '" y="' + (ya + 19) + '" text-anchor="middle">' + v + ' kV</text>' +
+      '<text class="bc-ax dim" x="' + f1(X(v)) + '" y="' + (ya + 34) + '" text-anchor="middle">Um ' + um + ' kV</text>';
+  }
+  var x = X(C.U), tx = Math.max(L + 26, Math.min(W - R - 6, x));
+  var out = '<svg class="bc cp pz' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The rated voltage on a logarithmic scale. IEC 60840 covers the range above 30 kilovolts up to and including 150 kilovolts, IEC 62067 the range above 150 kilovolts up to and including 500 kilovolts. This cable system: ' +
+    C.U + ' kilovolts, ' + (C.std === 'none' ? 'in neither range' : 'in the range of IEC ' + C.std) + '.">';
+  out += '<path class="bc-other" d="M' + L + ' ' + ya + 'H' + (L + pw) + '"/>' + band(30, 150, 'IEC 60840', C.std === '60840') + band(150, 500, 'IEC 62067', C.std === '62067') + tick(30, 36) + tick(150, 170) + tick(500, 550);
+  out += '<path class="zn-proj" d="M' + f1(x) + ' 24V' + ya + '"/><circle class="bc-dot" cx="' + f1(x) + '" cy="' + ya + '" r="6.5"/><text class="oh-t on" x="' + f1(tx) + '" y="16" text-anchor="middle">' + C.U + ' kV</text>';
+  out += '<text class="bc-ax dim" x="' + f1(L + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Rated voltage U' + (nar ? '' : ' of the cable system') + ', logarithmic scale</text>';
+  return out + '</svg>';
+}
+function testsOutA(b) {
+  var C = testsCalc(b), uT = C.U + ' kV';
+  var name = C.std === 'none' ? 'Neither' : 'IEC ' + C.std;
+  var why = C.std === '62067' ? uT + ': above 150 kV (Um = 170 kV), up to and including 500 kV (Um = 550 kV)' :
+    C.std === '60840' ? uT + ': above 30 kV (Um = 36 kV), up to and including 150 kV (Um = 170 kV)' : uT + ': not above 30 kV (Um = 36 kV), where the range of IEC 60840 begins';
+  var out = '<div class="bench-read">' + bigRead('The standard for this rated voltage', name, '', why).replace('class="read-v"', 'class="read-v ts-w"') +
+    '<div class="read-side"><span class="read-l">IEC 60840</span><span class="read-t">above 30 kV, up to 150 kV <small>Um = 36 kV to Um = 170 kV · edition 5.1 of 2023</small></span>' +
+    '<span class="read-l gap">IEC 62067</span><span class="read-t">above 150 kV, up to 500 kV <small>Um = 170 kV to Um = 550 kV · edition 3.0 of 2022</small></span></div></div>';
+  out += '<div class="bench-chart">' + testsScale(C) + '</div>' + chartKey([['key-band', 'The range that holds this rated voltage'], ['key-other', 'The other range'], ['key-ring', 'This cable system']]);
+  if (C.std === '60840') out += '<p class="chart-note">Parts 2 to 4 read the definitions and the contents of IEC 62067:2022. Of IEC 60840 only the range is shown here.</p>';
+  if (C.std === 'none') out += '<p class="chart-note">IEC 60502-2:2014, read for episode #26, covers extruded cables from 3.6/6 (7.2) kV to 18/30 (36) kV. Parts 2 to 4 read IEC 62067:2022.</p>';
+  out += '<div class="tbl kv wrap"><table><caption>The two ranges, as the scopes give them</caption><tbody>' + kvRows([
+    ['Rated voltage of this cable system, U', uT],
+    ['IEC 60840: above 30 kV (Um = 36 kV), up to and including 150 kV (Um = 170 kV)', C.std === '60840' ? 'this one' : 'no'],
+    ['IEC 62067: above 150 kV (Um = 170 kV), up to and including 500 kV (Um = 550 kV)', C.std === '62067' ? 'this one' : 'no']
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the standards:</b> IEC 62067:2022 gives test methods and requirements for power cable systems, cables with extruded insulation and their accessories, for fixed installations and for rated voltages above 150 kV (Um = 170 kV) up to and including 500 kV (Um = 550 kV). It is written for single-core cables and their accessories under usual conditions of installation and operation; special cables, such as submarine cables, may need modified tests; transition joints to paper-insulated cables are not covered (clause 1). ' +
+    'IEC 60840 covers the rated voltages above 30 kV (Um = 36 kV) up to and including 150 kV (Um = 170 kV), for cable systems, cables alone and accessories alone (its record at the IEC webstore). <b>Choices of the bench:</b> it goes by the rated voltage U, as both scopes are written. The slider steps through round values that are not taken from a standard, and it leaves out the values between a rated voltage and the Um paired with it: there the designation of the cable decides.</p>';
+  return out;
+}
+
+/* part 2: the three stages of the episode, each with its kinds of test; the chosen one is lit. A sketch of the definitions, not a figure of the standard */
+function testsLife(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, x0 = nar ? 12 : 20, rh = 62, H = 12 + 3 * rh, cw = nar ? 8.1 : 7.3, i, j, x, y, w, k, K, on, t;
+  var stages = [['The design', 'before supplying'], ['The product', 'by the manufacturer'], ['The system as installed', '']], rows = [['type', 'pq', 'ext'], ['routine', 'sample'], ['site']];
+  var out = '<svg class="bc cp pz' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Three stages, from top to bottom. The design: type test, prequalification test and its extension. The product: routine test and sample test. The system as installed: electrical test after installation. Chosen: ' +
+    C.K.name.toLowerCase() + ', at the stage of ' + stages[C.stage][0].toLowerCase() + '.">';
+  out += '<path class="ts-rail" d="M' + (x0 + 7) + ' ' + (8 + 37) + 'V' + (8 + 2 * rh + 37) + '"/>';
+  for (i = 0; i < 3; i++) {
+    y = 8 + i * rh;
+    out += '<circle class="ts-node' + (C.stage === i ? ' on' : '') + '" cx="' + (x0 + 7) + '" cy="' + (y + 37) + '" r="5.5"/>';
+    out += '<text class="ts-h' + (C.stage === i ? ' on' : '') + '" x="' + (x0 + 24) + '" y="' + (y + 13) + '">' + stages[i][0].toUpperCase() + (stages[i][1] ? '<tspan class="ts-hs"> · ' + stages[i][1] + '</tspan>' : '') + '</text>';
+    x = x0 + 24;
+    for (j = 0; j < rows[i].length; j++) {
+      k = rows[i][j]; K = TESTS_K[k]; on = C.k === k; t = nar ? K.nar : K.wide; w = Math.round(t.length * cw + 18);
+      out += '<rect class="ts-pill' + (on ? ' on' : '') + '" x="' + x + '" y="' + (y + 23) + '" width="' + w + '" height="28" rx="3"/><text class="ts-pt' + (on ? ' on' : '') + '" x="' + f1(x + w / 2) + '" y="' + (y + 41) + '" text-anchor="middle">' + t + '</text>';
+      x += w + (nar ? 8 : 10);
+    }
+  }
+  return out + '</svg>';
+}
+function testsOutB(b) {
+  var C = testsCalc(b), K = C.K, extra = '';
+  if (C.k === 'type') extra = '<span class="read-l gap">Note 1 to 3.2.3</span><span class="read-t">Need not be repeated <small>unless changes in materials, design or manufacturing process might change the performance characteristics</small></span>';
+  if (C.k === 'pq') extra = '<span class="read-l gap">From the introduction</span><span class="read-t">Accelerated ageing <small>a long term accelerated ageing test on the complete system: cable, joints and terminations</small></span>';
+  if (C.k === 'ext') extra = '<span class="read-l gap">From the introduction</span><span class="read-t">About one quarter <small>approximately one quarter of the time of the full prequalification test</small></span>';
+  if (C.k === 'routine') extra = '<span class="read-l gap">On every one</span><span class="read-t">Each component <small>a length of cable or an accessory (3.2.1)</small></span>';
+  if (C.k === 'sample') extra = '<span class="read-l gap">How often</span><span class="read-t">At a specified frequency <small>the words of 3.2.2; the frequency itself was not read</small></span>';
+  if (C.k === 'site') extra = '<span class="read-l gap">On this website, episode #19</span><span class="read-t">One of its tests <small>the partial discharge test after installation, 16.3.2</small></span>';
+  var out = '<div class="bench-read">' + bigRead(K.name + ': its object', K.big, '', K.on + ' (' + K.def + ')').replace('class="read-v"', 'class="read-v ts-w"') +
+    '<div class="read-side"><span class="read-l">Made</span><span class="read-t">' + K.lead + ' <small>' + K.rest + (K.by ? '' : '; the definition names no one who makes it') + '</small></span>' + extra + '</div></div>';
+  out += '<div class="bench-chart">' + testsLife(C) + '</div>' + chartKey([['key-band', K.name], ['key-other', 'The other kinds of test']]);
+  out += '<p class="chart-note">The three stages are the episode\'s way of ordering the definitions. The standard lists the tests in 3.2.1 to 3.2.6 and does not draw this picture.</p>';
+  out += '<div class="tbl kv wrap"><table><caption>' + K.name + ', by its definition</caption><tbody>' + kvRows([
+    ['Made ' + K.when + (K.by ? ', by ' + K.by : '; the definition names no one who makes it'), K.by ? 'manufacturer' : 'not named'],
+    ['On what: ' + K.on, K.big.toLowerCase()],
+    ['What for: ' + K.show, K.def],
+    ['Defined for the cable system, the cable with its installed accessories (3.3.1)? Three of the five kinds of test are.', K.sys ? 'yes' : 'no']
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the standard:</b> ' + K.name.toLowerCase() + ': ' + K.sent + ' (IEC 62067:2022, ' + K.def + '). A cable system is the cable with its installed accessories, including components for thermo-mechanical restraint, limited to those used for terminations and joints (3.3.1). ' +
+    '<b>Not read:</b> the body of clauses 8 to 16. The bench names each test by its definition and its headings; it gives no test voltage, duration, number of cycles or acceptance criterion.</p>';
+  return out;
+}
+
+/* part 3: the six tests against the five objects. A dot where the definition of the test names the object; the chosen test and object are banded */
+function testsGrid(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, x0 = nar ? 10 : 20, lw = nar ? 152 : 262, cwid = (W - 2 * x0 - lw) / 5, rh = 26, top = 30, H = top + 6 * rh + 8, i, j, k, K, y, x, on;
+  var out = '<svg class="bc cp pz' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="A grid of the six tests against five objects, A to E. A dot marks the object that the definition of a test names: type test, A; prequalification test and its extension, B; routine test, C; sample test, D; electrical test after installation, E. Chosen: ' +
+    C.K.name.toLowerCase() + ' against object ' + C.letter + ': ' + (C.named ? 'its definition names it' : 'its definition names another object') + '.">';
+  i = TESTS_ORDER.indexOf(C.k); j = TESTS_OBJ.indexOf(C.o);
+  out += '<rect class="ts-rowb" x="' + x0 + '" y="' + (top + i * rh) + '" width="' + (W - 2 * x0) + '" height="' + rh + '"/><rect class="ts-rowb" x="' + f1(x0 + lw + j * cwid) + '" y="4" width="' + f1(cwid) + '" height="' + (H - 8) + '"/>';
+  for (j = 0; j < 5; j++) {
+    x = x0 + lw + (j + 0.5) * cwid;
+    out += '<text class="ts-h' + (TESTS_OBJ[j] === C.o ? ' on' : '') + '" x="' + f1(x) + '" y="21" text-anchor="middle">' + 'ABCDE'.charAt(j) + '</text>';
+  }
+  for (i = 0; i < 6; i++) {
+    k = TESTS_ORDER[i]; K = TESTS_K[k]; y = top + i * rh; on = k === C.k;
+    out += '<path class="bc-grid" d="M' + x0 + ' ' + y + 'H' + (W - x0) + '"/><text class="ts-pt' + (on ? ' hot' : '') + '" x="' + (x0 + 6) + '" y="' + (y + 17) + '">' + (nar ? K.nar : K.wide) + '</text>';
+    for (j = 0; j < 5; j++) if (K.obj === TESTS_OBJ[j]) out += '<circle class="ts-dot' + (on && TESTS_OBJ[j] === C.o ? ' on' : '') + '" cx="' + f1(x0 + lw + (j + 0.5) * cwid) + '" cy="' + (y + rh / 2) + '" r="5"/>';
+  }
+  out += '<path class="bc-grid" d="M' + x0 + ' ' + (top + 6 * rh) + 'H' + (W - x0) + '"/>';
+  out += '<circle class="ts-ring" cx="' + f1(x0 + lw + (TESTS_OBJ.indexOf(C.o) + 0.5) * cwid) + '" cy="' + (top + TESTS_ORDER.indexOf(C.k) * rh + rh / 2) + '" r="10.5"/>';
+  return out + '</svg>';
+}
+function testsOutC(b) {
+  var C = testsCalc(b), K = C.K, O = C.O, own = C.owners.map(function (k) { return TESTS_K[k].name; }), defs = C.owners.map(function (k) { return TESTS_K[k].def; });
+  var ownT = own.length > 1 ? 'Prequalification test <small>3.2.4, and its extension, 3.2.5</small>' : own[0] + ' <small>' + defs[0] + '</small>';
+  var out = '<div class="bench-read">' + bigRead('Does the ' + K.name.toLowerCase() + ' speak about it?', C.named ? 'Yes' : 'No', '', C.named ? 'its definition names this object (' + K.def + ')' : 'its definition names another object: ' + K.on + ' (' + K.def + ')') +
+    '<div class="read-side"><span class="read-l">You ask about · ' + C.letter + '</span><span class="read-t"><small>' + O.text + '</small></span>' +
+    '<span class="read-l gap">The test whose definition names it</span><span class="read-t">' + ownT + '</span></div></div>';
+  out += '<div class="bench-chart">' + testsGrid(C) + '</div>' + chartKey([['key-band', 'The test of part 2, and the object you ask about'], ['key-ring', 'Where the two meet']]);
+  out += '<p class="chart-note">A dot: the definition of that test names that object. A, ' + TESTS_O.type.text + ' · B, ' + TESTS_O.long.text + ' · C, one manufactured component · D, ' + TESTS_O.lot.text + ' · E, ' + TESTS_O.site.text + '.</p>';
+  out += '<div class="tbl kv wrap"><table><caption>One test, one object</caption><tbody>' + kvRows([
+    ['The test of part 2: ' + K.name.toLowerCase() + '. Its object: ' + K.on, K.def],
+    ['What you ask about: ' + O.text, C.letter],
+    ['The test whose definition names that object: ' + own.join(', and the ').toLowerCase(), defs.join(', ')]
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>A reading of the definitions 3.2.1 to 3.2.6, not a sentence of the standard:</b> the five kinds of test have five objects, so one test does not answer for another. A type test speaks about the type, a routine test about one manufactured component, and the system as installed is the object of the test after installation alone. ' +
+    '<b>What the bench does not say:</b> which tests a project needs, or which reports a contract may accept. It holds one definition against another, and nothing else.</p>';
+  return out;
+}
+
+/* part 4: the numbers of test headings counted from the contents, with the rows of the chosen test lit; then one proportion from the introduction */
+function testsCount(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, x0 = nar ? 12 : 20, pw = W - 2 * x0, rh = 44, top = 15, H = 8 + TESTS_N.length * rh + 22, i, r, y, on, k;
+  function X(v) { return x0 + v / top * pw; }
+  var out = '<svg class="bc cp pz' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Numbers of test headings counted from the contents: routine tests, clause 9, three; sample tests, clause 10, eleven; type tests, electrical, 12.4, seven; type tests, non-electrical, 12.5, fifteen; tests after installation, clause 16, three.">';
+  for (k = 0; k <= top; k += 5) out += '<path class="bc-grid minor" d="M' + f1(X(k)) + ' 4V' + (H - 22) + '"/><text class="bc-ax" x="' + f1(X(k)) + '" y="' + (H - 6) + '" text-anchor="' + (k === 0 ? 'start' : k === top ? 'end' : 'middle') + '">' + k + '</text>';
+  for (i = 0; i < TESTS_N.length; i++) {
+    r = TESTS_N[i]; y = 6 + i * rh; on = r[2] === C.k;
+    out += '<text class="oh-t ' + (on ? 'on' : 'dim') + '" x="' + x0 + '" y="' + (y + 12) + '">' + r[3] + ' · ' + r[0].toLowerCase() + '</text><text class="oh-t ' + (on ? 'on' : 'dim') + '" x="' + (x0 + pw) + '" y="' + (y + 12) + '" text-anchor="end">' + r[1] + '</text>';
+    out += '<rect class="' + (on ? 'pz-part' : 'ts-bar') + '" x="' + x0 + '" y="' + (y + 19) + '" width="' + f1(X(r[1]) - x0) + '" height="15" rx="2"/>';
+  }
+  return out + '</svg>';
+}
+function testsQuarter(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, x0 = nar ? 12 : 20, pw = W - 2 * x0, rh = 44, H = 8 + 2 * rh, on = C.k === 'pq' || C.k === 'ext';
+  var out = '<svg class="bc cp pz' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Two bars: the time of the full prequalification test, and approximately one quarter of it for the extension of prequalification. The bars show a proportion and no duration.">';
+  out += '<text class="oh-t ' + (C.k === 'pq' ? 'on' : 'dim') + '" x="' + x0 + '" y="18">Prequalification test</text><text class="oh-t ' + (C.k === 'pq' ? 'on' : 'dim') + '" x="' + (x0 + pw) + '" y="18" text-anchor="end">the full time</text>';
+  out += '<rect class="' + (C.k === 'pq' ? 'pz-part' : 'ts-bar') + '" x="' + x0 + '" y="25" width="' + pw + '" height="15" rx="2"/>';
+  out += '<text class="oh-t ' + (C.k === 'ext' ? 'on' : 'dim') + '" x="' + x0 + '" y="' + (18 + rh) + '">Its extension</text><text class="oh-t ' + (C.k === 'ext' ? 'on' : 'dim') + '" x="' + (x0 + pw) + '" y="' + (18 + rh) + '" text-anchor="end">about one quarter</text>';
+  out += '<rect class="pz-full" x="' + x0 + '" y="' + (25 + rh) + '" width="' + pw + '" height="15" rx="2"/><rect class="' + (C.k === 'ext' ? 'pz-part' : 'ts-bar') + '" x="' + x0 + '" y="' + (25 + rh) + '" width="' + f1(pw * C.quarter) + '" height="15" rx="2"/>';
+  return out + '</svg>';
+}
+function testsOutD(b) {
+  var C = testsCalc(b), K = C.K;
+  var out = '<div class="bench-read">' + bigRead('Where the ' + K.name.toLowerCase() + ' stands', K.where, '', K.heads).replace('class="read-v"', 'class="read-v ts-w"') +
+    '<div class="read-side"><span class="read-l">The test voltages</span><span class="read-t">Table 4 · Table 12 <small>“Test voltages” · “Test voltages for AC voltage test after installation”</small></span>' +
+    '<span class="read-l gap">Test values on this bench</span><span class="read-t">None <small>the body of clauses 8 to 16 was not read</small></span></div></div>';
+  out += '<div class="bench-chart">' + testsCount(C) + '</div>' + chartKey(C.counted ? [['key-band', 'Test headings of the ' + K.name.toLowerCase()], ['key-other', 'The other test headings that were counted']] : [['key-other', 'The test headings that were counted: none of them for this kind of test']]);
+  out += '<div class="bench-chart">' + testsQuarter(C) + '</div><p class="chart-note">The two bars show a proportion from the introduction. They show no duration: the time of the prequalification test was not read.</p>';
+  out += '<div class="tbl kv wrap"><table><caption>Test headings, counted from the contents</caption><tbody>' + kvRows([
+    ['Routine tests, clause 9: 9.2 partial discharge test, 9.3 voltage test, 9.4 electrical test on oversheath of the cable', '3'],
+    ['Sample tests, clause 10: 10.4 to 10.14; two of them name particular designs (10.11, 10.14)', '11'],
+    ['Type tests, electrical, 12.4: 12.4.3 to 12.4.9', '7'],
+    ['Type tests, non-electrical, 12.5: 12.5.2 to 12.5.16', '15'],
+    ['Tests after installation, clause 16: 16.2, 16.3.1 and 16.3.2', '3'],
+    ['Not counted for the episode: clause 11 (11.1, 11.2), 13.2 (13.2.3 to 13.2.6) and 13.3', '–']
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the contents of the standard:</b> the headings above; Table 4, “Test voltages”; Table 12, “Test voltages for AC voltage test after installation”; and 8.5 with Annex A, “Determination of the cable conductor temperature”. <b>From its introduction:</b> the extension of prequalification requires approximately one quarter of the time of the full test. ' +
+    '<b>Counted, not quoted:</b> the numbers of headings were counted from the contents for the episode. A heading is not a requirement: what each test asks is in the standard itself.</p>';
+  return out;
+}
+function bTests(data, b, ctx, page) {
+  var s = ctx.bench || benchDefaults();
+  function part(n, title, small, controls, id, out) {
+    return '<div class="tool-part"><h3><b>' + n + '</b>' + title + (small ? ' <small>' + small + '</small>' : '') + '</h3><div class="tool-grid"><form class="controls" autocomplete="off">' + controls +
+      '</form><div class="tool-out" id="' + id + '" aria-live="polite">' + out + '</div></div></div>';
+  }
+  var kinds = TESTS_ORDER.map(function (k) { return [k, TESTS_K[k].name]; });
+  var objs = TESTS_OBJ.map(function (o, i) { return [o, '<b>' + 'ABCDE'.charAt(i) + '</b> ' + TESTS_O[o].pick]; });
+  return '<section class="sec tight"><div class="wrap">' + toolCrumbs(data, b, page) + '<div class="tool" id="tool-tests">' + toolHead(data, b, ctx, 'IEC 62067', page) +
+    part(1, 'Which standard is it?', 'IEC 62067:2022, clause 1 · IEC 60840',
+      benchSlider(s, 'au', 'Rated voltage of the cable system, U'), 'tests-out-a', testsOutA(s)) +
+    part(2, 'Five kinds of test: choose one', 'IEC 62067:2022, 3.2.1 to 3.2.6',
+      '<div><span class="ctl-l">The kind of test</span>' + benchPick(s, 'ak', kinds, 'n1 txt') + '</div>', 'tests-out-b', testsOutB(s)) +
+    part(3, 'Does one test answer for another?', 'a reading of the definitions',
+      '<div><span class="ctl-l">What you ask about</span>' + benchPick(s, 'ao', objs, 'n1 txt') + '</div><p class="fine">The test is the one chosen in part 2.</p>', 'tests-out-c', testsOutC(s)) +
+    part(4, 'Where it stands in the standard', 'the contents · the introduction',
+      '<p class="fine">This part follows the kind of test chosen in part 2.</p>' + benchReset('tests'), 'tests-out-d', testsOutD(s)) +
+    listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+BENCH_OUTS.tests = [['tests-out-a', testsOutA], ['tests-out-b', testsOutB], ['tests-out-c', testsOutC], ['tests-out-d', testsOutD]];
+
+/* The starting text of the tool. It is content, so the owner can change it. */
+BENCH_TEXT.tests = {
+  eyebrow: 'IEC 62067:2022, official sample · definitions and headings · no test value',
+  title: 'Five kinds of test: who proves what?',
+  text: 'Before a high-voltage cable system carries load it has been tested several times, and each kind of test has its own object. Find the standard for a rated voltage; choose one of the five kinds of test and read who makes it, on what, and what for; then hold one test against the object of another. Of IEC 62067 only the official sample pages could be read: the bench gives the definitions and the headings, and no test value.',
+  notes: [
+    'What was read of IEC 62067:2022 (edition 3.0, 21 April 2022; the current edition, with no amendment): the IEC\'s own sample pages, that is the foreword, the introduction, the scope, the definitions to 3.3.4 and the full table of contents; the same pages were read again in a second preview. Not read: the body of clauses 8 to 16. So the bench gives no test voltage, duration, number of heating cycles, length of cable, frequency of sampling, sensitivity or acceptance criterion.',
+    'The scopes. IEC 62067:2022: test methods and requirements for power cable systems, cables with extruded insulation and their accessories, for fixed installations, for rated voltages above 150 kV (Um = 170 kV) up to and including 500 kV (Um = 550 kV); single-core cables and their accessories, usual conditions of installation and operation; special cables such as submarine cables may need modified tests; transition joints to paper-insulated cables are not covered. IEC 60840 (edition 5.1 of 2 June 2023): above 30 kV (Um = 36 kV) up to and including 150 kV (Um = 170 kV), for cable systems, cables alone and accessories alone; for this episode only its record at the IEC webstore was read.',
+    'The definitions (3.2.1 to 3.2.3). Routine test: made by the manufacturer on each manufactured component, a length of cable or an accessory, to check that it meets the specified requirements. Sample test: made by the manufacturer on samples of completed cable or components taken from a completed cable or accessory, at a specified frequency, to verify that the finished product meets the specified requirements. Type test: made before supplying, on a general commercial basis, a type of cable system, to demonstrate satisfactory performance characteristics to meet the intended application; note 1: it need not be repeated unless changes in materials, design or manufacturing process might change the performance characteristics.',
+    'The definitions (3.2.4 to 3.2.6, 3.3.1). Prequalification test: made before supplying, on a general commercial basis, a type of cable system, to demonstrate satisfactory long term performance of the complete cable system. Extension of prequalification test: the same aim, taking into account an already prequalified cable system. Electrical test after installation: made to demonstrate the integrity of the cable system as installed. Cable system: the cable with its installed accessories, including components for thermo-mechanical restraint, limited to those used for terminations and joints.',
+    'From the introduction: the prequalification test is a long term accelerated ageing test on the complete system (cable, joints and terminations), and its extension requires approximately one quarter of the time of the full test. Four reasons for a standard of its own above 150 kV: these cable systems are part of the backbone of the transmission system, and reliability is the highest priority; higher electrical stresses, with a smaller safety margin; thicker insulation, with greater thermo-mechanical effects; and design and coordination that become more difficult with increasing system voltage.',
+    'From the contents: routine tests in clause 9 (9.2 partial discharge test, 9.3 voltage test, 9.4 electrical test on oversheath of the cable); sample tests in clause 10 (10.4 to 10.14) and clause 11 (11.1, 11.2); type tests in clause 12, electrical in 12.4 (12.4.3 to 12.4.9) and non-electrical in 12.5 (12.5.2 to 12.5.16); the prequalification test in 13.2 (13.2.3 to 13.2.6) and its extension in 13.3; the tests after installation in clause 16 (16.2, 16.3.1, 16.3.2). Table 4 is “Test voltages”, Table 12 “Test voltages for AC voltage test after installation”; 8.5 and Annex A are “Determination of the cable conductor temperature”.',
+    'A reading, and a picture: “one test does not answer for another” is a reading of the definitions 3.2.1 to 3.2.6, not a sentence of the standard. The three stages of part 2 (the design, the product, the system as installed) are the episode\'s way of ordering the definitions. Three of the five kinds of test are defined for the cable system: the type test, the prequalification test and the electrical test after installation.',
+    'Counted, and chosen: the numbers of test headings (3, 11, 7, 15 and 3) were counted from the contents for the episode. The start values are the episode\'s: a 380 kV cable system, the type test first, and the system as installed as the object asked about. The slider for the rated voltage steps through round values that are not taken from a standard, and it leaves out the values between a rated voltage and the Um paired with it.',
+    'Not here: the requirements of any test; the test sequence of 12.4.2; the conditions for the extension of prequalification (13.1, 13.3); IEC 60840 beyond its range; IEEE and CIGRE documents. Figures for these tests circulate in papers and on vendor pages: none is quoted, because none was read in the text of the standard. This is not a test plan or a specification: those are made from the full text of the standard.'
+  ]
+};
+
 /* ---------- the bench for episode 24: Ur and Uc of a surge arrester, IEC 60099-4:2014 ----------
    Read on 13 December 2026 (the Day 24 fact-check table in the Week 4 document; full-text copy of the 2014 edition, with IEC TR 60099-10:2024):
    3.10 Uc: the r.m.s. power-frequency voltage that may be applied between the terminals continuously.
@@ -7211,7 +7507,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     buildDocument: buildDocument, normalize: normalize, validate: validate, fnv: fnv, parseRoute: parseRoute, renderShell: renderShell,
     parseRef: parseRef, refIndex: refIndex, parseChapters: parseChapters, chaptersText: chaptersText, opTime: opTime, tolMult: tolMult,
-    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, vlfCalc: vlfCalc, vlfAt: vlfAt, earthCalc: earthCalc, gradeCalc: gradeCalc, gradeAt: gradeAt, ohmCalc: ohmCalc, zoneCalc: zoneCalc, pctCalc: pctCalc, coolCalc: coolCalc, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
+    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, vlfCalc: vlfCalc, vlfAt: vlfAt, earthCalc: earthCalc, gradeCalc: gradeCalc, gradeAt: gradeAt, ohmCalc: ohmCalc, zoneCalc: zoneCalc, pctCalc: pctCalc, coolCalc: coolCalc, testsCalc: testsCalc, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
     toolPages: toolPages, toolEpisode: toolEpisode, toolOfVideo: toolOfVideo, toolHref: toolHref, TOOL_KINDS: TOOL_KINDS, TOOL_EP: TOOL_EP, SHARE_TO: SHARE_TO,
     parseSymbol: parseSymbol, parseTime: parseTime, fmtTime: fmtTime, slugify: slugify, siteStats: siteStats, filterVideos: filterVideos,
     libraryVideos: libraryVideos, newBlock: newBlock, BLOCKS: BLOCKS, fill: fill, hrefOf: hrefOf, accentVars: accentVars,
