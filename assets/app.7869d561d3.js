@@ -157,12 +157,12 @@ function bayGlyph(cls) {
    Schema 2: the site is a list of pages, each page a list of sections ("blocks").
    Everything a visitor reads lives in this data, so the Studio can change all of it. */
 var AREA_COLORS = { blue: 'var(--blue)', orange: 'var(--orange)', green: 'var(--green)', yellow: 'var(--yellow)', red: 'var(--red)' };
-var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests'];
+var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk'];
 var MOTIF_NAMES = {
   bay: 'Feeder bay (general)', curve: 'Inverse-time curves', clock: 'Clock number', knee: 'Excitation curve',
   spike: 'Voltage spikes', plate: 'CT nameplate', ramp: 'Voltage along a cable', links: 'Link box',
   diff: 'Differential zone', polarity: 'CT polarity', gis: 'GIS enclosure', charge: 'Cable capacitance and shunt reactor',
-  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence', vlf: 'Very low frequency wave', earth: 'Touch and step voltage over a grid', grade: 'Two relay curves and the grading margin', ohm: 'A pole measured with four leads', zone: 'A line on the impedance plane, with the edge of a zone', pct: 'The same percent of three bars', cool: 'Four cooling letters and 60 K', tests: 'Five kinds of test on a cable system'
+  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence', vlf: 'Very low frequency wave', earth: 'Touch and step voltage over a grid', grade: 'Two relay curves and the grading margin', ohm: 'A pole measured with four leads', zone: 'A line on the impedance plane, with the edge of a zone', pct: 'The same percent of three bars', cool: 'Four cooling letters and 60 K', tests: 'Five kinds of test on a cable system', efk: 'Earth fault factor'
 };
 /* Interface wording. Each can be changed under Studio, Site, Wording. */
 var LABELS = {
@@ -267,6 +267,7 @@ var BLOCKS = {
   vlf: { name: 'Tool: VLF cable test', about: 'The three a.c. tests after installation of an MV cable, the very low frequency wave and the charging current (IEC 60502-2, IEC 60060-3).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   zone: { name: 'Tool: edge of Zone 1', about: 'A distance zone in secondary ohms, its edge as a band for an assumed accuracy, and what a test set injects for a three-phase fault (IEV 448; IEC 60255-121 by its sample).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   pct: { name: 'Tool: percent impedance', about: 'What the percent on a transformer rating plate is a share of, the voltage that drives the rated current, the fault current behind it and the tolerance on the number (IEC 60076-1, IEC 60076-5).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  efk: { name: 'Tool: earth fault factor', about: 'Set the zero sequence and positive sequence impedances and the fault resistance, watch the two healthy phases as phasors, follow the computed factor along X0/X1, and turn it into a temporary overvoltage for a system (IEC 60071-1 and IEC 60071-2; computed values).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   tests: { name: 'Tool: five kinds of test', about: 'Find the standard for a rated voltage, read who makes each of the five kinds of test on a cable system, on what and what for, and hold one test against the object of another (IEC 62067, official sample; no test value).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   cool: { name: 'Tool: cooling letters', about: 'Read the four cooling letters of a liquid-immersed transformer, two cooling methods on one plate, and the temperature rise limits with a hotter site and with altitude (IEC 60076-2, IEC 60076-1).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   ohm: { name: 'Tool: micro-ohm test', about: 'The resistance of the main circuit: the test current, the reference and the limit of the routine test, the increase after a type test (IEC 62271-1).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
@@ -275,11 +276,11 @@ var BLOCKS = {
   tools: { name: 'Bench index', about: 'One card for every interactive tool on the site, with a link to its page.', f: { eyebrow: 's', title: 's' } },
   standards: { name: 'Standards index', about: 'Every document the videos cite, with the episodes that cite it.', f: { note: 's' } }
 };
-var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'tools'];
+var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'tools'];
 /* The interactive tools. Each one is a kind of section. The episode it belongs to and the drawing on its card are fixed here. */
-var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests'];
-var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25, vlf: 26, earth: 27, grade: 28, ohm: 29, zone: 30, pct: 31, cool: 32, tests: 33 };
-var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq', vlf: 'vlf', earth: 'earth', grade: 'grade', ohm: 'ohm', zone: 'zone', pct: 'pct', cool: 'cool', tests: 'tests' };
+var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk'];
+var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25, vlf: 26, earth: 27, grade: 28, ohm: 29, zone: 30, pct: 31, cool: 32, tests: 33, efk: 34 };
+var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq', vlf: 'vlf', earth: 'earth', grade: 'grade', ohm: 'ohm', zone: 'zone', pct: 'pct', cool: 'cool', tests: 'tests', efk: 'efk' };
 function normButtons(x, strict) {
   var out = arr(x).map(function (b) { b = obj(b); return { label: str(b.label), to: str(b.to).trim(), pri: !!b.pri }; });
   return strict ? out.filter(function (b) { return b.label.trim(); }) : out;
@@ -372,6 +373,7 @@ function newBlock(type) {
     pct: clone(BENCH_TEXT.pct),
     cool: clone(BENCH_TEXT.cool),
     tests: clone(BENCH_TEXT.tests),
+    efk: clone(BENCH_TEXT.efk),
     tools: { eyebrow: '', title: '' },
     standards: { note: '' }
   }[type] || {};
@@ -984,7 +986,15 @@ function artTests() {
     '<rect class="m-y" style="stroke-width:2" x="218" y="76" width="20" height="16" rx="4"/>' +
     '<text class="m-t m-big m-ty" x="160" y="126">5 kinds of test</text><text class="m-t" x="160" y="146">who proves what?</text>';
 }
-var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq, vlf: artVlf, earth: artEarth, grade: artGrade, ohm: artOhm, zone: artZone, pct: artPct, cool: artCool, tests: artTests };
+/* Three phasors to earth: thin where they stood before the fault, and two long ones in yellow for the healthy phases during it, with a bolt
+   on the faulted phase and the earth symbol at the centre. A sketch of the limit with no path to earth; the factor is defined in
+   IEC 60071-1:2019, 3.15. */
+function artEfk() {
+  return '<path class="m-l" d="M250 72H278M250 72L236 96.2M250 72L236 47.8"/><path class="m-y" style="stroke-width:3" d="M250 72L208 96.2M250 72L208 47.8"/>' +
+    '<path class="m-y" style="stroke-width:2" d="M290 56l-8 13h7l-6 13"/><path class="m-l" d="M250 72v12M241 84h18M244.5 88.5h11M247.5 93h5"/>' +
+    '<text class="m-t m-big m-ty" x="160" y="126">k = ?</text><text class="m-t" x="160" y="146">one phase to earth</text>';
+}
+var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq, vlf: artVlf, earth: artEarth, grade: artGrade, ohm: artOhm, zone: artZone, pct: artPct, cool: artCool, tests: artTests, efk: artEfk };
 function motifArt(name) { return (ART[name] || artBay)(); }
 
 /* ---------- the home page drawing: the three areas as feeder bays on a 380 kV busbar ---------- */
@@ -1438,7 +1448,7 @@ var RENDER = {
   curve: function (data, b, ctx, page) { return bCurve(data, b, ctx, page); }, clock: function (data, b, ctx, page) { return bClock(data, b, ctx, page); },
   charge: function (data, b, ctx, page) { return bCharge(data, b, ctx, page); }, pd: function (data, b, ctx, page) { return bPd(data, b, ctx, page); },
   plate: function (data, b, ctx, page) { return bPlate(data, b, ctx, page); }, sheath: function (data, b, ctx, page) { return bSheath(data, b, ctx, page); },
-  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); }, vlf: function (data, b, ctx, page) { return bVlf(data, b, ctx, page); }, earth: function (data, b, ctx, page) { return bEarth(data, b, ctx, page); }, grade: function (data, b, ctx, page) { return bGrade(data, b, ctx, page); }, ohm: function (data, b, ctx, page) { return bOhm(data, b, ctx, page); }, zone: function (data, b, ctx, page) { return bZone(data, b, ctx, page); }, pct: function (data, b, ctx, page) { return bPct(data, b, ctx, page); }, cool: function (data, b, ctx, page) { return bCool(data, b, ctx, page); }, tests: function (data, b, ctx, page) { return bTests(data, b, ctx, page); },
+  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); }, vlf: function (data, b, ctx, page) { return bVlf(data, b, ctx, page); }, earth: function (data, b, ctx, page) { return bEarth(data, b, ctx, page); }, grade: function (data, b, ctx, page) { return bGrade(data, b, ctx, page); }, ohm: function (data, b, ctx, page) { return bOhm(data, b, ctx, page); }, zone: function (data, b, ctx, page) { return bZone(data, b, ctx, page); }, pct: function (data, b, ctx, page) { return bPct(data, b, ctx, page); }, cool: function (data, b, ctx, page) { return bCool(data, b, ctx, page); }, tests: function (data, b, ctx, page) { return bTests(data, b, ctx, page); }, efk: function (data, b, ctx, page) { return bEfk(data, b, ctx, page); },
   tools: function (data, b, ctx, page) { return bTools(data, b, ctx, page); }
 };
 /* The bar the owner sees on each section in edit mode. */
@@ -3396,6 +3406,315 @@ BENCH_TEXT.earth = {
     '16.4, the design procedure. Step 7: if the ground potential rise is below the tolerable touch voltage, no further analysis is necessary. Steps 8 and 9: the mesh voltage is calculated and compared with the tolerable touch voltage. Step 10: touch and step voltages both below their limits. Step 11: revise the design, for example with smaller conductor spacings or additional ground rods. Step 12: details and transferred potentials.',
     'The start values are the guide\'s own example (Annex B, informative): 0.5 s, soil 400 Ω·m, wet crushed rock 2500 Ω·m at 0.102 m, 70 kg, giving a tolerable touch voltage of 838.2 V and a tolerable step voltage of 2686.6 V. First grid: 1908 A × 2.78 Ω = 5304 V and a mesh voltage of 1002.1 V, too high. With twenty 7.5 m ground rods: 2.75 Ω, 5247 V, mesh voltage 747.4 V and step voltage 548.9 V, both below their limits. The printed limits use Cs rounded to 0.74 (Eq. 27 gives 0.743), so the bench rounds Cs to two decimals as well.',
     'Arithmetic and illustrations, not printed in the guide: the bare-soil comparison (355.3 V and 754.9 V for the example), the two circuit bars and the lines of IB against time. Not here: the mesh and step voltage of a grid (the equations of 16.5), the decrement and split factors, conductor sizing, soil models, GIS, IEC 61936-1 and EN 50522. This is not a design procedure: a design works from the full text of the guide.'
+  ]
+};
+
+/* ---------- the bench for episode 34: the earth fault factor, or what the two healthy phases do when one phase touches earth ----------
+   Read on 26 December 2026 (the fact-check table of the project doc day-34-earth-fault-factor.md):
+   IEC 60071-1:2019 (edition 9.0), in the IEC's own sample, which runs to 3.34: 3.9 (highest voltage of a system Us), 3.11 to 3.14 (the four
+   treatments of the neutral), 3.15 (earth fault factor), 3.17.1 (temporary overvoltage).
+   IEC 60071-2:2023 (edition 5.0), in the full text in one copy: 5.3.2.2 (what an earth fault does to the two other phases, and for how long),
+   5.3.2.6.2 (a factor below 1), 5.3.2.8 (surge arresters), 9.1.2 (overhead lines, 1,3), 9.2.2 and 9.3.2 (cables, GIL and GIB, 1,4), Annex A
+   (k from Z1 and Z0 with the fault resistance, for the location of the fault; curves, no formula and no value), Annex G (G.2: 245 kV, k = 1,5,
+   212 kV; G.4: 24 kV).
+   IEC 61869-1:2007, 3.2.7 (effectively earthed neutral: k does not exceed 1,4; approximately X0/X1 < 3 and R0/X1 < 1): AN EDITION REPLACED
+   IN 2023. It is shown as replaced wherever it appears.
+   COMPUTED, and said so on the page: every factor. The circuit of a fault of one phase to earth is solved with symmetrical components, the
+   negative sequence impedance taken equal to Z1. With E the voltage to earth before the fault and a a turn of 120 degrees:
+     m = (Z0 - Z1) / (Z0 + 2 Z1 + 3 Rf);  L2 = (a^2 - m) E;  L3 = (a - m) E;  L1 = 3 Rf / (Z0 + 2 Z1 + 3 Rf) E;  k = max(|L2|, |L3|) / |E|.
+   The episode's figures come out of it: 1.00 for Z0 = Z1, 1.25 at X0/X1 = 3, 1.52 at 10, 0.92 at 0.5, 1.73 with no path to earth, 1.76 at -100,
+   1.88 at -20, 1.35 (the phase that leads) and 1.19 (the phase that lags) for X0/X1 = 3 with R0/X1 = 1, and 1.50 at X0/X1 = 0 with R0/X1 = 1.
+   Choices of the bench, said on the page: one fault of one phase to earth, at the location of the fault; the fault resistance is the one the
+   visitor sets (no search for the resistance that gives the highest factor, as Figures A.2 to A.5 are drawn); the slider for X0/X1 runs from 0
+   through "no path to earth" to the negative side and stops at -20; the list of system voltages was not read in a standard.
+   Not on the bench: faults of two phases to earth, the curves of Figures A.2 to A.5, IEC 60099-5, the IEEE terms. */
+
+/* the stops of the slider for X0/X1: from a solid connection, through no path at all (Infinity), to a capacitive zero sequence */
+var EFK_X = [0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 5, 7, 10, 20, 50, 100, Infinity, -100, -50, -20];
+/* highest voltages of a system in kV for the slider of part 3: values in common use; the list was not read in a standard for this bench */
+var EFK_U = [3.6, 7.2, 12, 17.5, 24, 36, 52, 72.5, 123, 145, 170, 245, 300, 362, 420, 550, 800];
+BENCH_NUM.ex = [0, EFK_X.length - 1, 1, 6];
+BENCH_NUM.eo = [0, 5, 0.25, 0];
+BENCH_PICK.ei = ['0', '0.5', '1', '2']; BENCH_START.ei = '0';
+BENCH_NUM.ef = [0, 5, 0.25, 0];
+BENCH_NUM.eu = [0, EFK_U.length - 1, 1, 11];
+BENCH_PICK.es = ['own', 'calc']; BENCH_START.es = 'own';
+BENCH_NUM.ek = [0.8, 2, 0.05, 1.5];
+BENCH_PICK.et = ['earthed', 'resonant', 'hours']; BENCH_START.et = 'earthed';
+TOOL_KEYS.efk = ['ex', 'eo', 'ei', 'ef', 'eu', 'es', 'ek', 'et'];
+var EFK_H = Math.sqrt(3) / 2, EFK_MEMO = { key: '', ks: null };
+/* the three phases to earth during a fault of L1 to earth, in units of the voltage to earth before the fault.
+   x0, r0, r1, rf: X0, R0, R1 and Rf in units of X1; x0 = Infinity: no path from the neutral to earth at all */
+function efkAt(x0, r0, r1, rf) {
+  var mr = 1, mi = 0, ar = 0, ai = 0, nr, ni, dr, di, den;
+  if (isFinite(x0)) {
+    nr = r0 - r1; ni = x0 - 1; dr = r0 + 2 * r1 + 3 * rf; di = x0 + 2; den = dr * dr + di * di;
+    mr = (nr * dr + ni * di) / den; mi = (ni * dr - nr * di) / den;
+    ar = 3 * rf * dr / den; ai = -3 * rf * di / den;
+  }
+  var o = { mr: mr, mi: mi, ar: ar, ai: ai, br: -0.5 - mr, bi: -EFK_H - mi, cr: -0.5 - mr, ci: EFK_H - mi };
+  o.a = Math.sqrt(o.ar * o.ar + o.ai * o.ai); o.b = Math.sqrt(o.br * o.br + o.bi * o.bi); o.c = Math.sqrt(o.cr * o.cr + o.ci * o.ci);
+  o.k = Math.max(o.b, o.c);
+  return o;
+}
+/* where, for X0/X1 from 0 to 100, the computed factor is not above a figure: the longest unbroken stretch, with its ends rounded inwards */
+function efkRun(ks, th) {
+  var best = null, i, s = -1;
+  for (i = 0; i <= ks.length; i++) {
+    if (i < ks.length && ks[i] <= th + 1e-9) { if (s < 0) s = i; }
+    else if (s >= 0) { if (!best || i - 1 - s > best[1] - best[0]) best = [s, i - 1]; s = -1; }
+  }
+  if (!best) return null;
+  var lo = best[0] / 100, hi = best[1] / 100, a = Math.ceil(lo * 10 - 1e-6) / 10, z = Math.floor(hi * 10 + 1e-6) / 10;
+  return { lo: lo, hi: hi, a: a, z: z, fine: z < a, whole: best[0] === 0 && best[1] === ks.length - 1, toEnd: best[1] === ks.length - 1 };
+}
+function efkCalc(b) {
+  var xi = Math.max(0, Math.min(EFK_X.length - 1, Math.round(Number(b.ex) || 0))), x0 = EFK_X[xi];
+  var r0 = Number(b.eo) || 0, r1 = Number(b.ei) || 0, rf = Number(b.ef) || 0, P = efkAt(x0, r0, r1, rf), ks = EFK_MEMO.ks, key = r0 + '|' + r1 + '|' + rf, i;
+  /* the factor at every X0/X1 from 0 to 100 in steps of 0.01, kept until a resistance changes */
+  if (EFK_MEMO.key !== key) { ks = []; for (i = 0; i <= 10000; i++) ks.push(efkAt(i / 100, r0, r1, rf).k); EFK_MEMO = { key: key, ks: ks }; }
+  var ui = Math.max(0, Math.min(EFK_U.length - 1, Math.round(Number(b.eu) || 0))), Us = EFK_U[ui], base = Us / Math.sqrt(3);
+  var own = String(b.es) !== 'calc', kOwn = Number(b.ek) || 0, kUse = own ? kOwn : P.k;
+  var t = BENCH_PICK.et.indexOf(String(b.et)) < 0 ? BENCH_START.et : String(b.et);
+  return {
+    xi: xi, x0: x0, none: !isFinite(x0), neg: isFinite(x0) && x0 < 0, r0: r0, r1: r1, rf: rf, P: P, k: P.k,
+    run13: efkRun(ks, 1.3), run14: efkRun(ks, 1.4),
+    in07: isFinite(x0) && x0 >= 0 && x0 < 3 && r0 < 1, le14: P.k <= 1.4 + 1e-9,
+    Us: Us, base: base, own: own, kOwn: kOwn, kUse: kUse, tov: kUse * base, share: kUse / Math.sqrt(3) * 100, t: t,
+    le13u: kUse <= 1.3 + 1e-9, le14u: kUse <= 1.4 + 1e-9, ge14u: kUse >= 1.4 - 1e-9
+  };
+}
+function efkSign(x, d) { return (x < 0 ? '−' : '') + Math.abs(x).toFixed(d); }
+function efkXName(x0) { return isFinite(x0) ? (x0 < 0 ? '−' + (-x0) : String(x0)) : 'no path to earth'; }
+function efkKv(x) { return x >= 10 ? x.toFixed(1) : x.toFixed(2); }
+function efkCx(re, im) { return Math.abs(im) < 0.005 ? efkSign(re, 2) : efkSign(re, 2) + (im < 0 ? ' − j ' : ' + j ') + Math.abs(im).toFixed(2); }
+BENCH_SHOW.ex = function (b) { return efkXName(efkCalc(b).x0); };
+BENCH_SHOW.eo = function (b) { return tidy(b.eo); };
+BENCH_SHOW.ef = function (b) { return tidy(b.ef); };
+BENCH_SHOW.eu = function (b) { return tidy(efkCalc(b).Us) + ' kV'; };
+BENCH_SHOW.ek = function (b) { return num(b.ek, 2); };
+
+/* part 1: the three phasors to earth, before the fault and during it. Computed; a sketch, not a figure of the standard */
+function efkPhasors(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 316 : 320, oy = H / 2, P = C.P;
+  /* the drawing is as large as the longest phasor allows: the dashed circle, the voltage before the fault, shows the scale */
+  var lx = Math.max(0.55, -P.br, -P.cr, -P.ar), rx = Math.max(1, P.ar), yx = Math.max(0.9, Math.abs(P.bi), Math.abs(P.ci), Math.abs(P.ai));
+  var R = Math.min(nar ? 128 : 120, (W - 78) / (lx + rx), (H / 2 - 30) / yx), ox = 20 + (W - 64 - (lx + rx) * R) / 2 + lx * R;
+  function X(v) { return ox + v * R; }
+  function Y(v) { return oy - v * R; }
+  function ray(cls, x, y) { return '<path class="' + cls + '" d="M' + f1(ox) + ' ' + f1(oy) + 'L' + f1(X(x)) + ' ' + f1(Y(y)) + '"/>'; }
+  function tip(cls, x, y) {
+    var len = Math.sqrt(x * x + y * y), ux, uy, px, py, tx = X(x), ty = Y(y);
+    if (len < 0.08) return '';
+    ux = x / len; uy = -y / len; px = -uy; py = ux;
+    return '<path class="' + cls + '" d="M' + f1(tx) + ' ' + f1(ty) + 'L' + f1(tx - 11 * ux + 5 * px) + ' ' + f1(ty - 11 * uy + 5 * py) + 'L' + f1(tx - 11 * ux - 5 * px) + ' ' + f1(ty - 11 * uy - 5 * py) + 'Z"/>';
+  }
+  function lab(t, x, y, up, on) {
+    return '<text class="oh-t' + (on ? ' on' : '') + '" x="' + f1(Math.max(34, Math.min(W - 34, X(x)))) + '" y="' + f1(Y(y) + (up ? -9 : 19)) + '" text-anchor="middle">' + t + '</text>';
+  }
+  var out = '<svg class="bc cp pz' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The three phases to earth as phasors. Before the fault they are equal and 120 degrees apart. During a fault of L1 to earth, computed: L2 at ' +
+    num(P.b, 2) + ' and L3 at ' + num(P.c, 2) + ' times the voltage before the fault, L1 at ' + num(P.a, 2) + '.">';
+  out += '<circle class="zn-proj" cx="' + f1(ox) + '" cy="' + f1(oy) + '" r="' + f1(R) + '"/>';
+  out += ray('bc-other', 1, 0) + ray('bc-other', -0.5, -EFK_H) + ray('bc-other', -0.5, EFK_H);
+  /* the move of the two healthy phasors, from where they stood to where they stand */
+  out += '<path class="zn-proj" d="M' + f1(X(-0.5)) + ' ' + f1(Y(-EFK_H)) + 'L' + f1(X(P.br)) + ' ' + f1(Y(P.bi)) + 'M' + f1(X(-0.5)) + ' ' + f1(Y(EFK_H)) + 'L' + f1(X(P.cr)) + ' ' + f1(Y(P.ci)) + '"/>';
+  out += ray('bc-sel', P.br, P.bi) + tip('ef-tip', P.br, P.bi) + ray('bc-sel', P.cr, P.ci) + tip('ef-tip', P.cr, P.ci);
+  if (P.a >= 0.005) out += ray('oh-lim', P.ar, P.ai);
+  out += '<circle class="bc-dot" cx="' + f1(ox) + '" cy="' + f1(oy) + '" r="5"/>';
+  out += lab('L3 ' + num(P.c, 2), P.cr, P.ci, true, P.c >= P.b - 0.005) + lab('L2 ' + num(P.b, 2), P.br, P.bi, false, P.b >= P.c - 0.005);
+  /* L1 during the fault always lies on the right-hand side, where the two healthy phasors never go: its value is written beside its tip */
+  out += '<text class="bc-ax" x="' + f1(X(1) + 6) + '" y="' + f1(oy + 4) + '">L1</text><text class="bc-ax dim" x="' + f1(ox + 12) + '" y="' + f1(P.ai < -0.02 ? oy - 9 : oy + 20) + '">' + (P.a >= 0.005 ? 'earth' : 'earth · L1') + '</text>';
+  if (P.a >= 0.005) out += '<text class="oh-t ef-l1" x="' + f1(X(P.ar) + 9) + '" y="' + f1(Y(P.ai) + (P.ai < 0 ? 15 : -6)) + '">L1 ' + num(P.a, 2) + '</text>';
+  out += '<text class="bc-ax dim" x="' + f1(X(0.71) + 4) + '" y="' + f1(Y(0.71) - 4) + '">1.00</text>';
+  return out + '</svg>';
+}
+function efkOutA(b) {
+  var C = efkCalc(b), P = C.P, same = Math.abs(P.b - P.c) < 0.005;
+  var which = C.none ? 'both healthy phases at the phase-to-phase voltage: √3' : same ? 'the two healthy phases alike' : P.c > P.b ? 'the higher of the two: L3, the phase that leads' : 'the higher of the two: L2, the phase that lags';
+  var z0 = C.none ? 'no path' : tidy(C.r0) + (C.x0 < 0 ? ' − j ' : ' + j ') + tidy(Math.abs(C.x0));
+  var out = '<div class="bench-read">' + bigRead('Earth fault factor at the fault, computed', num(P.k, 2), '', which) +
+    '<div class="read-side"><span class="read-l">L2, the phase that lags</span><span class="read-t">' + num(P.b, 2) + ' <small>times its voltage to earth before the fault</small></span>' +
+    '<span class="read-l gap">L3, the phase that leads</span><span class="read-t">' + num(P.c, 2) + ' <small>times its voltage to earth before the fault</small></span>' +
+    '<span class="read-l gap">L1, the phase at fault</span><span class="read-t">' + num(P.a, 2) + ' <small>' + (P.a < 0.005 ? 'at earth: no voltage across the fault' : 'the voltage across the fault resistance') + '</small></span></div></div>';
+  out += '<div class="bench-chart">' + efkPhasors(C) + '</div>' + chartKey([['key-sel', 'L2 and L3 to earth, during the fault'], ['key-other', 'The three phases to earth, before the fault'], ['key-lim', 'L1 to earth, during the fault']]);
+  if (C.none) out += '<p class="chart-note">No path at all from the neutral to earth: the triangle of the three voltages stays as it was, earth moves to the faulted phase, and the healthy phases stand at the phase-to-phase voltage. This is a limit; the resistances do not change it.</p>';
+  if (C.neg) out += '<p class="chart-note">A negative X0/X1 is a capacitive zero sequence: an isolated system tied to earth only by the capacitance of its lines (an illustration). Without resistance the computed factor then lies above √3: 1.76 at −100 and 1.88 at −20. Annex A calls low negative values not suitable for practical application, because of resonant conditions, so the slider stops at −20.</p>';
+  if (P.k < 1 - 1e-9) out += '<p class="chart-note">A factor below 1 is not an error: IEC 60071-2:2023 itself speaks of an earth fault factor below 1 (5.3.2.6.2).</p>';
+  out += '<div class="tbl kv wrap"><table><caption>The calculation, in units of ' + sy('X1') + ' and of the voltage before the fault</caption><tbody>' + kvRows([
+    ['Positive sequence, Z1 ÷ X1', tidy(C.r1) + ' + j 1'],
+    ['Zero sequence, Z0 ÷ X1', z0],
+    ['Fault resistance, Rf ÷ X1', tidy(C.rf)],
+    ['The move of the two healthy phasors, m = (Z0 − Z1) ÷ (Z0 + 2 Z1 + 3 Rf)', efkCx(P.mr, P.mi)],
+    ['L2 to earth, | a² − m |', num(P.b, 2)],
+    ['L3 to earth, | a − m |', num(P.c, 2)],
+    ['Earth fault factor: the higher of the two', num(P.k, 2)]
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the standards:</b> the earth fault factor is, at a given location and for a given system configuration, the ratio of the highest r.m.s. phase-to-earth power-frequency voltage on a healthy phase during a fault to earth, to the voltage there without the fault (IEC 60071-1:2019, 3.15). It is calculated from the complex impedances Z1 and Z0 of the positive and zero sequence systems, taking the fault resistance into account, for the location of the fault (IEC 60071-2:2023, Annex A). Annex A prints curves, and no formula and no value. ' +
+    '<b>Computed, not printed in the standard:</b> every figure here, by circuit theory for a fault of one phase to earth, with the negative sequence impedance taken equal to Z1. The letter a is a turn of 120°. The fault resistance is the one you set: the bench does not look for the resistance that gives the highest factor.</p>';
+  return out;
+}
+
+/* part 2: the computed factor along X0/X1 for the resistances of part 1. To scale from 0 to 10, then by steps through no path to earth to the negative side */
+function efkCurve(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 264 : 284, L = nar ? 38 : 50, R = nar ? 38 : 44, T = 16, B = 46, pw = W - L - R, ph = H - T - B;
+  var lin = 0.5, xl = L + pw * lin, far = [20, 50, 100, Infinity, -100, -50, -20], step = pw * (1 - lin) / far.length, y0 = 0.8, y1 = 2.1, i, x, p, hi = '', lo = '', differ = false, k;
+  function X(v) { return isFinite(v) && v >= 0 && v <= 10 ? L + v / 10 * pw * lin : xl + (far.indexOf(v) + 1) * step; }
+  function Y(v) { return T + (y1 - Math.min(y1, Math.max(y0, v))) / (y1 - y0) * ph; }
+  /* the lower of the two healthy phases can fall below the foot of the chart: its line is cut there, not bent along the foot */
+  var was = null, low, sx, cut, hiP = [], loP = [];
+  function add(v) {
+    p = efkAt(v, C.r0, C.r1, C.rf); low = Math.min(p.b, p.c); sx = X(v);
+    hiP.push([sx, Y(p.k)]); loP.push([sx, low >= y0 ? Y(low) : null]);
+    hi += (hi ? 'L' : 'M') + f1(sx) + ' ' + f1(Y(p.k));
+    if (was && (was[1] >= y0) !== (low >= y0)) { cut = was[0] + (sx - was[0]) * (y0 - was[1]) / (low - was[1]); lo += (was[1] >= y0 ? 'L' : 'M') + f1(cut) + ' ' + f1(Y(y0)); }
+    if (low >= y0) lo += (was && was[1] >= y0 ? 'L' : (was ? 'L' : 'M')) + f1(sx) + ' ' + f1(Y(low));
+    was = [sx, low];
+    if (Math.abs(p.b - p.c) > 0.005) differ = true;
+  }
+  for (i = 0; i <= 100; i++) add(i / 10);
+  for (i = 0; i < far.length; i++) add(far[i]);
+  var out = '<svg class="bc cp pz' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The computed earth fault factor against X0 over X1, for the resistances of part 1: to scale from 0 to 10, then by steps through 20, 50, 100, no path to earth, minus 100, minus 50 and minus 20. Lines mark 1.3, 1.4 and the square root of three. Your point: ' +
+    (C.none ? 'no path to earth' : 'X0 over X1 = ' + efkXName(C.x0)) + ', factor ' + num(C.k, 2) + '.">';
+  for (k = 0.8; k < 2.05; k += 0.2) out += '<path class="bc-grid' + (Math.abs(k - 1) < 1e-6 ? ' strong' : ' minor') + '" d="M' + L + ' ' + f1(Y(k)) + 'H' + (L + pw) + '"/><text class="bc-ax" x="' + (L - 6) + '" y="' + f1(Y(k) + 4) + '" text-anchor="end">' + k.toFixed(1) + '</text>';
+  for (x = 0; x <= 10; x += (nar ? 5 : 2)) out += '<text class="bc-ax" x="' + f1(X(x)) + '" y="' + (T + ph + 16) + '" text-anchor="middle">' + x + '</text>';
+  for (i = 0; i < far.length; i++) {
+    out += '<path class="bc-grid minor" d="M' + f1(X(far[i])) + ' ' + T + 'V' + (T + ph) + '"/>';
+    if ((i === 0 && !nar) || i === 2 || i === 3 || i === 4 || i === 6) out += '<text class="bc-ax" x="' + f1(X(far[i])) + '" y="' + (T + ph + 16) + '" text-anchor="' + (i === far.length - 1 ? 'end' : 'middle') + '">' + (isFinite(far[i]) ? efkXName(far[i]) : '∞') + '</text>';
+  }
+  out += '<path class="bc-grid strong" d="M' + f1(xl) + ' ' + T + 'V' + (T + ph + 6) + '"/>';
+  out += '<path class="tc-thr" d="M' + L + ' ' + f1(Y(1.3)) + 'H' + (L + pw) + 'M' + L + ' ' + f1(Y(1.4)) + 'H' + (L + pw) + '"/><path class="zn-proj" d="M' + L + ' ' + f1(Y(Math.sqrt(3))) + 'H' + (L + pw) + '"/>';
+  /* the three lines are named in the right-hand margin, where no curve can run */
+  out += '<text class="bc-ax ef-fix" x="' + (L + pw + 10) + '" y="' + f1(Y(1.3) + 4.5) + '">1.3</text><text class="bc-ax ef-fix" x="' + (L + pw + 10) + '" y="' + f1(Y(1.4) + 4.5) + '">1.4</text><text class="bc-ax dim" x="' + (L + pw + 10) + '" y="' + f1(Y(Math.sqrt(3)) + 4.5) + '">√3</text>';
+  if (differ) out += '<path class="bc-other" d="' + lo + '"/>';
+  out += '<path class="bc-sel" d="' + hi + '"/><rect class="bc-frame" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '"/>';
+  x = X(C.x0);
+  out += '<path class="zn-proj" d="M' + f1(x) + ' ' + f1(Y(C.k)) + 'V' + (T + ph) + '"/><circle class="bc-dot" cx="' + f1(x) + '" cy="' + f1(Y(C.k)) + '" r="6.5"/>';
+  /* the value is written where neither curve runs: above the point, or beside it, or below it; where no place is free, above it, on a plate of its own */
+  function yAt(P, at) {
+    var j;
+    for (j = 1; j < P.length; j++) if (at <= P[j][0] + 1e-9) return P[j - 1][1] === null || P[j][1] === null ? null : P[j - 1][1] + (P[j][1] - P[j - 1][1]) * (at - P[j - 1][0]) / Math.max(1e-9, P[j][0] - P[j - 1][0]);
+    return null;
+  }
+  function free(a, z, top, bot) {
+    var at, y;
+    if (a < L + 2 || z > L + pw - 2 || top < T + 2 || bot > T + ph - 1) return false;
+    for (at = a; at <= z; at += 2) {
+      y = yAt(hiP, at); if (y !== null && y > top - 4 && y < bot + 4) return false;
+      y = differ ? yAt(loP, at) : null; if (y !== null && y > top - 3 && y < bot + 3) return false;
+    }
+    return true;
+  }
+  var py = Y(C.k), tw = nar ? 32 : 36, spots = [['middle', x, py - 12], ['end', x - 3, py - 9], ['start', x + 3, py - 9], ['start', x + 12, py + 4], ['end', x - 12, py + 4], ['start', x + 11, py + 19], ['end', x - 11, py + 19]], spot = null, bx;
+  for (i = 0; i < spots.length && !spot; i++) {
+    bx = spots[i][0] === 'middle' ? spots[i][1] - tw / 2 : spots[i][0] === 'end' ? spots[i][1] - tw : spots[i][1];
+    if (free(bx, bx + tw, spots[i][2] - 11, spots[i][2] + 2)) spot = spots[i];
+  }
+  if (!spot) spot = ['middle', Math.max(L + 22, Math.min(L + pw - 22, x)), Math.max(T + 14, py - 12)];
+  out += '<text class="oh-t on ef-v" x="' + f1(spot[1]) + '" y="' + f1(spot[2]) + '" text-anchor="' + spot[0] + '">' + num(C.k, 2) + '</text>';
+  out += '<text class="bc-ax dim" x="' + f1(L + pw * lin / 2) + '" y="' + (H - 8) + '" text-anchor="middle">X0/X1, to scale</text><text class="bc-ax dim" x="' + f1(xl + pw * (1 - lin) / 2) + '" y="' + (H - 8) + '" text-anchor="middle">by steps</text>';
+  return out + '</svg>';
+}
+function efkRunText(r) {
+  if (!r) return ['Nowhere', 'the factor is above it for every X0/X1 from 0 to 100'];
+  if (r.whole) return ['0 to 100', 'and further: the whole stretch that was computed'];
+  return [(r.fine ? num(r.lo, 2) + ' to ' + num(r.hi, 2) : tidy(r.a) + ' to ' + (r.toEnd ? '100' : tidy(r.z))), r.toEnd ? 'and further' : 'on the positive side'];
+}
+function efkOutB(b) {
+  var C = efkCalc(b), a = efkRunText(C.run13), z = efkRunText(C.run14);
+  var where = C.none ? 'with no path to earth' : 'at X0/X1 = ' + efkXName(C.x0);
+  var out = '<div class="bench-read">' + bigRead('Not above 1.3 for X0/X1 from', a[0], '', a[1] + ' · computed, for the resistances of part 1').replace('class="read-v"', 'class="read-v ts-w"') +
+    '<div class="read-side"><span class="read-l">Not above 1.4 for X0/X1 from</span><span class="read-t">' + z[0] + ' <small>' + z[1] + '</small></span>' +
+    '<span class="read-l gap">Your point, ' + where + '</span><span class="read-t">' + num(C.k, 2) + ' <small>' + (C.k <= 1.3 + 1e-9 ? 'not above 1.3' : C.k <= 1.4 + 1e-9 ? 'above 1.3, not above 1.4' : 'above 1.4') + '</small></span>' +
+    '<span class="read-l gap">With no path to earth</span><span class="read-t">1.73 <small>√3, where the curve goes as X0/X1 grows; at X0/X1 = −20 the factor is ' + num(efkAt(-20, C.r0, C.r1, C.rf).k, 2) + '</small></span></div></div>';
+  out += '<div class="bench-chart">' + efkCurve(C) + '</div>' + chartKey([['key-sel', 'The computed factor: the higher of the two healthy phases'], ['key-other', 'The other healthy phase, where the two differ'], ['key-fix', '1.3 and 1.4, the figures of 9.1.2, 9.2.2 and 9.3.2'], ['key-ring', 'Your point']]);
+  out += '<p class="chart-note">Annex A, on its own Figure A.1, which is drawn for R1/X1 = Rf = 0: high values of X0/X1, positive and/or negative, are those of resonant earthed or isolated neutral systems; low positive values, those of earthed neutral systems; low negative values are not suitable for practical application, because of resonant conditions. The curve here is computed. It is not copied from that figure.</p>';
+  out += '<div class="tbl kv wrap"><table><caption>A replaced definition, shown as replaced</caption><tbody>' + kvRows([
+    ['IEC 61869-1:2007, 3.2.7: an effectively earthed neutral, where the earth fault factor does not exceed 1.4. Your point', C.le14 ? 'not above 1.4' : 'above 1.4'],
+    ['Its note: approximately when X0/X1 is less than 3 and R0/X1 is less than one. Your point, read for X0/X1 from 0', C.in07 ? 'inside both' : 'outside'],
+    ['That edition was replaced by IEC 61869-1:2023. The current glossary, IEC 61869-99:2022, carries no such note', 'replaced']
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>Computed:</b> the curve, and the stretches of X0/X1 over which it stays at or below 1.3 and 1.4; their ends are rounded inwards to one decimal. They hold for the resistances of part 1, for a fault of one phase to earth and at the location of the fault. <b>From the standard:</b> 1.3 and 1.4 are the figures that IEC 60071-2:2023 uses for overhead lines (9.1.2) and for cables, GIL and GIB (9.2.2, 9.3.2); part 3 gives the sentences. ' +
+    '<b>Why “approximately”:</b> the note does not say that every point of its region stays at 1.4 or below. At X0/X1 = 0 with R0/X1 = 1, on the edge of that region, the calculation finds 1.50.</p>';
+  return out;
+}
+
+/* part 3: the voltage to earth of a healthy phase before and during the fault, beside the voltage between two phases */
+function efkBars(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, x0 = nar ? 12 : 20, pw = W - 2 * x0, rh = 46, top = Math.max(C.Us, C.tov) * 1.02, i, r, y;
+  var rows = [['To earth, before the fault', efkKv(C.base) + ' kV', C.base, 'ts-bar', false], ['A healthy phase to earth, during the fault', efkKv(C.tov) + ' kV', C.tov, 'pz-part', true], ['Between two phases, ' + (nar ? 'Us' : 'the highest voltage of the system'), tidy(C.Us) + ' kV', C.Us, 'pz-full', false]];
+  if (nar) { rows[0][0] = 'To earth, before'; rows[1][0] = 'Healthy phase, during'; }
+  var H = 8 + rows.length * rh;
+  var out = '<svg class="bc cp pz' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Three voltages as bars. A phase to earth before the fault: ' + efkKv(C.base) + ' kilovolts. A healthy phase to earth during the fault: ' + efkKv(C.tov) +
+    ' kilovolts. Between two phases: ' + tidy(C.Us) + ' kilovolts.">';
+  for (i = 0; i < rows.length; i++) {
+    r = rows[i]; y = 4 + i * rh;
+    out += '<text class="oh-t ' + (r[4] ? 'on' : 'dim') + '" x="' + x0 + '" y="' + (y + 13) + '">' + r[0] + '</text><text class="oh-t ' + (r[4] ? 'on' : 'dim') + '" x="' + (x0 + pw) + '" y="' + (y + 13) + '" text-anchor="end">' + r[1] + '</text>';
+    out += '<rect class="' + r[3] + '" x="' + x0 + '" y="' + (y + 20) + '" width="' + f1(Math.max(2, r[2] / top * pw)) + '" height="16" rx="2"/>';
+  }
+  return out + '</svg>';
+}
+function efkOutC(b) {
+  var C = efkCalc(b), kT = num(C.kUse, 2);
+  var dur = C.t === 'hours' ? ['Several hours', 'without earth-fault clearing; the overvoltage may then have to be defined as the continuous power-frequency voltage (5.3.2.2)'] :
+    C.t === 'resonant' ? ['Generally less than 10 s', 'in resonant earthed systems with fault clearing (5.3.2.2)'] : ['Generally less than 1 s', 'in earthed neutral systems (5.3.2.2)'];
+  var out = '<div class="bench-read">' + bigRead('A healthy phase to earth, during the fault', efkKv(C.tov), 'kV', kT + ' × ' + tidy(C.Us) + ' kV ÷ √3 · arithmetic') +
+    '<div class="read-side"><span class="read-l">To earth, before the fault</span><span class="read-t">' + efkKv(C.base) + ' kV <small>Us ÷ √3</small></span>' +
+    '<span class="read-l gap">The factor used</span><span class="read-t">' + kT + ' <small>' + (C.own ? 'a factor you entered' : 'the factor computed in part 1') + '</small></span>' +
+    '<span class="read-l gap">For how long: as long as the fault</span><span class="read-t">' + dur[0] + ' <small>' + dur[1] + '</small></span></div></div>';
+  out += '<div class="bench-chart">' + efkBars(C) + '</div>';
+  if (!C.own) out += '<p class="chart-note">The factor of part 1 holds at the location of the fault, for the impedances set there. In extended resonant earthed networks the factor may be higher at other locations than the fault (Annex A).</p>';
+  out += '<div class="tbl kv wrap"><table><caption>The temporary overvoltage, and where the factor is used</caption><tbody>' + kvRows([
+    ['Highest voltage of the system, Us, between phases (3.9)', tidy(C.Us) + ' kV'],
+    ['A phase to earth before the fault: Us ÷ √3', efkKv(C.base) + ' kV'],
+    ['A healthy phase to earth during the fault: k × Us ÷ √3', efkKv(C.tov) + ' kV'],
+    ['The same, as a share of the voltage between two phases', num(C.share, 1) + ' %'],
+    ['Overhead lines, 9.1.2: the sentence on factors of 1.3 and below', C.le13u ? '1.3 or below' : 'above 1.3'],
+    ['Cables, GIL and GIB, 9.2.2 and 9.3.2: 1.4 and below; 1.4 and above', C.le14u && C.ge14u ? 'at 1.4' : C.le14u ? 'below 1.4' : 'above 1.4']
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the standard (IEC 60071-2:2023):</b> an earth fault can raise the voltage to earth of the two other phases; the highest voltage on a sound phase depends on the earth fault factor and on the operating voltage, generally taken as the highest system voltage (5.3.2.2). The overvoltage lasts as long as the fault: generally less than 1 s in earthed neutral systems, generally less than 10 s in resonant earthed systems with fault clearing, several hours without earth-fault clearing. ' +
+    'Annex G takes Us = 245 kV and k = 1.5 for its example (not greater than 1.3 is normally expected at that level) and gives 212 kV phase to earth (G.2). 9.1.2: in directly earthed neutral systems with earth fault factors of 1.3 and below, it is usually sufficient to design the insulators of overhead lines for the highest system voltage phase to earth. 9.2.2 and 9.3.2 write 1.4 for cables and for GIL and GIB: for 1.4 and above, consideration of temporary overvoltages could be required. ' +
+    '5.3.2.8: the rated voltage of a surge arrester is usually selected from the envelope of the expected temporary overvoltages; episode #24 reads the two voltages of an arrester. <b>Arithmetic:</b> the two voltages and the share. <b>Not said here:</b> that any value is acceptable for a system. The rows show on which side of 1.3 and 1.4 the factor lies, and nothing more.</p>';
+  return out;
+}
+function bEfk(data, b, ctx, page) {
+  var s = ctx.bench || benchDefaults();
+  function part(n, title, small, controls, id, out) {
+    return '<div class="tool-part"><h3><b>' + n + '</b>' + title + (small ? ' <small>' + small + '</small>' : '') + '</h3><div class="tool-grid"><form class="controls" autocomplete="off">' + controls +
+      '</form><div class="tool-out" id="' + id + '" aria-live="polite">' + out + '</div></div></div>';
+  }
+  return '<section class="sec tight"><div class="wrap">' + toolCrumbs(data, b, page) + '<div class="tool" id="tool-efk">' + toolHead(data, b, ctx, 'IEC 60071', page) +
+    part(1, 'One phase touches earth: the other two', 'IEC 60071-1:2019, 3.15 · IEC 60071-2:2023, Annex A · computed',
+      benchSlider(s, 'ex', 'Zero sequence reactance, ' + sy('X0 ÷ X1')) + benchSlider(s, 'eo', 'Zero sequence resistance, ' + sy('R0 ÷ X1')) +
+      '<div><span class="ctl-l">Positive sequence resistance, ' + sy('R1 ÷ X1') + '</span>' + benchPick(s, 'ei', [['0', '0'], ['0.5', '0.5'], ['1', '1'], ['2', '2']], 'n4') + '</div>' +
+      benchSlider(s, 'ef', 'Fault resistance, ' + sy('Rf ÷ X1')), 'efk-out-a', efkOutA(s)) +
+    part(2, 'The factor along X0/X1', 'computed for the resistances of part 1',
+      '<p class="fine">This part has no setting of its own. It draws the factor of part 1 for every X0/X1, with your point on it.</p>', 'efk-out-b', efkOutB(s)) +
+    part(3, 'The temporary overvoltage', 'IEC 60071-2:2023, 5.3.2.2 · Annex G · arithmetic',
+      benchSlider(s, 'eu', 'Highest voltage of the system, ' + sy('Us')) +
+      '<div><span class="ctl-l">The earth fault factor</span>' + benchPick(s, 'es', [['own', 'One I enter'], ['calc', 'That of part 1']], 'n2 txt') + '</div>' +
+      benchSlider(s, 'ek', 'The factor I enter, ' + sy('k')) +
+      '<div><span class="ctl-l">The neutral, and the clearing of the fault</span>' + benchPick(s, 'et', [['earthed', 'Earthed neutral'], ['resonant', 'Resonant earthed, with fault clearing'], ['hours', 'No earth-fault clearing']], 'n1 txt') + '</div>' +
+      benchReset('efk'), 'efk-out-c', efkOutC(s)) +
+    listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+BENCH_OUTS.efk = [['efk-out-a', efkOutA], ['efk-out-b', efkOutB], ['efk-out-c', efkOutC]];
+
+/* The starting text of the tool. It is content, so the owner can change it. */
+BENCH_TEXT.efk = {
+  eyebrow: 'IEC 60071-1:2019 · IEC 60071-2:2023 · computed values',
+  title: 'One phase touches earth: what do the other two do?',
+  text: 'In one system the two healthy phases do not move; in another they rise to the voltage between phases, and can stay there for hours. The number behind it is the earth fault factor. Set the zero sequence and positive sequence impedances and the fault resistance, and watch the phasors; follow the factor along X0/X1; then turn it into a voltage for your system. The standard defines the factor and prints curves for it: every figure on this bench is computed, and marked so.',
+  notes: [
+    'What was read. IEC 60071-1:2019 (edition 9.0, 8 August 2019; current), in the IEC\'s own sample, which runs to 3.34: the definitions 3.9, 3.11 to 3.15 and 3.17.1. IEC 60071-2:2023 (edition 5.0, 24 May 2023; current), in the full text in one copy: 5.3.2.2, 5.3.2.6.2, 5.3.2.8, 9.1.2, 9.2.2, 9.3.2, Annex A and the examples G.2 and G.4 of Annex G; sentences of Annex A and of 9.1.2 were found again in the editions of 2018 and 1996.',
+    'The definitions (IEC 60071-1:2019). Highest voltage of a system, Us: the highest phase-to-phase operating voltage (r.m.s.) under normal operating conditions, at any time and at any point (3.9). Earth fault factor, k: at a given location, for a given system configuration, the ratio of the highest r.m.s. phase-to-earth power-frequency voltage on a healthy phase during a fault to earth affecting one or more phases at any point, to the voltage there without the fault (3.15). Temporary overvoltage: a power-frequency overvoltage of relatively long duration (3.17.1).',
+    'The neutral (3.11 to 3.14). Isolated neutral system: the neutral point is not intentionally connected to earth, except for high impedance connections for protection or measurement. Solidly earthed neutral system: the neutral point or points are earthed directly. Impedance earthed system: earthed through impedances to limit earth fault currents. Resonant earthed system: earthed through reactances which approximately compensate the capacitive component of a single-phase-to-earth fault current.',
+    'Annex A of IEC 60071-2:2023. The factor is calculated from the complex impedances Z1 and Z0 of the positive and zero sequence systems, taking the fault resistance into account, for the location of the fault. The annex prints curves: Figure A.1 on a base of X0/X1 for R1/X1 = Rf = 0, and Figures A.2 to A.5 as curves of constant k on R0/X1 and X0/X1 for R1 = 0, 0.5 X1, X1 and 2 X1, valid for the fault resistance giving the highest factors. It prints no formula and no value of k. In extended resonant earthed networks the factor may be higher at other locations than the fault.',
+    'Computed, not printed in the standard: every factor on this bench. The circuit of a fault of one phase to earth is solved with symmetrical components, the negative sequence impedance taken equal to Z1: the two healthy phasors move by m = (Z0 − Z1) ÷ (Z0 + 2 Z1 + 3 Rf), and the factor is the larger of | a² − m | and | a − m |, where a is a turn of 120°. The figures of the episode come out of it: 1.00 for Z0 = Z1, 1.25 at X0/X1 = 3, 1.52 at 10, 0.92 at 0.5, 1.73 with no path to earth, 1.76 at −100, 1.88 at −20, and 1.35 with 1.19 for X0/X1 = 3 and R0/X1 = 1.',
+    '√3 is not a maximum. It is the limit with no path from the neutral to earth at all. With a capacitive zero sequence, a negative X0/X1, and no resistance, the computed factor is higher: 1.76 at −100 and 1.88 at −20. Annex A calls low negative values not suitable for practical application, because of resonant conditions; the slider stops at X0/X1 = −20.',
+    'The temporary overvoltage (IEC 60071-2:2023, 5.3.2.2). An earth fault can raise the voltage to earth of the two other phases; the amplitude depends on the neutral earthing and on the fault location; the highest voltage on a sound phase depends on k and on the operating voltage, generally taken as the highest system voltage. Its duration is that of the fault: generally less than 1 s in earthed neutral systems, generally less than 10 s in resonant earthed systems with fault clearing, several hours without earth-fault clearing. Parts of a system with unearthed neutrals in a normally earthed neutral system are an abnormal configuration, dealt with separately.',
+    'Where the factor is used (IEC 60071-2:2023). Overhead lines, 9.1.2: in directly earthed neutral systems with earth fault factors of 1.3 and below, it is usually sufficient to design the insulators for the highest system voltage phase to earth. Cables, 9.2.2, and GIL or GIB, 9.3.2: the figure is 1.4, and for 1.4 and above, consideration of temporary overvoltages could be required. Surge arresters, 5.3.2.8: the rated voltage is usually selected from the envelope of the expected temporary overvoltages. Annex G: Us = 245 kV with k = 1.5, taken for the example, gives 212 kV phase to earth (G.2); Us = 24 kV gives 24 kV phase to earth (G.4).',
+    'A replaced definition, shown as replaced. IEC 61869-1:2007, 3.2.7, called a neutral effectively earthed when the earth fault factor does not exceed 1.4, with the note that this is approximately the case when X0/X1 is less than 3 and R0/X1 is less than one. That edition was replaced in 2023, and the current glossary (IEC 61869-99:2022) carries no such note. Part 2 shows where a point lies against that note, and why it says approximately.',
+    'Choices of the bench, and what is not here. One fault of one phase to earth, at the location of the fault; faults of two phases to earth are not calculated. The fault resistance is the one you set: the bench does not search for the resistance that gives the highest factor, as Figures A.2 to A.5 are drawn. The sliders for X0/X1 and for Us step through values chosen for the bench; the list of voltages was not read in a standard. The start values are X0/X1 = 3 with no resistance, and the example of G.2. Not here: IEC 60099-5 on the choice of an arrester, the IEEE terms, insulation levels. This is not a design or a specification: those are made from the full text of the standards and from the data of the system.'
   ]
 };
 
@@ -7507,7 +7826,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     buildDocument: buildDocument, normalize: normalize, validate: validate, fnv: fnv, parseRoute: parseRoute, renderShell: renderShell,
     parseRef: parseRef, refIndex: refIndex, parseChapters: parseChapters, chaptersText: chaptersText, opTime: opTime, tolMult: tolMult,
-    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, vlfCalc: vlfCalc, vlfAt: vlfAt, earthCalc: earthCalc, gradeCalc: gradeCalc, gradeAt: gradeAt, ohmCalc: ohmCalc, zoneCalc: zoneCalc, pctCalc: pctCalc, coolCalc: coolCalc, testsCalc: testsCalc, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
+    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, vlfCalc: vlfCalc, vlfAt: vlfAt, earthCalc: earthCalc, gradeCalc: gradeCalc, gradeAt: gradeAt, ohmCalc: ohmCalc, zoneCalc: zoneCalc, pctCalc: pctCalc, coolCalc: coolCalc, testsCalc: testsCalc, efkCalc: efkCalc, efkAt: efkAt, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
     toolPages: toolPages, toolEpisode: toolEpisode, toolOfVideo: toolOfVideo, toolHref: toolHref, TOOL_KINDS: TOOL_KINDS, TOOL_EP: TOOL_EP, SHARE_TO: SHARE_TO,
     parseSymbol: parseSymbol, parseTime: parseTime, fmtTime: fmtTime, slugify: slugify, siteStats: siteStats, filterVideos: filterVideos,
     libraryVideos: libraryVideos, newBlock: newBlock, BLOCKS: BLOCKS, fill: fill, hrefOf: hrefOf, accentVars: accentVars,
