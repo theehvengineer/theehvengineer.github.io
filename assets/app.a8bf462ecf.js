@@ -157,12 +157,12 @@ function bayGlyph(cls) {
    Schema 2: the site is a list of pages, each page a list of sections ("blocks").
    Everything a visitor reads lives in this data, so the Studio can change all of it. */
 var AREA_COLORS = { blue: 'var(--blue)', orange: 'var(--orange)', green: 'var(--green)', yellow: 'var(--yellow)', red: 'var(--red)' };
-var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk'];
+var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'rvf'];
 var MOTIF_NAMES = {
   bay: 'Feeder bay (general)', curve: 'Inverse-time curves', clock: 'Clock number', knee: 'Excitation curve',
   spike: 'Voltage spikes', plate: 'CT nameplate', ramp: 'Voltage along a cable', links: 'Link box',
   diff: 'Differential zone', polarity: 'CT polarity', gis: 'GIS enclosure', charge: 'Cable capacitance and shunt reactor',
-  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence', vlf: 'Very low frequency wave', earth: 'Touch and step voltage over a grid', grade: 'Two relay curves and the grading margin', ohm: 'A pole measured with four leads', zone: 'A line on the impedance plane, with the edge of a zone', pct: 'The same percent of three bars', cool: 'Four cooling letters and 60 K', tests: 'Five kinds of test on a cable system', efk: 'Earth fault factor'
+  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence', vlf: 'Very low frequency wave', earth: 'Touch and step voltage over a grid', grade: 'Two relay curves and the grading margin', ohm: 'A pole measured with four leads', zone: 'A line on the impedance plane, with the edge of a zone', pct: 'The same percent of three bars', cool: 'Four cooling letters and 60 K', tests: 'Five kinds of test on a cable system', efk: 'Earth fault factor', rvf: 'A rating plate with a rated voltage factor'
 };
 /* Interface wording. Each can be changed under Studio, Site, Wording. */
 var LABELS = {
@@ -267,6 +267,7 @@ var BLOCKS = {
   vlf: { name: 'Tool: VLF cable test', about: 'The three a.c. tests after installation of an MV cable, the very low frequency wave and the charging current (IEC 60502-2, IEC 60060-3).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   zone: { name: 'Tool: edge of Zone 1', about: 'A distance zone in secondary ohms, its edge as a band for an assumed accuracy, and what a test set injects for a three-phase fault (IEV 448; IEC 60255-121 by its sample).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   pct: { name: 'Tool: percent impedance', about: 'What the percent on a transformer rating plate is a share of, the voltage that drives the rated current, the fault current behind it and the tolerance on the number (IEC 60076-1, IEC 60076-5).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  rvf: { name: 'Tool: rated voltage factor', about: 'Pick the system and read the rated voltage factor of a voltage transformer and its rated time in Table 304; see what the factor multiplies, in kilovolts; hold it against a healthy phase during an earth fault; and see where the temperature-rise test and the accuracy classes use it (IEC 61869-3:2011; arithmetic marked).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   efk: { name: 'Tool: earth fault factor', about: 'Set the zero sequence and positive sequence impedances and the fault resistance, watch the two healthy phases as phasors, follow the computed factor along X0/X1, and turn it into a temporary overvoltage for a system (IEC 60071-1 and IEC 60071-2; computed values).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   tests: { name: 'Tool: five kinds of test', about: 'Find the standard for a rated voltage, read who makes each of the five kinds of test on a cable system, on what and what for, and hold one test against the object of another (IEC 62067, official sample; no test value).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   cool: { name: 'Tool: cooling letters', about: 'Read the four cooling letters of a liquid-immersed transformer, two cooling methods on one plate, and the temperature rise limits with a hotter site and with altitude (IEC 60076-2, IEC 60076-1).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
@@ -276,11 +277,11 @@ var BLOCKS = {
   tools: { name: 'Bench index', about: 'One card for every interactive tool on the site, with a link to its page.', f: { eyebrow: 's', title: 's' } },
   standards: { name: 'Standards index', about: 'Every document the videos cite, with the episodes that cite it.', f: { note: 's' } }
 };
-var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'tools'];
+var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'rvf', 'tools'];
 /* The interactive tools. Each one is a kind of section. The episode it belongs to and the drawing on its card are fixed here. */
-var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk'];
-var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25, vlf: 26, earth: 27, grade: 28, ohm: 29, zone: 30, pct: 31, cool: 32, tests: 33, efk: 34 };
-var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq', vlf: 'vlf', earth: 'earth', grade: 'grade', ohm: 'ohm', zone: 'zone', pct: 'pct', cool: 'cool', tests: 'tests', efk: 'efk' };
+var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'rvf'];
+var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25, vlf: 26, earth: 27, grade: 28, ohm: 29, zone: 30, pct: 31, cool: 32, tests: 33, efk: 34, rvf: 35 };
+var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq', vlf: 'vlf', earth: 'earth', grade: 'grade', ohm: 'ohm', zone: 'zone', pct: 'pct', cool: 'cool', tests: 'tests', efk: 'efk', rvf: 'rvf' };
 function normButtons(x, strict) {
   var out = arr(x).map(function (b) { b = obj(b); return { label: str(b.label), to: str(b.to).trim(), pri: !!b.pri }; });
   return strict ? out.filter(function (b) { return b.label.trim(); }) : out;
@@ -374,6 +375,7 @@ function newBlock(type) {
     cool: clone(BENCH_TEXT.cool),
     tests: clone(BENCH_TEXT.tests),
     efk: clone(BENCH_TEXT.efk),
+    rvf: clone(BENCH_TEXT.rvf),
     tools: { eyebrow: '', title: '' },
     standards: { note: '' }
   }[type] || {};
@@ -994,7 +996,14 @@ function artEfk() {
     '<path class="m-y" style="stroke-width:2" d="M290 56l-8 13h7l-6 13"/><path class="m-l" d="M250 72v12M241 84h18M244.5 88.5h11M247.5 93h5"/>' +
     '<text class="m-t m-big m-ty" x="160" y="126">k = ?</text><text class="m-t" x="160" y="146">one phase to earth</text>';
 }
-var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq, vlf: artVlf, earth: artEarth, grade: artGrade, ohm: artOhm, zone: artZone, pct: artPct, cool: artCool, tests: artTests, efk: artEfk };
+/* The rating plate of a voltage transformer with assumed data, its last line lit: the rated voltage factor and its rated time, which
+   "should be marked" (IEC 61869-3:2011, 6.13.302.1). A sketch. */
+function artRvf() {
+  return '<rect class="m-l" x="162" y="28" width="136" height="86" rx="3"/><text class="m-t" x="174" y="48">50 VA</text><text class="m-t" x="174" y="66">0.5 / 3P</text><path class="m-f" d="M162 76H298"/>' +
+    '<rect class="m-y" style="stroke-width:2" x="169" y="83" width="122" height="24" rx="3"/><text class="m-t m-big m-ty" x="230" y="101" text-anchor="middle">1.9 · 8 h</text>' +
+    '<text class="m-t m-big m-ty" x="162" y="140">1.9</text><text class="m-t" x="198" y="140">times what?</text>';
+}
+var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq, vlf: artVlf, earth: artEarth, grade: artGrade, ohm: artOhm, zone: artZone, pct: artPct, cool: artCool, tests: artTests, efk: artEfk, rvf: artRvf };
 function motifArt(name) { return (ART[name] || artBay)(); }
 
 /* ---------- the home page drawing: the three areas as feeder bays on a 380 kV busbar ---------- */
@@ -1448,7 +1457,7 @@ var RENDER = {
   curve: function (data, b, ctx, page) { return bCurve(data, b, ctx, page); }, clock: function (data, b, ctx, page) { return bClock(data, b, ctx, page); },
   charge: function (data, b, ctx, page) { return bCharge(data, b, ctx, page); }, pd: function (data, b, ctx, page) { return bPd(data, b, ctx, page); },
   plate: function (data, b, ctx, page) { return bPlate(data, b, ctx, page); }, sheath: function (data, b, ctx, page) { return bSheath(data, b, ctx, page); },
-  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); }, vlf: function (data, b, ctx, page) { return bVlf(data, b, ctx, page); }, earth: function (data, b, ctx, page) { return bEarth(data, b, ctx, page); }, grade: function (data, b, ctx, page) { return bGrade(data, b, ctx, page); }, ohm: function (data, b, ctx, page) { return bOhm(data, b, ctx, page); }, zone: function (data, b, ctx, page) { return bZone(data, b, ctx, page); }, pct: function (data, b, ctx, page) { return bPct(data, b, ctx, page); }, cool: function (data, b, ctx, page) { return bCool(data, b, ctx, page); }, tests: function (data, b, ctx, page) { return bTests(data, b, ctx, page); }, efk: function (data, b, ctx, page) { return bEfk(data, b, ctx, page); },
+  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); }, vlf: function (data, b, ctx, page) { return bVlf(data, b, ctx, page); }, earth: function (data, b, ctx, page) { return bEarth(data, b, ctx, page); }, grade: function (data, b, ctx, page) { return bGrade(data, b, ctx, page); }, ohm: function (data, b, ctx, page) { return bOhm(data, b, ctx, page); }, zone: function (data, b, ctx, page) { return bZone(data, b, ctx, page); }, pct: function (data, b, ctx, page) { return bPct(data, b, ctx, page); }, cool: function (data, b, ctx, page) { return bCool(data, b, ctx, page); }, tests: function (data, b, ctx, page) { return bTests(data, b, ctx, page); }, efk: function (data, b, ctx, page) { return bEfk(data, b, ctx, page); }, rvf: function (data, b, ctx, page) { return bRvf(data, b, ctx, page); },
   tools: function (data, b, ctx, page) { return bTools(data, b, ctx, page); }
 };
 /* The bar the owner sees on each section in edit mode. */
@@ -4633,6 +4642,276 @@ BENCH_TEXT.pct = {
     'Arithmetic and assumptions of the bench, not text of a standard: the ohms from both sides and their ratio; what the same ohms read on a lower power; the rated currents, from the rated power and the rated voltage (3.4.7); the voltage at a lower test current, with the impedance taken as constant; the multiple of the rated current, the current on the other side by the voltage ratio, and 100 ÷ z with the system neglected; the two ends of the tolerance band. The system is taken at the rated voltage of the first winding, and the fault at the terminals of the second. The sliders for the power, the voltages and the system step through round values that are not taken from a standard.',
     'The start values are the episode\'s example, an assumed transformer: three-phase, two windings, 50 MVA, 132/33 kV, 12 %, with a lower cooling stage of 35 MVA. So 348.5 Ω and 41.82 Ω at 132 kV, 21.78 Ω and 2.61 Ω at 33 kV, a ratio of 16; 8.4 % on 35 MVA; rated currents of 218.7 A and 874.8 A; a short-circuit voltage of 15.84 kV; with a system of 10,000 MVA, 12.5 % in total and 8.00 times the rated current, 1.75 kA at 132 kV and 7.00 kA at 33 kV; 8.33 times with the system neglected; and for a specified 12 %, 11.1 % to 12.9 %. That the 132 kV winding has Um 145 kV is assumed.',
     'Not here: voltage drop, regulation and parallel operation (IEC 60076-8 was not read); the peak value and the duration of the short-circuit current, and the thermal and dynamic withstand (the rest of IEC 60076-5); load loss and the split of the impedance into resistance and reactance; zero-sequence impedance; multi-winding and auto-connected transformers; IEEE C57 practice. This is not a design, a specification or a test procedure: those are made from the full text of the standards.'
+  ]
+};
+
+/* The bench for episode 35: the rated voltage factor of a voltage transformer, "1.9 for 8 hours".
+   Basis: the fact-check table of the day (project doc day-35-rated-voltage-factor.md, 27 December 2026; confirmed-only rule).
+   IEC 61869-3:2011 (edition 1.0), read in the publisher's sample pages, which run to 5.301.3: 3.1.308, 3.2.303, 5.5.304 NOTE 301,
+   5.6.301 with Table 301, 5.6.302 with Table 302, 5.6.302.4, 5.301.1 with NOTE 301 and 5.301.2; in two copies that agree: 5.302 with
+   Table 304 and its two notes, and 6.13.302.1; in one full-text copy: 7.2.2, the temperature-rise test.
+   The titles of Tables 301 and 302 ("Limits of voltage error and phase displacement …") were read in the contents of the IEC's own
+   preview on 27 December 2026, so that the two limits of a class can be called by their names.
+   IEC 61869-1:2007, 3.2.4, 3.2.5 and 3.2.7 (the kinds of system): an edition replaced in 2023, shown as replaced.
+   IEC 60071-2:2023, 5.3.2.2 (several hours without earth-fault clearing): read for episode 34.
+   The standard gives no reason for 1,5, for 1,9 or for 8 h, and no relation to the square root of three: part 3 is arithmetic, and says so.
+   Not read, so not on the bench: the rated voltages of residual windings (Table 303), the temperature-rise limits (Table 5 of
+   IEC 61869-1), the limit values of the measuring classes, and how the rated primary voltage of a transformer between phases is chosen. */
+
+/* system voltage and highest voltage for equipment, in kV: pairs in common use; the list was not read in a standard for this bench */
+var RVF_U = [[3.3, 3.6], [6.6, 7.2], [11, 12], [22, 24], [33, 36], [66, 72.5], [110, 123], [132, 145], [220, 245], [380, 420], [400, 420]];
+/* earth fault factors for the slider of part 3: the visitor's own number; √3 is the value with no path from the neutral to earth (episode 34) */
+var RVF_K = [1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, Math.sqrt(3), 1.8, 1.9, 2];
+/* the three rows of Table 304 for a transformer between phase and earth: factor, rated time, row of the table */
+var RVF_SYS = {
+  eff: { f: 1.5, t: '30 s', row: 1, name: 'Effectively earthed neutral', small: 'between phase and earth' },
+  trip: { f: 1.9, t: '30 s', row: 2, name: 'Non-effectively earthed neutral', small: 'with automatic earth-fault tripping' },
+  iso: { f: 1.9, t: '8 h', row: 3, name: 'Isolated neutral, or resonant earthed', small: 'without automatic earth-fault tripping' }
+};
+/* the two limits of a protective class, Table 302: voltage error in per cent, phase displacement in minutes */
+var RVF_CLS = { '3P': [3, 120], '6P': [6, 240] };
+BENCH_PICK.by = ['eff', 'trip', 'iso']; BENCH_START.by = 'iso';
+BENCH_NUM.bu = [0, RVF_U.length - 1, 1, 4];
+BENCH_PICK.bs = ['100', '110', '200']; BENCH_START.bs = '110';
+BENCH_NUM.bk = [0, RVF_K.length - 1, 1, 8];
+BENCH_PICK.bo = ['u', 'm']; BENCH_START.bo = 'm';
+BENCH_PICK.bp = ['3P', '6P']; BENCH_START.bp = '3P';
+TOOL_KEYS.rvf = ['by', 'bu', 'bs', 'bk', 'bo', 'bp'];
+
+function rvfCalc(b) {
+  var R3 = Math.sqrt(3);
+  var ui = Math.max(0, Math.min(RVF_U.length - 1, Math.round(Number(b.bu) || 0))), U = RVF_U[ui][0], Um = RVF_U[ui][1], Upr = U / R3;
+  var sec = BENCH_PICK.bs.indexOf(String(b.bs)) < 0 ? BENCH_START.bs : String(b.bs), secV = Number(sec), Usr = secV / R3;
+  var sys = BENCH_PICK.by.indexOf(String(b.by)) < 0 ? BENCH_START.by : String(b.by), S = RVF_SYS[sys], F = S.f;
+  var cont = 1.2 * Upr, atF = F * Upr, umE = Um / R3;
+  var ki = Math.max(0, Math.min(RVF_K.length - 1, Math.round(Number(b.bk) || 0))), k = RVF_K[ki];
+  var opM = String(b.bo) !== 'u', op = opM ? Um : U, tov = k * op / R3, mult = k * op / U;
+  var cls = String(b.bp) === '6P' ? '6P' : '3P';
+  return {
+    U: U, Um: Um, Upr: Upr, sec: sec, secV: secV, Usr: Usr, ratio: U * 1000 / secV, sys: sys, S: S, F: F, t: S.t,
+    cont: cont, atF: atF, umE: umE, ceil: Math.min(umE, cont), ceilUm: umE <= cont,
+    k: k, opM: opM, op: op, tov: tov, mult: mult,
+    refU: R3, refM: R3 * Um / U, odd: sys === 'eff' && k > 1.4 + 1e-9,
+    cls: cls, lim: RVF_CLS[cls], m80: 0.8 * Upr, m120: 1.2 * Upr, p5: 0.05 * Upr, p2: 0.02 * Upr
+  };
+}
+/* a voltage of the primary side: volts below 1 kV, else kilovolts with two decimals at most (one from 100 kV) */
+function rvfKv(x) { return x < 1 ? Math.round(x * 1000) + ' V' : (x >= 100 ? tidy(Math.round(x * 10) / 10) : tidy(x)) + ' kV'; }
+function rvfK(k) { return Math.abs(k - Math.sqrt(3)) < 1e-9 ? '1.73 (√3)' : num(k, 2); }
+function rvfF(f) { return num(f, 1); }
+BENCH_SHOW.bu = function (b) { var C = rvfCalc(b); return tidy(C.U) + ' / ' + tidy(C.Um) + ' kV'; };
+BENCH_SHOW.bk = function (b) { return rvfK(rvfCalc(b).k); };
+
+/* part 1: Table 304, with the row of the chosen system lit */
+function rvfTable(C) {
+  var rows = [
+    ['1.2', 'Continuous', 'Between phases, in any network. Between a transformer star-point and earth, in any network'],
+    ['1.2<br>1.5', 'Continuous<br>30 s', 'Between phase and earth, in an effectively earthed neutral system'],
+    ['1.2<br>1.9', 'Continuous<br>30 s', 'Between phase and earth, in a non-effectively earthed neutral system with automatic earth-fault tripping'],
+    ['1.2<br>1.9', 'Continuous<br>8 h', 'Between phase and earth, in an isolated neutral system, or a resonant earthed system, without automatic earth-fault tripping']
+  ], i;
+  var o = '<div class="tbl t304"><table><caption>IEC 61869-3:2011, Table 304 · rated voltage factors</caption><thead><tr><th scope="col">Factor</th><th scope="col">Rated time</th>' +
+    '<th scope="col">Primary winding, and the earthing of the system</th></tr></thead><tbody>';
+  for (i = 0; i < rows.length; i++) o += '<tr' + (i === C.S.row ? ' class="on"' : '') + '><td>' + rows[i][0] + '</td><td>' + rows[i][1] + '</td><td>' + rows[i][2] + '</td></tr>';
+  return o + '</tbody></table></div>';
+}
+/* part 1: the factor against time. A sketch: time is not to scale */
+function rvfProfile(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 196 : 206, L = 40, R = 12, T = 22, B = 30, pw = W - L - R, ph = H - T - B, lo = 0.9, hi = 2.05;
+  function Y(v) { return T + (hi - v) / (hi - lo) * ph; }
+  var long = C.t === '8 h', x1 = L + pw * 0.3, x2 = x1 + pw * (long ? 0.46 : 0.13), xe = L + pw, i, v, ticks = [1, 1.2, 1.5, 1.9];
+  var out = '<svg class="bc cp pz' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The rated voltage factor against time, a sketch that is not to scale in time: 1.2 times the rated primary voltage continuously, and ' +
+    rvfF(C.F) + ' times for ' + C.t + '.">';
+  for (i = 0; i < ticks.length; i++) {
+    v = ticks[i];
+    out += '<path class="bc-grid' + (v === 1 ? ' strong' : '') + '" d="M' + L + ' ' + f1(Y(v)) + 'H' + xe + '"/><text class="bc-ax' + (v === C.F || v === 1.2 ? '' : ' dim') + '" x="' + (L - 7) + '" y="' + f1(Y(v) + 4) + '" text-anchor="end">' + rvfF(v) + '</text>';
+  }
+  out += '<rect class="bc-band" x="' + f1(x1) + '" y="' + f1(Y(C.F)) + '" width="' + f1(x2 - x1) + '" height="' + f1(Y(1.2) - Y(C.F)) + '"/>';
+  out += '<path class="bc-sel" d="M' + L + ' ' + f1(Y(1.2)) + 'H' + f1(x1) + 'V' + f1(Y(C.F)) + 'H' + f1(x2) + 'V' + f1(Y(1.2)) + 'H' + xe + '"/>';
+  out += '<text class="oh-t on" x="' + f1((x1 + x2) / 2) + '" y="' + f1(Y(C.F) - 8) + '" text-anchor="middle">' + rvfF(C.F) + ' · for ' + C.t + '</text>';
+  out += '<text class="oh-t dim" x="' + f1(L + (x1 - L) / 2) + '" y="' + f1(Y(1.2) - 8) + '" text-anchor="middle">continuous</text>';
+  out += '<text class="bc-ax dim" x="' + (xe - 4) + '" y="' + f1(Y(1) - 6) + '" text-anchor="end">rated primary voltage</text>';
+  out += '<text class="bc-ax dim" x="' + f1(L + pw / 2) + '" y="' + (H - 8) + '" text-anchor="middle">time, not to scale</text>';
+  return out + '</svg>';
+}
+function rvfOutA(b) {
+  var C = rvfCalc(b), S = C.S;
+  var why = C.sys === 'iso' ? 'Without earth-fault clearing a fault can last several hours (IEC 60071-2:2023, 5.3.2.2)' :
+    'The time that Table 304 gives for this system';
+  var out = '<div class="bench-read">' + bigRead('Rated voltage factor, and its rated time', rvfF(C.F), 'for ' + C.t, 'and 1.2 continuously · Table 304') +
+    '<div class="read-side"><span class="read-l">The system you picked</span><span class="read-t">' + S.name + ' <small>' + S.small + '</small></span>' +
+    '<span class="read-l gap">Continuously</span><span class="read-t">1.2 <small>in every row of the table</small></span>' +
+    '<span class="read-l gap">The rated time</span><span class="read-t">' + C.t + ' <small>' + why + '. The standard gives no reason for the number</small></span></div></div>';
+  out += '<div class="bench-chart">' + rvfProfile(C) + '</div>' + chartKey([['key-sel', 'The factor: a multiple of the rated primary voltage'], ['key-band', 'The rated time of the higher factor']]);
+  out += rvfTable(C);
+  out += '<p class="fine"><b>From the standard (IEC 61869-3:2011):</b> the voltage factor is determined by the maximum operating voltage, which depends on the system and on the earthing conditions of the primary winding; Table 304 gives the factors with the permissible duration of the maximum operating voltage, the rated time (5.302). ' +
+    'Note 2 of the table: reduced rated times are permissible by agreement between manufacturer and purchaser. <b>The names of the systems</b> are those of IEC 61869-1:2007 (3.2.4, 3.2.5, 3.2.7), the edition that part 3 names; it was replaced in 2023, and is shown here as a replaced edition: a neutral system is effectively earthed where the earth fault factor does not exceed 1.4, and non-effectively earthed where it may exceed 1.4. ' +
+    '<b>Not said by the standard:</b> why 1.5, why 1.9, why 30 s or 8 h. This bench follows a transformer between one phase and earth; the first row of the table is shown for completeness.</p>';
+  return out;
+}
+
+/* parts 2 and 4: voltages as bars on one scale; each row is [words, value, kV, class, lit] */
+function rvfBars(rows, top, label) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, x0 = nar ? 12 : 20, pw = W - 2 * x0, rh = 46, i, r, y, H = 8 + rows.length * rh;
+  var out = '<svg class="bc cp pz' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + label + '">';
+  for (i = 0; i < rows.length; i++) {
+    r = rows[i]; y = 4 + i * rh;
+    out += '<text class="oh-t ' + (r[4] ? 'on' : 'dim') + '" x="' + x0 + '" y="' + (y + 13) + '">' + r[0] + '</text><text class="oh-t ' + (r[4] ? 'on' : 'dim') + '" x="' + (x0 + pw) + '" y="' + (y + 13) + '" text-anchor="end">' + r[1] + '</text>';
+    out += '<rect class="' + r[3] + '" x="' + x0 + '" y="' + (y + 20) + '" width="' + f1(Math.max(2, r[2] / top * pw)) + '" height="16" rx="2"/>';
+  }
+  return out + '</svg>';
+}
+function rvfOutB(b) {
+  var C = rvfCalc(b), nar = chartNarrow(), fT = rvfF(C.F);
+  var rows = [
+    [nar ? 'Rated primary voltage' : 'Rated primary voltage: the system voltage ÷ √3', rvfKv(C.Upr), C.Upr, 'ts-bar', false],
+    [nar ? 'Highest voltage ÷ √3' : 'Highest voltage for equipment ÷ √3', rvfKv(C.umE), C.umE, 'ts-bar', false],
+    ['1.2 times · continuously', rvfKv(C.cont), C.cont, 'ts-bar', false],
+    [fT + ' times · for ' + C.t, rvfKv(C.atF), C.atF, 'pz-part', true],
+    [nar ? 'System voltage, between phases' : 'The system voltage, between two phases', tidy(C.U) + ' kV', C.U, 'pz-full', false]
+  ];
+  var out = '<div class="bench-read">' + bigRead(fT + ' times the rated primary voltage', rvfKv(C.atF).replace(/ (kV|V)$/, ''), rvfKv(C.atF).replace(/^.* /, ''), fT + ' × ' + tidy(C.U) + ' kV ÷ √3 · for ' + C.t + ' · arithmetic') +
+    '<div class="read-side"><span class="read-l">Rated primary voltage</span><span class="read-t">' + rvfKv(C.Upr) + ' <small>' + tidy(C.U) + ' kV ÷ √3 (5.301.1)</small></span>' +
+    '<span class="read-l gap">Continuously: 1.2 times</span><span class="read-t">' + rvfKv(C.cont) + ' <small>Table 304</small></span>' +
+    '<span class="read-l gap">Highest continuous operating voltage</span><span class="read-t">' + rvfKv(C.ceil) + ' <small>note 1: the lowest of ' + tidy(C.Um) + ' kV ÷ √3 = ' + rvfKv(C.umE) + ' and 1.2 times = ' + rvfKv(C.cont) + '</small></span></div></div>';
+  out += '<div class="bench-chart">' + rvfBars(rows, Math.max(C.atF, C.U, C.umE) * 1.02, 'Five voltages as bars. Rated primary voltage: ' + rvfKv(C.Upr) + '. Highest voltage for equipment divided by the square root of three: ' + rvfKv(C.umE) +
+    '. 1.2 times the rated primary voltage: ' + rvfKv(C.cont) + '. ' + fT + ' times: ' + rvfKv(C.atF) + '. The system voltage between two phases: ' + tidy(C.U) + ' kilovolts.') + '</div>';
+  out += '<div class="tbl kv wrap"><table><caption>The plate, in volts</caption><tbody>' + kvRows([
+    ['Rated primary voltage, between one line and earth: ' + tidy(C.U) + ' kV ÷ √3 (5.301.1)', rvfKv(C.Upr)],
+    ['Rated secondary voltage: ' + C.sec + ' V ÷ √3 (5.301.2)', num(C.Usr, 1) + ' V'],
+    ['Rated ratio: the one divided by the other (arithmetic)', tidy(C.ratio)],
+    ['At the secondary terminals at 1.2 times, at the rated ratio', num(1.2 * C.Usr, 1) + ' V'],
+    ['At the secondary terminals at ' + fT + ' times, at the rated ratio', num(C.F * C.Usr, 1) + ' V'],
+    ['NOTE 301 of 5.301.1: the performance is based on', 'the rated primary voltage'],
+    ['…and the rated insulation level on', 'a highest voltage for equipment']
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the standard:</b> the rated voltage factor is the multiplying factor applied to the rated primary voltage that gives the maximum voltage at which the transformer must comply with the relevant thermal requirements for a specified time, and with the relevant accuracy requirements (3.2.303). ' +
+    'The rated primary voltage of a single-phase transformer between one line and earth is 1/√3 times a system voltage (5.301.1). Rated secondary voltages are 100 V and 110 V, and 200 V for extended circuits, divided by √3 for a transformer between phase and earth (5.301.2). ' +
+    'Note 1 of Table 304: the highest continuous operating voltage is the highest voltage for equipment (divided by √3 for a transformer between phase and earth) or 1.2 times the rated primary voltage, whichever is the lowest. ' +
+    '<b>Arithmetic:</b> every voltage shown; the secondary voltages are at the rated ratio, the errors of the transformer left aside. <b>Not from a standard:</b> the pairs of system voltage and highest voltage for equipment on the slider, which are values in common use.</p>';
+  return out;
+}
+
+/* part 3: a healthy phase during an earth fault, as a multiple of the rated primary voltage, on a line with the two factors.
+   The bench shows where the figure falls and passes no verdict: Table 304 gives the factor by the kind of system, and the standard
+   gives no derivation. With k = √3 at the highest voltage for equipment the figure is 1.89 for 33/36 kV and 1.94 for 110/123 kV. */
+function rvfLine(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = 122, L = 14, pw = W - 28, lo = 0.8, hi = 2.6, y = 46, h = 22, i, v, fT = rvfF(C.F);
+  function X(v) { return L + (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * pw; }
+  var px = X(C.mult), ticks = [1, 1.2, C.F];
+  var out = '<svg class="bc cp pz' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="A line in multiples of the rated primary voltage. Up to 1.2: continuous. From 1.2 to ' + fT + ': for ' + C.t +
+    '. A healthy phase during the fault: ' + num(C.mult, 2) + ' times the rated primary voltage.">';
+  out += '<rect class="ts-bar" x="' + L + '" y="' + y + '" width="' + f1(X(1.2) - L) + '" height="' + h + '"/><rect class="pz-part" x="' + f1(X(1.2)) + '" y="' + y + '" width="' + f1(X(C.F) - X(1.2)) + '" height="' + h + '"/>';
+  out += '<rect class="pz-full" x="' + L + '" y="' + y + '" width="' + pw + '" height="' + h + '" rx="2"/>';
+  for (i = 0; i < ticks.length; i++) {
+    v = ticks[i];
+    out += '<path class="bc-grid strong" d="M' + f1(X(v)) + ' ' + (y + h) + 'v6"/><text class="bc-ax' + (v === C.F ? '' : ' dim') + '" x="' + f1(X(v)) + '" y="' + (y + h + 20) + '" text-anchor="middle">' + rvfF(v) + '</text>';
+  }
+  out += '<text class="bc-ax dim" x="' + f1((L + X(1.2)) / 2) + '" y="' + (y + h + 40) + '" text-anchor="middle">continuous</text><text class="bc-ax" x="' + f1(X(1.2) + 7) + '" y="' + (y + h + 40) + '">for ' + C.t + '</text>';
+  out += '<path class="zn-proj" d="M' + f1(px) + ' 24V' + y + '"/><circle class="bc-dot" cx="' + f1(px) + '" cy="' + (y + h / 2) + '" r="6.5"/>';
+  out += '<text class="oh-t on" x="' + f1(Math.max(L + 4, Math.min(L + pw - 4, px))) + '" y="16" text-anchor="' + (px < L + 90 ? 'start' : px > L + pw - 90 ? 'end' : 'middle') + '">a healthy phase: ' + num(C.mult, 2) + '</text>';
+  return out + '</svg>';
+}
+function rvfOutC(b) {
+  var C = rvfCalc(b), fT = rvfF(C.F), kT = rvfK(C.k), opT = tidy(C.op) + ' kV';
+  var out = '<div class="bench-read">' + bigRead('A healthy phase, in rated primary voltages', num(C.mult, 2), 'times', kT + ' × ' + opT + ' ÷ ' + tidy(C.U) + ' kV · arithmetic') +
+    '<div class="read-side"><span class="read-l">The same, to earth</span><span class="read-t">' + rvfKv(C.tov) + ' <small>k × the operating voltage ÷ √3</small></span>' +
+    '<span class="read-l gap">The factor of part 1</span><span class="read-t">' + fT + ' <small>' + rvfKv(C.atF) + ', for ' + C.t + '</small></span>' +
+    '<span class="read-l gap">With no path from the neutral to earth</span><span class="read-t">' + num(C.refU, 2) + ' and ' + num(C.refM, 2) + ' <small>k = √3, at ' + tidy(C.U) + ' kV and at ' + tidy(C.Um) + ' kV</small></span></div></div>';
+  out += '<div class="bench-chart">' + rvfLine(C) + '</div>' + chartKey([['key-other', 'Up to 1.2: continuous'], ['key-band', 'Up to the factor: for its rated time'], ['key-ring', 'A healthy phase during the fault']]);
+  if (C.odd) out += '<p class="chart-note">IEC 61869-1:2007, a replaced edition, calls a neutral system effectively earthed where the earth fault factor does not exceed 1.4. A factor of ' + kT + ' does not go with the system picked in part 1.</p>';
+  out += '<div class="tbl kv wrap"><table><caption>One phase at earth: the voltage on a healthy phase</caption><tbody>' + kvRows([
+    ['Earth fault factor, k: your value (the bench of episode #34 computes one)', kT],
+    ['Operating voltage during the fault, between phases', opT + ' <small>' + (C.opM ? 'the highest voltage for equipment' : 'the system voltage') + '</small>'],
+    ['A healthy phase to earth: k × that voltage ÷ √3', rvfKv(C.tov)],
+    ['The same, in rated primary voltages', num(C.mult, 2)],
+    ['The factor of part 1, for ' + C.t, fT + ' <small>' + rvfKv(C.atF) + '</small>'],
+    ['With no path from the neutral to earth, k = √3: at the system voltage, ' + tidy(C.U) + ' kV', num(C.refU, 2)],
+    ['…and at the highest voltage for equipment, ' + tidy(C.Um) + ' kV', num(C.refM, 2)]
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>Arithmetic, not text of the standard:</b> during a fault of one phase to earth a healthy phase stands at k times the operating voltage divided by √3 (episode #34); the bench divides that by the rated primary voltage. With no path from the neutral to earth a healthy phase stands at the voltage between phases, which is √3 = 1.73 rated primary voltages at the system voltage, and more at the highest voltage for equipment. ' +
+    '<b>From the standard:</b> the factor times the rated primary voltage is the maximum voltage at which the transformer must comply with the thermal requirements, for the rated time, and with the accuracy requirements (3.2.303). ' +
+    '<b>Not said by the standard:</b> any reason for 1.5, for 1.9 or for 8 h, or any relation to √3. Table 304 gives the factor by the kind of system, not by this arithmetic, and the bench passes no verdict on a figure. In the episode\'s example, a 33 kV system with 36 kV, the two figures for no path to earth are 1.73 and 1.89, and 1.9 lies above both.</p>';
+  return out;
+}
+
+/* part 4: the voltages at which the classes are held, as bars and marks on a logarithmic scale from 1 % to 200 % of the rated voltage */
+function rvfBands(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, x0 = nar ? 12 : 20, pw = W - 2 * x0, rh = 46, H = 8 + 3 * rh + 16, fP = Math.round(C.F * 100);
+  function X(p) { return x0 + Math.log(Math.max(1, Math.min(200, p))) / Math.log(200) * pw; }
+  function row(i, words, value, on) {
+    var y = 4 + i * rh;
+    return '<text class="oh-t ' + (on ? 'on' : 'dim') + '" x="' + x0 + '" y="' + (y + 13) + '">' + words + '</text><text class="oh-t ' + (on ? 'on' : 'dim') + '" x="' + (x0 + pw) + '" y="' + (y + 13) + '" text-anchor="end">' + value + '</text>' +
+      '<rect class="pz-full" x="' + x0 + '" y="' + (y + 20) + '" width="' + pw + '" height="16" rx="2"/>';
+  }
+  function mark(i, p, cls) { return '<rect class="' + cls + '" x="' + f1(X(p) - 2) + '" y="' + (4 + i * rh + 17) + '" width="4" height="22" rx="1"/>'; }
+  var out = '<svg class="bc cp pz' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Where the accuracy classes are held, in per cent of the rated voltage on a logarithmic scale. Measuring classes: from 80 to 120 per cent. Class ' + C.cls +
+    ': at 5 per cent and at ' + fP + ' per cent. At 2 per cent the limits are doubled.">';
+  out += row(0, 'Measuring classes', '80 % to 120 %', false) + '<rect class="ts-bar" x="' + f1(X(80)) + '" y="24" width="' + f1(X(120) - X(80)) + '" height="16"/>';
+  out += row(1, 'Class ' + C.cls + ': ' + C.lim[0] + ' %, ' + C.lim[1] + ' min', 'at 5 % and ' + fP + ' %', true) + mark(1, 5, 'rv-mk') + mark(1, fP, 'rv-mk');
+  out += row(2, 'Class ' + C.cls + ': the limits doubled', 'at 2 %', false) + mark(2, 2, 'rv-mk dim');
+  /* the rated voltage, marked on each bar only, so that the dashed line does not run through the words above the bars */
+  out += '<path class="zn-proj" d="M' + f1(X(100)) + ' 21v22M' + f1(X(100)) + ' ' + (21 + rh) + 'v22M' + f1(X(100)) + ' ' + (21 + 2 * rh) + 'V' + (H - 14) + '"/><text class="bc-ax dim" x="' + f1(X(100) - 6) + '" y="' + (H - 5) + '" text-anchor="end">100 %</text>';
+  out += '<text class="bc-ax dim" x="' + x0 + '" y="' + (H - 5) + '">' + (nar ? 'log scale: 1 % to 200 % of rated' : 'logarithmic scale: 1 % to 200 % of the rated voltage') + '</text>';
+  return out + '</svg>';
+}
+function rvfOutD(b) {
+  var C = rvfCalc(b), fT = rvfF(C.F), l = C.lim;
+  var out = '<div class="bench-read">' + bigRead('Class ' + C.cls + ' at ' + fT + ' times the rated voltage', l[0] + ' %', 'and ' + l[1] + ' min', 'voltage error and phase displacement · Table 302').replace('class="read-v"', 'class="read-v ts-w"') +
+    '<div class="read-side"><span class="read-l">Class ' + C.cls + ': its limits hold at</span><span class="read-t">' + rvfKv(C.p5) + ' and ' + rvfKv(C.atF) + ' <small>5 % of the rated voltage, and the rated voltage × ' + fT + ' (5.6.302)</small></span>' +
+    '<span class="read-l gap">At 2 % of the rated voltage</span><span class="read-t">' + (2 * l[0]) + ' % and ' + (2 * l[1]) + ' min <small>the limits doubled, at ' + rvfKv(C.p2) + '</small></span>' +
+    '<span class="read-l gap">Measuring classes: their limits hold from</span><span class="read-t">' + rvfKv(C.m80) + ' to ' + rvfKv(C.m120) + ' <small>80 % to 120 % of the rated voltage (5.6.301)</small></span></div></div>';
+  out += '<div class="bench-chart">' + rvfBands(C) + '</div>';
+  out += '<div class="tbl kv wrap"><table><caption>Heat: the temperature-rise test, a type test (7.2.2)</caption><tbody>' + kvRows([
+    ['First, 1.2 times the rated primary voltage, until the temperature is steady', rvfKv(C.cont)],
+    ['Then ' + fT + ' times, for ' + C.t, rvfKv(C.atF)],
+    ['The temperature rise then: not more than', '10 K above the value of Table 5 of IEC 61869-1:2007 <small>that value was not read</small>'],
+    ['A residual voltage winding, if the transformer has one (5.6.302.4)', '6P or better'],
+    ['On the rating plate, the factor and its rated time (6.13.302.1)', 'should be marked']
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the standard:</b> the temperature-rise test is a type test. All voltage transformers are tested at 1.2 times the rated primary voltage until the temperature is steady; then, for a factor of 1.5 or 1.9 for 30 s, or of 1.9 for 8 h, at that voltage for that time; the temperature rise is then not more than 10 K above the value of Table 5 of IEC 61869-1:2007 (7.2.2). ' +
+    'The limits of the measuring classes 0.1, 0.2, 0.5, 1.0 and 3.0 hold at any voltage between 80 % and 120 % of the rated voltage (5.6.301, Table 301). Those of the protective classes, 3 % and 120 min for 3P and 6 % and 240 min for 6P, hold at 5 % of the rated voltage and at the rated voltage multiplied by the rated voltage factor; at 2 % they are doubled (5.6.302, Table 302). ' +
+    'Every voltage transformer shall carry the rated primary and secondary voltage, and the rated output with the accuracy class; the rated voltage factor and the corresponding rated time should be marked (6.13.302.1). <b>Arithmetic:</b> the voltages in volts and kilovolts. <b>Not read, so not here:</b> the limit values of the measuring classes, and the temperature-rise limits of Table 5.</p>';
+  return out;
+}
+function bRvf(data, b, ctx, page) {
+  var s = ctx.bench || benchDefaults();
+  function part(n, title, small, controls, id, out) {
+    return '<div class="tool-part"><h3><b>' + n + '</b>' + title + (small ? ' <small>' + small + '</small>' : '') + '</h3><div class="tool-grid"><form class="controls" autocomplete="off">' + controls +
+      '</form><div class="tool-out" id="' + id + '" aria-live="polite">' + out + '</div></div></div>';
+  }
+  return '<section class="sec tight"><div class="wrap">' + toolCrumbs(data, b, page) + '<div class="tool" id="tool-rvf">' + toolHead(data, b, ctx, 'IEC 61869-3', page) +
+    part(1, 'The system decides the factor', 'IEC 61869-3:2011, 5.302 · Table 304',
+      '<div><span class="ctl-l">The system, for a transformer between phase and earth</span>' + benchPick(s, 'by', [['eff', 'Effectively earthed neutral'], ['trip', 'Non-effectively earthed neutral, with automatic earth-fault tripping'],
+        ['iso', 'Isolated neutral or resonant earthed, without automatic earth-fault tripping']], 'n1 txt') + '</div>', 'rvf-out-a', rvfOutA(s)) +
+    part(2, 'Times what: the rated primary voltage', '5.301 · 3.2.303 · arithmetic',
+      benchSlider(s, 'bu', 'System voltage / highest voltage for equipment') +
+      '<div><span class="ctl-l">Rated secondary voltage, before ' + sy('÷ √3') + '</span>' + benchPick(s, 'bs', [['100', '100 V'], ['110', '110 V'], ['200', '200 V']], 'n3') + '</div>', 'rvf-out-b', rvfOutB(s)) +
+    part(3, 'Where the factor sits', 'arithmetic · the standard gives no reason for the numbers',
+      benchSlider(s, 'bk', 'Earth fault factor, ' + sy('k')) +
+      '<div><span class="ctl-l">Operating voltage during the fault</span>' + benchPick(s, 'bo', [['u', 'The system voltage'], ['m', 'The highest voltage for equipment']], 'n1 txt') + '</div>', 'rvf-out-c', rvfOutC(s)) +
+    part(4, 'The two duties at that voltage', '7.2.2 · 5.6.301 · 5.6.302',
+      '<div><span class="ctl-l">Protective class</span>' + benchPick(s, 'bp', [['3P', '3P'], ['6P', '6P']], 'n2') + '</div>' + benchReset('rvf'), 'rvf-out-d', rvfOutD(s)) +
+    listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+BENCH_OUTS.rvf = [['rvf-out-a', rvfOutA], ['rvf-out-b', rvfOutB], ['rvf-out-c', rvfOutC], ['rvf-out-d', rvfOutD]];
+
+/* The starting text of the tool. It is content, so the owner can change it. */
+BENCH_TEXT.rvf = {
+  eyebrow: 'IEC 61869-3:2011 · Table 304 · arithmetic marked',
+  title: '1.9 for 8 hours: 1.9 times what, and for how long?',
+  text: 'The rating plate of a voltage transformer between one phase and earth may carry a line such as “1.9 · 8 h”. Pick the system, and Table 304 of IEC 61869-3:2011 gives the rated voltage factor and its rated time. Then see what the factor multiplies, in kilovolts; hold it against a healthy phase during an earth fault; and see where the temperature-rise test and the accuracy classes use it. The standard gives the factors and the times, and no reason for the numbers: where the bench calculates, it says so.',
+  notes: [
+    'What was read. IEC 61869-3:2011, Instrument transformers – Part 3: Additional requirements for inductive voltage transformers (edition 1.0, 13 July 2011; current, with no amendment; it replaces IEC 60044-2): the definitions, the rated voltages and the accuracy classes in the publisher\'s sample pages, which run to 5.301.3; 5.302 with Table 304 and the marking clause 6.13.302.1 in two copies that agree; the temperature-rise test, 7.2.2, in the full text in one copy.',
+    'The rated voltage factor (3.2.303): the multiplying factor applied to the rated primary voltage that gives the maximum voltage at which the transformer must comply with the relevant thermal requirements for a specified time, and with the relevant accuracy requirements. A voltage, a time and two duties.',
+    'The rated voltages (5.301). The rated primary voltage of a single-phase transformer between one line and earth is 1/√3 times a system voltage. The performance of the transformer is based on the rated primary voltage; its rated insulation level, on a highest voltage for equipment (NOTE 301). Rated secondary voltages: 100 V and 110 V, and 200 V for extended circuits, each divided by √3 for a transformer between phase and earth.',
+    'Table 304 (5.302). The voltage factor is determined by the maximum operating voltage, which depends on the system and on the earthing conditions of the primary winding. Between phases, or between a transformer star-point and earth, in any network: 1.2, continuous. Between phase and earth: 1.2 continuous, and 1.5 for 30 s in an effectively earthed neutral system; 1.9 for 30 s in a non-effectively earthed neutral system with automatic earth-fault tripping; 1.9 for 8 h in an isolated neutral system, or a resonant earthed system, without automatic earth-fault tripping. Note 1: the highest continuous operating voltage is the highest voltage for equipment (divided by √3 between phase and earth) or 1.2 times the rated primary voltage, whichever is the lowest. Note 2: reduced rated times are permissible by agreement between manufacturer and purchaser.',
+    'No reason is given. The standard gives no reason for 1.5, for 1.9 or for 8 h, and no relation to √3. Part 3 of the bench is arithmetic on your own figures: with one phase at earth and no path from the neutral to earth, a healthy phase stands at the voltage between phases, 1.73 rated primary voltages at the system voltage and, in the episode\'s example, 1.89 at an assumed highest voltage of 36 kV; 1.9 lies above both. IEC 60071-2:2023 says that without earth-fault clearing a fault can last several hours (5.3.2.2; episode #34).',
+    'The kinds of system: a replaced edition, shown as replaced. IEC 61869-3:2011 is read with IEC 61869-1:2007, where the names of Table 304 are defined (3.2.4, 3.2.5, 3.2.7): an effectively earthed neutral system, where the earth fault factor does not exceed 1.4; a non-effectively earthed neutral system, where it may exceed 1.4; an isolated neutral system; a resonant earthed system. That edition was replaced by IEC 61869-1:2023 (edition 2.0, 14 June 2023); part 3 still names the edition of 2007.',
+    'The two duties. Heat: the temperature-rise test, a type test (7.2.2), at 1.2 times the rated primary voltage until the temperature is steady, then at the higher factor for its rated time; the temperature rise is then not more than 10 K above the value of Table 5 of IEC 61869-1:2007. Accuracy: the limits of the measuring classes hold between 80 % and 120 % of the rated voltage (5.6.301); those of the protective classes 3P and 6P, at 5 % of the rated voltage and at the rated voltage multiplied by the rated voltage factor, and doubled at 2 % (5.6.302). The two limits of a class are a voltage error and a phase displacement (the titles of Tables 301 and 302).',
+    'The residual voltage winding (3.1.308): in a set of three single-phase transformers, a winding for connection in broken delta, to produce a residual voltage under earth-fault conditions and to damp relaxation oscillations (ferro-resonances). Its class is 6P or better (5.6.302.4), and its thermal limiting output should be referred to a duration of 8 h (5.5.304, a note). Computed, not text of the standard: across the broken delta the sum is 0 in a healthy system, and 3 times the voltage of one winding with one phase at earth and no path from the neutral to earth.',
+    'On the plate (6.13.302.1). Every voltage transformer shall carry the rated primary and secondary voltage, and the rated output with the accuracy class. The rated voltage factor and the corresponding rated time should be marked: “should”, not “shall”. So a plate may carry the line “1.9 · 8 h”; the standard does not say that every plate does.',
+    'Choices of the bench, and what is not here. The start values are the episode\'s example, which is assumed: a 33 kV system with 36 kV as its highest voltage for equipment, 110 V ÷ √3 at the secondary, class 3P and 1.9 for 8 h. The pairs of system voltage and highest voltage for equipment on the slider are values in common use; they were not read in a standard for this bench. The bench follows a transformer between one phase and earth. Not here: the rated voltages of residual windings (Table 303), the temperature-rise limits (Table 5 of IEC 61869-1), the limit values of the measuring classes and how the rated primary voltage of a transformer between phases is chosen, none of which was read; capacitor voltage transformers, ferro-resonance and the IEEE standards. This is not a design or a specification.'
   ]
 };
 
@@ -7826,7 +8105,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     buildDocument: buildDocument, normalize: normalize, validate: validate, fnv: fnv, parseRoute: parseRoute, renderShell: renderShell,
     parseRef: parseRef, refIndex: refIndex, parseChapters: parseChapters, chaptersText: chaptersText, opTime: opTime, tolMult: tolMult,
-    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, vlfCalc: vlfCalc, vlfAt: vlfAt, earthCalc: earthCalc, gradeCalc: gradeCalc, gradeAt: gradeAt, ohmCalc: ohmCalc, zoneCalc: zoneCalc, pctCalc: pctCalc, coolCalc: coolCalc, testsCalc: testsCalc, efkCalc: efkCalc, efkAt: efkAt, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
+    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, vlfCalc: vlfCalc, vlfAt: vlfAt, earthCalc: earthCalc, gradeCalc: gradeCalc, gradeAt: gradeAt, ohmCalc: ohmCalc, zoneCalc: zoneCalc, pctCalc: pctCalc, coolCalc: coolCalc, testsCalc: testsCalc, efkCalc: efkCalc, efkAt: efkAt, rvfCalc: rvfCalc, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
     toolPages: toolPages, toolEpisode: toolEpisode, toolOfVideo: toolOfVideo, toolHref: toolHref, TOOL_KINDS: TOOL_KINDS, TOOL_EP: TOOL_EP, SHARE_TO: SHARE_TO,
     parseSymbol: parseSymbol, parseTime: parseTime, fmtTime: fmtTime, slugify: slugify, siteStats: siteStats, filterVideos: filterVideos,
     libraryVideos: libraryVideos, newBlock: newBlock, BLOCKS: BLOCKS, fill: fill, hrefOf: hrefOf, accentVars: accentVars,
