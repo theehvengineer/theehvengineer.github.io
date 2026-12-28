@@ -157,12 +157,12 @@ function bayGlyph(cls) {
    Schema 2: the site is a list of pages, each page a list of sections ("blocks").
    Everything a visitor reads lives in this data, so the Studio can change all of it. */
 var AREA_COLORS = { blue: 'var(--blue)', orange: 'var(--orange)', green: 'var(--green)', yellow: 'var(--yellow)', red: 'var(--red)' };
-var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'rvf'];
+var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'rvf', 'ratio'];
 var MOTIF_NAMES = {
   bay: 'Feeder bay (general)', curve: 'Inverse-time curves', clock: 'Clock number', knee: 'Excitation curve',
   spike: 'Voltage spikes', plate: 'CT nameplate', ramp: 'Voltage along a cable', links: 'Link box',
   diff: 'Differential zone', polarity: 'CT polarity', gis: 'GIS enclosure', charge: 'Cable capacitance and shunt reactor',
-  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence', vlf: 'Very low frequency wave', earth: 'Touch and step voltage over a grid', grade: 'Two relay curves and the grading margin', ohm: 'A pole measured with four leads', zone: 'A line on the impedance plane, with the edge of a zone', pct: 'The same percent of three bars', cool: 'Four cooling letters and 60 K', tests: 'Five kinds of test on a cable system', efk: 'Earth fault factor', rvf: 'A rating plate with a rated voltage factor'
+  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence', vlf: 'Very low frequency wave', earth: 'Touch and step voltage over a grid', grade: 'Two relay curves and the grading margin', ohm: 'A pole measured with four leads', zone: 'A line on the impedance plane, with the edge of a zone', pct: 'The same percent of three bars', cool: 'Four cooling letters and 60 K', tests: 'Five kinds of test on a cable system', efk: 'Earth fault factor', rvf: 'A rating plate with a rated voltage factor', ratio: 'A tapped winding and its tapping selector'
 };
 /* Interface wording. Each can be changed under Studio, Site, Wording. */
 var LABELS = {
@@ -267,6 +267,7 @@ var BLOCKS = {
   vlf: { name: 'Tool: VLF cable test', about: 'The three a.c. tests after installation of an MV cable, the very low frequency wave and the charging current (IEC 60502-2, IEC 60060-3).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   zone: { name: 'Tool: edge of Zone 1', about: 'A distance zone in secondary ohms, its edge as a band for an assumed accuracy, and what a test set injects for a three-phase fault (IEV 448; IEC 60255-121 by its sample).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   pct: { name: 'Tool: percent impedance', about: 'What the percent on a transformer rating plate is a share of, the voltage that drives the rated current, the fault current behind it and the tolerance on the number (IEC 60076-1, IEC 60076-5).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  ratio: { name: 'Tool: turns ratio test', about: 'Set the rated voltages and the tapping range of a power transformer and read the voltage ratio of every tapping; read the tolerance of Table 1 on the principal tapping, the lower of ± 0.5 % and one tenth of the impedance; hold a reading against its reference, which is the design value of turns ratio on the other tappings; and see what a difference between two ratios does to two transformers in parallel (IEC 60076-1:2011; the design in turns is assumed; arithmetic marked).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   rvf: { name: 'Tool: rated voltage factor', about: 'Pick the system and read the rated voltage factor of a voltage transformer and its rated time in Table 304; see what the factor multiplies, in kilovolts; hold it against a healthy phase during an earth fault; and see where the temperature-rise test and the accuracy classes use it (IEC 61869-3:2011; arithmetic marked).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   efk: { name: 'Tool: earth fault factor', about: 'Set the zero sequence and positive sequence impedances and the fault resistance, watch the two healthy phases as phasors, follow the computed factor along X0/X1, and turn it into a temporary overvoltage for a system (IEC 60071-1 and IEC 60071-2; computed values).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   tests: { name: 'Tool: five kinds of test', about: 'Find the standard for a rated voltage, read who makes each of the five kinds of test on a cable system, on what and what for, and hold one test against the object of another (IEC 62067, official sample; no test value).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
@@ -277,11 +278,11 @@ var BLOCKS = {
   tools: { name: 'Bench index', about: 'One card for every interactive tool on the site, with a link to its page.', f: { eyebrow: 's', title: 's' } },
   standards: { name: 'Standards index', about: 'Every document the videos cite, with the episodes that cite it.', f: { note: 's' } }
 };
-var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'rvf', 'tools'];
+var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'rvf', 'ratio', 'tools'];
 /* The interactive tools. Each one is a kind of section. The episode it belongs to and the drawing on its card are fixed here. */
-var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'rvf'];
-var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25, vlf: 26, earth: 27, grade: 28, ohm: 29, zone: 30, pct: 31, cool: 32, tests: 33, efk: 34, rvf: 35 };
-var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq', vlf: 'vlf', earth: 'earth', grade: 'grade', ohm: 'ohm', zone: 'zone', pct: 'pct', cool: 'cool', tests: 'tests', efk: 'efk', rvf: 'rvf' };
+var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'rvf', 'ratio'];
+var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25, vlf: 26, earth: 27, grade: 28, ohm: 29, zone: 30, pct: 31, cool: 32, tests: 33, efk: 34, rvf: 35, ratio: 36 };
+var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq', vlf: 'vlf', earth: 'earth', grade: 'grade', ohm: 'ohm', zone: 'zone', pct: 'pct', cool: 'cool', tests: 'tests', efk: 'efk', rvf: 'rvf', ratio: 'ratio' };
 function normButtons(x, strict) {
   var out = arr(x).map(function (b) { b = obj(b); return { label: str(b.label), to: str(b.to).trim(), pri: !!b.pri }; });
   return strict ? out.filter(function (b) { return b.label.trim(); }) : out;
@@ -376,6 +377,7 @@ function newBlock(type) {
     tests: clone(BENCH_TEXT.tests),
     efk: clone(BENCH_TEXT.efk),
     rvf: clone(BENCH_TEXT.rvf),
+    ratio: clone(BENCH_TEXT.ratio),
     tools: { eyebrow: '', title: '' },
     standards: { note: '' }
   }[type] || {};
@@ -1003,7 +1005,17 @@ function artRvf() {
     '<rect class="m-y" style="stroke-width:2" x="169" y="83" width="122" height="24" rx="3"/><text class="m-t m-big m-ty" x="230" y="101" text-anchor="middle">1.9 · 8 h</text>' +
     '<text class="m-t m-big m-ty" x="162" y="140">1.9</text><text class="m-t" x="198" y="140">times what?</text>';
 }
-var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq, vlf: artVlf, earth: artEarth, grade: artGrade, ohm: artOhm, zone: artZone, pct: artPct, cool: artCool, tests: artTests, efk: artEfk, rvf: artRvf };
+/* A tapped winding with its tapping leads and a selector on one of them, the core, and an untapped winding: the pair whose ratio the test
+   measures on each tapping (IEC 60076-1:2011, 11.3). A sketch. */
+function artRatio() {
+  var out = '<path class="m-l" d="M172 30l22 5l-22 5l22 5l-22 5l22 5l-22 5l22 5l-22 5l22 5l-22 5l22 5l-22 5l22 5"/>', i, y;
+  for (i = 0; i < 5; i++) { y = 35 + i * 10; out += '<path class="m-f" d="M194 ' + y + 'H212"/><circle class="' + (i === 1 ? 'm-y' : 'm-f') + '" style="stroke-width:' + (i === 1 ? 2.5 : 1.5) + '" cx="216" cy="' + y + '" r="' + (i === 1 ? 4 : 3) + '"/>'; }
+  return out + '<path class="m-y" style="stroke-width:3" d="M220 47L238 62"/><path class="m-y" style="stroke-width:2" d="M238 62V100"/>' +
+    '<path class="m-f" style="stroke-width:3" d="M250 26V104M256 26V104"/>' +
+    '<path class="m-l" d="M268 40l22 5l-22 5l22 5l-22 5l22 5l-22 5l22 5l-22 5l22 5"/>' +
+    '<text class="m-t m-big m-ty" x="160" y="126">± 0.5 %</text><text class="m-t" x="160" y="146">of what?</text>';
+}
+var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq, vlf: artVlf, earth: artEarth, grade: artGrade, ohm: artOhm, zone: artZone, pct: artPct, cool: artCool, tests: artTests, efk: artEfk, rvf: artRvf, ratio: artRatio };
 function motifArt(name) { return (ART[name] || artBay)(); }
 
 /* ---------- the home page drawing: the three areas as feeder bays on a 380 kV busbar ---------- */
@@ -1457,7 +1469,7 @@ var RENDER = {
   curve: function (data, b, ctx, page) { return bCurve(data, b, ctx, page); }, clock: function (data, b, ctx, page) { return bClock(data, b, ctx, page); },
   charge: function (data, b, ctx, page) { return bCharge(data, b, ctx, page); }, pd: function (data, b, ctx, page) { return bPd(data, b, ctx, page); },
   plate: function (data, b, ctx, page) { return bPlate(data, b, ctx, page); }, sheath: function (data, b, ctx, page) { return bSheath(data, b, ctx, page); },
-  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); }, vlf: function (data, b, ctx, page) { return bVlf(data, b, ctx, page); }, earth: function (data, b, ctx, page) { return bEarth(data, b, ctx, page); }, grade: function (data, b, ctx, page) { return bGrade(data, b, ctx, page); }, ohm: function (data, b, ctx, page) { return bOhm(data, b, ctx, page); }, zone: function (data, b, ctx, page) { return bZone(data, b, ctx, page); }, pct: function (data, b, ctx, page) { return bPct(data, b, ctx, page); }, cool: function (data, b, ctx, page) { return bCool(data, b, ctx, page); }, tests: function (data, b, ctx, page) { return bTests(data, b, ctx, page); }, efk: function (data, b, ctx, page) { return bEfk(data, b, ctx, page); }, rvf: function (data, b, ctx, page) { return bRvf(data, b, ctx, page); },
+  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); }, vlf: function (data, b, ctx, page) { return bVlf(data, b, ctx, page); }, earth: function (data, b, ctx, page) { return bEarth(data, b, ctx, page); }, grade: function (data, b, ctx, page) { return bGrade(data, b, ctx, page); }, ohm: function (data, b, ctx, page) { return bOhm(data, b, ctx, page); }, zone: function (data, b, ctx, page) { return bZone(data, b, ctx, page); }, pct: function (data, b, ctx, page) { return bPct(data, b, ctx, page); }, cool: function (data, b, ctx, page) { return bCool(data, b, ctx, page); }, tests: function (data, b, ctx, page) { return bTests(data, b, ctx, page); }, efk: function (data, b, ctx, page) { return bEfk(data, b, ctx, page); }, rvf: function (data, b, ctx, page) { return bRvf(data, b, ctx, page); }, ratio: function (data, b, ctx, page) { return bRatio(data, b, ctx, page); },
   tools: function (data, b, ctx, page) { return bTools(data, b, ctx, page); }
 };
 /* The bar the owner sees on each section in edit mode. */
@@ -4645,6 +4657,299 @@ BENCH_TEXT.pct = {
   ]
 };
 
+/* The bench for episode 36: the voltage ratio test of a power transformer ("the turns ratio test"), tap by tap.
+   Basis: the fact-check table of the day (project doc day-36-voltage-ratio-test.md, 28 December 2026; confirmed-only rule).
+   IEC 60076-1:2011 (edition 3.0): 3.4.3 with note 1, 3.4.4 and 3.5.1 to 3.5.4 in the IEC's own sample pages, which run to 3.5.4;
+   3.5.5, 3.5.8, 3.11.1, 6.1, clause 10 with Table 1 (item 2, three rows), 11.1.1, 11.1.2.1 and 11.3 in the full text in two copies
+   that agree. IEC 60076-8:1997 (the application guide), clause 6 and 6.2: read only in search passages of one full-text copy; the
+   formula of 6.2 was not seen, so part 4 uses the relation as the passages word it (the difference between the induced no-load
+   voltages drives the current through the sum of the two impedances) and is marked "not a statement of the standard".
+   The standard names no instrument, circuit, supply voltage or accuracy for the test, gives no reason for the rule of one tenth of
+   the impedance, and clause 10 does not diagnose: the bench says "inside" or "outside" the tolerance and nothing about a cause.
+   Earlier text of IEC 60076-1 ("declared ratio"; other tappings "to be agreed") is still in circulation and was not used.
+   Assumed, and said to be: the design in whole turns (the turns of one phase of each winding, taken as giving the voltage ratio
+   directly; the connection symbol is episode 17), the reading, and every start value. The lists of voltages and of tapping steps
+   are round values that were not read in a standard.
+   The reading of part 3 is set against its reference, the one that Table 1 names for the chosen tapping, so that "inside" or
+   "outside" never depends on how the assumed turns happen to round; the same reading is then shown against the tapping voltage
+   ratio of part 1, and the two figures differ. */
+
+var RATIO_U = [0.4, 0.69, 3.3, 6.6, 11, 13.8, 20, 22, 33, 66, 110, 132, 220, 230, 275, 380, 400, 500]; /* rated voltage of a winding, kV */
+var RATIO_STEP = [0.5, 0.625, 0.75, 1, 1.25, 1.5, 2, 2.5]; /* one tapping step, in per cent */
+BENCH_NUM.lh = [0, RATIO_U.length - 1, 1, 11];
+BENCH_NUM.ll = [0, RATIO_U.length - 1, 1, 8];
+BENCH_NUM.ln = [0, 16, 1, 8];
+BENCH_NUM.ls = [0, RATIO_STEP.length - 1, 1, 4];
+BENCH_PICK.lw = ['hv', 'lv']; BENCH_START.lw = 'hv';
+BENCH_NUM.lt = [1, 33, 1, 1];
+BENCH_NUM.lz = [1, 25, 0.5, 12];
+BENCH_NUM.lv = [50, 400, 1, 119];
+BENCH_NUM.lr = [-1, 1, 0.01, 0.12];
+BENCH_PICK.ld = ['tol', 'step', 'own']; BENCH_START.ld = 'tol';
+BENCH_REDRAW.ld = 1; /* the slider of the own figure is shown only when that choice is made */
+BENCH_NUM.le = [0.1, 3, 0.1, 1];
+TOOL_KEYS.ratio = ['lh', 'll', 'ln', 'ls', 'lw', 'lt', 'lz', 'lv', 'lr', 'ld', 'le'];
+
+function ratioCalc(b) {
+  function pos(v, list) { return Math.max(0, Math.min(list.length - 1, Math.round(Number(v) || 0))); }
+  function within(v, lo, hi, d) { var x = Number(v); return isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; }
+  var u1 = RATIO_U[pos(b.lh, RATIO_U)], u2 = RATIO_U[pos(b.ll, RATIO_U)], HV = Math.max(u1, u2), LV = Math.min(u1, u2), rated = HV / LV;
+  var n = Math.round(within(b.ln, 0, 16, 8)), step = RATIO_STEP[pos(b.ls, RATIO_STEP)], count = 2 * n + 1;
+  var t = Math.round(within(b.lt, 1, count, 1)), k = n + 1 - t, f = 1 + k * step / 100, hvTap = String(b.lw) !== 'lv';
+  function at(kk) { var ff = 1 + kk * step / 100; return hvTap ? rated * ff : rated / ff; }
+  var tvr = at(k), z = within(b.lz, 1, 25, 12), tolP = Math.min(0.5, z / 10), win = z / 10 < 0.5 - 1e-9 ? 'b' : z / 10 > 0.5 + 1e-9 ? 'a' : 'ab';
+  /* the assumed design: whole turns */
+  var N2 = Math.round(within(b.lv, 50, 400, 119)), N1 = Math.max(1, Math.round(rated * N2)), base = hvTap ? N1 : N2, sExact = step / 100 * base, s = Math.max(1, Math.round(sExact));
+  var turns = base + k * s, design = hvTap ? turns / N2 : N1 / turns, design0 = N1 / N2;
+  var principal = k === 0, ref = principal ? rated : design, tol = principal ? tolP : 0.5;
+  var r = Math.round(within(b.lr, -1, 1, 0.12) * 100) / 100, reading = ref * (1 + r / 100), dev = r, inside = Math.abs(dev) <= tol + 1e-9;
+  var mode = BENCH_PICK.ld.indexOf(String(b.ld)) < 0 ? BENCH_START.ld : String(b.ld), own = within(b.le, 0.1, 3, 1);
+  var diff = mode === 'tol' ? 2 * tolP : mode === 'step' ? step : own;
+  return {
+    HV: HV, LV: LV, rated: rated, n: n, step: step, count: count, t: t, k: k, f: f, hvTap: hvTap, tvr: tvr, top: at(n), bottom: at(-n), at: at,
+    tapV: (hvTap ? HV : LV) * f, z: z, tolP: tolP, win: win, loP: rated * (1 - tolP / 100), hiP: rated * (1 + tolP / 100),
+    N1: N1, N2: N2, sExact: sExact, s: s, turns: turns, design: design, design0: design0, principal: principal, ref: ref, tol: tol,
+    lo: ref * (1 - tol / 100), hi: ref * (1 + tol / 100), r: r, reading: reading, dev: dev, inside: inside,
+    nameDev: (reading - tvr) / tvr * 100, designDev: (design - tvr) / tvr * 100,
+    mode: mode, own: own, diff: diff, circ: diff / (2 * z) * 100, circTol: tolP / z * 100, circStep: step / (2 * z) * 100, circHalf: 50 / z
+  };
+}
+/* a ratio with four figures that mean something: 4.000, 12.008, 330.00, 1250.0 */
+function ratioR(x) { return x < 100 ? num(x, 3) : x < 1000 ? num(x, 2) : num(x, 1); }
+function ratioP(p) { return tidy(p) + ' %'; }
+/* a tapping factor: 1.1, 1.0125, 0.99375 */
+function ratioF(f) { return String(parseFloat(f.toFixed(5))); }
+function ratioSigned(p) { var v = Math.round(Math.abs(p) * 100 + 1e-7) / 100; return (v === 0 ? '' : p < 0 ? '−' : '+') + v.toFixed(2) + ' %'; }
+function ratioWarn(t) { return '<span class="warn">' + t + '</span>'; }
+function ratioTapWords(C) {
+  return C.principal ? 'the principal tapping' : (C.k > 0 ? 'a plus tapping, ' : 'a minus tapping, ') + Math.abs(C.k) + (Math.abs(C.k) === 1 ? ' step ' : ' steps ') + (C.k > 0 ? 'above' : 'below') + ' the principal one';
+}
+BENCH_SHOW.lh = function (b) { return tidy(RATIO_U[Math.max(0, Math.min(RATIO_U.length - 1, Math.round(Number(b.lh) || 0)))]) + ' kV'; };
+BENCH_SHOW.ll = function (b) { return tidy(RATIO_U[Math.max(0, Math.min(RATIO_U.length - 1, Math.round(Number(b.ll) || 0)))]) + ' kV'; };
+BENCH_SHOW.ln = function (b) { var C = ratioCalc(b); return '± ' + C.n + ' · ' + C.count + (C.count === 1 ? ' tapping' : ' tappings'); };
+BENCH_SHOW.ls = function (b) { return ratioP(ratioCalc(b).step); };
+BENCH_SHOW.lt = function (b) { var C = ratioCalc(b); return C.t + ' of ' + C.count; };
+BENCH_SHOW.lz = function (b) { return ratioP(ratioCalc(b).z); };
+BENCH_SHOW.lv = function (b) { return String(ratioCalc(b).N2); };
+BENCH_SHOW.lr = function (b) { return ratioSigned(ratioCalc(b).r); };
+BENCH_SHOW.le = function (b) { return ratioP(ratioCalc(b).own); };
+
+/* part 1: the tapping voltage ratio of every tapping, as marks against the tapping number */
+function ratioSteps(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 220 : 240, L = nar ? 50 : 58, R = 14, T = 30, B = 38, pw = W - L - R, ph = H - T - B, i, kk, v, x, y;
+  var hi = Math.max(C.top, C.bottom), lo = Math.min(C.top, C.bottom), pad = (hi - lo) * 0.12 || hi * 0.02, y0 = lo - pad, y1 = hi + pad, slot = pw / C.count, half = Math.max(2, Math.min(9, slot * 0.36));
+  function X(tt) { return L + (tt - 0.5) * slot; }
+  function Y(q) { return T + (y1 - q) / (y1 - y0) * ph; }
+  var out = '<svg class="bc cp pz' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + (C.count === 1 ? 'No tapping range: one connection, with the rated voltage ratio of ' + ratioR(C.rated) + '.' : 'The tapping voltage ratio of the ' + C.count + ' tappings, from ' + ratioR(C.top) +
+    ' on tapping 1 to ' + ratioR(C.bottom) + ' on tapping ' + C.count + '. Tapping ' + C.t + ': ' + ratioR(C.tvr) + '.') + '">';
+  var marks = C.count === 1 ? [C.rated] : [hi, C.rated, lo];
+  for (i = 0; i < marks.length; i++) out += '<path class="bc-grid' + (marks[i] === C.rated ? ' strong' : '') + '" d="M' + L + ' ' + f1(Y(marks[i])) + 'H' + (L + pw) + '"/><text class="bc-ax' + (marks[i] === C.rated ? '' : ' dim') + '" x="' + (L - 7) + '" y="' + f1(Y(marks[i]) + 4) + '" text-anchor="end">' + ratioR(marks[i]) + '</text>';
+  x = X(C.n + 1);
+  out += '<path class="zn-proj" d="M' + f1(x) + ' ' + T + 'V' + (T + ph) + '"/>';
+  for (i = 1; i <= C.count; i++) {
+    kk = C.n + 1 - i; v = C.at(kk); x = X(i); y = Y(v);
+    if (i !== C.t) out += '<path class="bc-other" d="M' + f1(x - half) + ' ' + f1(y) + 'H' + f1(x + half) + '"/>';
+  }
+  x = X(C.t); y = Y(C.tvr);
+  out += '<path class="zn-proj" d="M' + f1(x) + ' ' + f1(y) + 'V' + (T + ph) + '"/><path class="bc-sel" d="M' + f1(x - half) + ' ' + f1(y) + 'H' + f1(x + half) + '"/><circle class="bc-dot" cx="' + f1(x) + '" cy="' + f1(y) + '" r="6.5"/>';
+  out += '<rect class="bc-frame" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '"/>';
+  /* the marks run from one corner of the plot to the opposite one, so the figure of the chosen tapping stands above the frame */
+  out += '<text class="oh-t on" x="' + (L + pw) + '" y="18" text-anchor="end">' + (C.count === 1 ? 'the only connection' : 'tapping ' + C.t) + ': ' + ratioR(C.tvr) + '</text>';
+  out += '<text class="bc-ax" x="' + f1(X(1)) + '" y="' + (T + ph + 16) + '" text-anchor="' + (C.count === 1 ? 'middle' : 'start') + '">1</text>';
+  if (C.count > 1) out += '<text class="bc-ax" x="' + f1(X(C.count)) + '" y="' + (T + ph + 16) + '" text-anchor="end">' + C.count + '</text><text class="bc-ax dim" x="' + f1(X(C.n + 1)) + '" y="' + (T + ph + 16) + '" text-anchor="middle">' + (C.n + 1) + '</text>';
+  out += '<text class="bc-ax dim" x="' + f1(L + pw / 2) + '" y="' + (H - 5) + '" text-anchor="middle">' + (nar ? 'Tapping number · dashed: the principal one' : 'Tapping number · the dashed line is the principal tapping') + '</text>';
+  return out + '</svg>';
+}
+function ratioOutA(b) {
+  var C = ratioCalc(b), hv = tidy(C.HV) + ' kV', lv = tidy(C.LV) + ' kV', range = '± ' + C.n + ' × ' + ratioP(C.step);
+  var note = C.n === 0 ? hv + ' / ' + lv : C.hvTap ? '(' + tidy(C.HV) + ' ' + range + ') / ' + lv : lv + ' ' + range + ', with ' + hv + ' untapped';
+  var how = C.principal ? ratioR(C.rated) + ' · the rated voltage ratio itself' : ratioR(C.rated) + (C.hvTap ? ' × ' : ' ÷ ') + ratioF(C.f) + ' · rated voltage ratio ' + (C.hvTap ? '×' : '÷') + ' tapping factor';
+  var out = '<div class="bench-read">' + bigRead(C.n === 0 ? 'Voltage ratio, with no tapping range' : 'Tapping voltage ratio on tapping ' + C.t, ratioR(C.tvr), '', how + (C.n === 0 ? ' · 3.4.4' : ' · 3.5.8')) +
+    '<div class="read-side"><span class="read-l">' + (C.n === 0 ? 'The two windings' : C.hvTap ? 'Short notation (6.1)' : 'Tapping range') + '</span><span class="read-t">' + note + ' <small>' + (C.count === 1 ? 'no tapping range: one connection, and one measurement' : C.count + ' tappings; the principal one in the middle') + '</small></span>' +
+    '<span class="read-l gap">Rated voltage ratio (3.4.4)</span><span class="read-t">' + ratioR(C.rated) + ' <small>' + hv + ' ÷ ' + lv + '</small></span>' +
+    (C.n === 0 ? '' : '<span class="read-l gap">Tapping ' + C.t + ' is</span><span class="read-t">' + ratioTapWords(C) + ' <small>tapping factor ' + ratioF(C.f) + ': ' + tidy(C.tapV) + ' kV at no load on the tapped winding, with rated voltage on the other one (3.5.3)</small></span>') + '</div></div>';
+  out += '<div class="bench-chart">' + ratioSteps(C) + '</div>' + chartKey([['key-other', 'Each tapping: its tapping voltage ratio'], ['key-ring', 'The tapping you chose']]);
+  out += '<div class="tbl kv wrap"><table><caption>The ratio, tapping by tapping (computed from the definitions)</caption><tbody>' + kvRows(C.n === 0 ? [
+    ['The only connection: the rated voltage ratio', ratioR(C.rated)],
+    ['Measurements: the ratio is measured on each tapping (11.3)', '1']
+  ] : [
+    ['Tapping 1: the highest plus tapping (a numbering of the bench)', ratioR(C.top)],
+    ['Tapping ' + (C.n + 1) + ': the principal tapping', ratioR(C.rated)],
+    ['Tapping ' + C.count + ': the lowest minus tapping', ratioR(C.bottom)],
+    ['Tappings, and so measurements: the ratio is measured on each tapping (11.3)', String(C.count)]
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the standard (IEC 60076-1:2011):</b> the rated voltage ratio is the rated voltage of a winding divided by that of another winding with a lower or equal rated voltage (3.4.4). A tapping is a specific connection of a tapped winding, with a definite number of effective turns (3.5.1); the principal tapping is the one to which the rated quantities are related (3.5.2). ' +
+    'The tapping factor expresses the relative number of effective turns: 1 on the principal tapping, above 1 on a plus tapping, below 1 on a minus tapping (3.5.3 to 3.5.5). The tapping voltage ratio is the rated voltage ratio multiplied by the tapping factor of the tapped winding if that is the high-voltage winding, and divided by it if that is the low-voltage winding (3.5.8). ' +
+    'The short notation of a tapping range follows the standard\'s own example, (160 ± 10 × 1,5 %) / 66 kV, with the principal tapping in the middle of the range unless otherwise specified (6.1). <b>Arithmetic:</b> every ratio shown. <b>Not from a standard:</b> the values of the sliders, and the numbering of the tappings from the highest plus tapping.</p>';
+  return out;
+}
+
+/* part 2: the tolerance on the principal tapping against the impedance: the lower of a) and b) */
+function ratioTol(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 234 : 254, L = nar ? 50 : 58, R = 14, T = 30, B = 44, pw = W - L - R, ph = H - T - B, z1 = 25, top = 0.65, i, v;
+  function X(z) { return L + z / z1 * pw; }
+  function Y(p) { return T + (1 - Math.min(p, top) / top) * ph; }
+  var out = '<svg class="bc cp pz' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The tolerance on the principal tapping against the actual percentage impedance: one tenth of the impedance up to 5 per cent, then 0.5 per cent. At ' +
+    tidy(C.z) + ' per cent it is plus or minus ' + tidy(C.tolP) + ' per cent.">';
+  for (i = 0; i <= 3; i++) { v = i * 0.2; out += '<path class="bc-grid" d="M' + L + ' ' + f1(Y(v)) + 'H' + (L + pw) + '"/><text class="bc-ax dim" x="' + (L - 7) + '" y="' + f1(Y(v) + 4) + '" text-anchor="end">' + tidy(v) + ' %</text>'; }
+  for (i = 5; i <= z1; i += 5) out += '<path class="bc-grid minor" d="M' + f1(X(i)) + ' ' + T + 'V' + (T + ph) + '"/><text class="bc-ax" x="' + f1(X(i)) + '" y="' + (T + ph + 17) + '" text-anchor="' + (i === z1 ? 'end' : 'middle') + '">' + i + ' %</text>';
+  /* a) and b) where each is not the lower one, dashed; the lower of the two, solid */
+  out += '<path class="tc-thr" d="M' + L + ' ' + f1(Y(0.5)) + 'H' + f1(X(5)) + '"/><path class="tc-thr" d="M' + f1(X(5)) + ' ' + f1(Y(0.5)) + 'L' + f1(X(top * 10)) + ' ' + f1(Y(top)) + '"/>';
+  out += '<path class="bc-sel" d="M' + L + ' ' + f1(Y(0)) + 'L' + f1(X(5)) + ' ' + f1(Y(0.5)) + 'H' + (L + pw) + '"/>';
+  out += '<path class="zn-proj" d="M' + L + ' ' + f1(Y(C.tolP)) + 'H' + f1(X(C.z)) + 'V' + (T + ph) + '"/><circle class="bc-dot" cx="' + f1(X(C.z)) + '" cy="' + f1(Y(C.tolP)) + '" r="6.5"/>';
+  /* the figures stand above the frame, where no line and no projection runs */
+  out += '<text class="oh-t on" x="' + (L + pw) + '" y="18" text-anchor="end">' + tidy(C.z) + ' %: ± ' + tidy(C.tolP) + ' % · ' + (C.win === 'a' ? 'a) is the lower' : C.win === 'b' ? 'b) is the lower' : 'a) and b) are equal') + '</text>';
+  out += '<rect class="bc-frame" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '"/>';
+  out += '<text class="bc-ax dim" x="' + f1(L + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + (nar ? 'Impedance on the principal tapping' : 'Actual percentage impedance on the principal tapping') + '</text>';
+  return out + '</svg>';
+}
+function ratioOutB(b) {
+  var C = ratioCalc(b), zT = ratioP(C.z), bT = '± ' + ratioP(C.z / 10), tT = '± ' + ratioP(C.tolP);
+  var lower = C.win === 'a' ? 'a) is the lower of the two' : C.win === 'b' ? 'b) is the lower of the two' : 'the two are equal';
+  var out = '<div class="bench-read">' + bigRead('Tolerance on the principal tapping', '± ' + tidy(C.tolP), '%', 'the lower of a) ± 0.5 % and b) ' + bT + ' · ' + lower + ' · Table 1') +
+    '<div class="read-side"><span class="read-l">a) of the specified ratio</span><span class="read-t">± 0.5 %</span>' +
+    '<span class="read-l gap">b) one tenth of the actual percentage impedance</span><span class="read-t">' + bT + ' <small>' + zT + ' ÷ 10</small></span>' +
+    '<span class="read-l gap">The measured ratio may lie from</span><span class="read-t">' + ratioR(C.loP) + ' to ' + ratioR(C.hiP) + ' <small>around the specified ratio, ' + ratioR(C.rated) + ' · arithmetic</small></span></div></div>';
+  out += '<div class="bench-chart">' + ratioTol(C) + '</div>' + chartKey([['key-sel', 'The lower of a) and b)'], ['key-fix', 'a) and b) where each is not the lower'], ['key-ring', 'Your impedance']]);
+  if (C.win === 'b') out += '<p class="chart-note">Below 5 % impedance b) is the lower value: half a percent is a ceiling, not the rule (a reading of rows a) and b); the figure is computed from Table 1).</p>';
+  out += '<p class="fine"><b>From the standard (IEC 60076-1:2011, Table 1, item 2):</b> the measured voltage ratio at no load on the principal tapping, for a specified first pair of windings (or on the extreme tappings, if specified): the lower of a) ± 0,5 % of the specified ratio and b) ± 1/10 of the actual percentage impedance on the principal tapping. ' +
+    'Why a tolerance at all: turns ratios cannot always match the specified voltage ratios with high accuracy; a transformer complies when the quantities subject to tolerances are within Table 1, and the tolerances serve acceptance or rejection only (clause 10). ' +
+    '<b>Not said by the standard:</b> a reason for the rule of one tenth of the impedance. <b>Taken by the bench:</b> the ratio of the two rated voltages as the specified ratio. Earlier text of IEC 60076-1 is still in circulation and words this table differently; it was not used.</p>';
+  return out;
+}
+
+/* part 3: a reading against its reference */
+function ratioRows(rows) { return rows.filter(function (r) { return !!r; }); }
+function ratioOutC(b) {
+  var C = ratioCalc(b), devT = ratioSigned(C.dev), tolT = '± ' + ratioP(C.tol), where = C.inside ? 'inside the tolerance of ' + tolT : 'outside the tolerance of ' + tolT;
+  var frac = C.hvTap ? C.turns + ' ÷ ' + C.N2 : C.N1 + ' ÷ ' + C.turns;
+  var refWords = C.principal ? 'the specified ratio' : 'the design value of turns ratio: ' + frac + ' turns, an assumed design';
+  var out = '<div class="bench-read">' + bigRead((C.n === 0 ? 'The reading' : 'The reading on tapping ' + C.t) + ', against its reference', C.inside ? devT.replace(' %', '') : ratioWarn(devT.replace(' %', '')), '%', C.inside ? where : ratioWarn(where)) +
+    '<div class="read-side"><span class="read-l">' + (C.n === 0 ? 'The reference' : 'The reference on this tapping') + '</span><span class="read-t">' + ratioR(C.ref) + ' <small>' + refWords + '</small></span>' +
+    '<span class="read-l gap">The measured ratio may lie from</span><span class="read-t">' + ratioR(C.lo) + ' to ' + ratioR(C.hi) + ' <small>' + tolT + ' of the reference · Table 1</small></span>' +
+    '<span class="read-l gap">The reading</span><span class="read-t">' + (C.inside ? ratioR(C.reading) : ratioWarn(ratioR(C.reading))) + ' <small>' + (C.principal ? 'as a ratio: the reference with the deviation applied' : ratioSigned(C.nameDev) + ' against the tapping voltage ratio of part 1, ' + ratioR(C.tvr)) + '</small></span></div></div>';
+  out += '<div class="bench-chart">' + zoneStrip({ lo: -1.25, hi: 1.25, band: [-C.tol, C.tol], set: 0, point: C.dev, bad: !C.inside, axis: 'Deviation from the reference',
+    tick: function (t) { return t === 0 ? '0' : (t < 0 ? '−' : '+') + tidy(Math.abs(t)) + ' %'; },
+    labels: { band: ['−' + ratioP(C.tol), '+' + ratioP(C.tol)], set: 'reference: ' + ratioR(C.ref), point: 'reading: ' + devT },
+    aria: 'Around the reference of ' + ratioR(C.ref) + ': the tolerance of plus or minus ' + tidy(C.tol) + ' per cent, and the reading at ' + devT.replace('−', 'minus ').replace('+', 'plus ').replace(' %', '') + ' per cent, ' + (C.inside ? 'inside' : 'outside') + ' the tolerance.' }) + '</div>' +
+    chartKey([['key-band', 'The tolerance of Table 1'], ['key-sel', 'The reference'], [C.inside ? 'key-fix' : 'key-you', 'The reading']]);
+  if (!C.inside) out += '<p class="chart-note">Clause 10: a transformer complies when the quantities subject to tolerances are within Table 1, and the tolerances serve acceptance or rejection only. The clause does not say what a deviation is a sign of, and neither does this bench.</p>';
+  /* turns that do not divide well give an assumed design that lies far from the tapping voltage ratio: the bench says so, and passes no verdict on it */
+  if (!C.principal && Math.abs(C.designDev) > 0.5 + 1e-9) out += '<p class="chart-note">About the assumed design: one tapping step of ' + ratioP(C.step) + ' of ' + (C.hvTap ? C.N1 : C.N2) + ' turns would be ' + tidy(C.sExact) + ' turns, and the bench takes ' + C.s + (C.s === 1 ? ' whole turn' : ' whole turns') +
+    '. With these turns the design value of this tapping lies ' + ratioSigned(C.designDev) + ' from the tapping voltage ratio of part 1. Other turns in this part give another design value.</p>';
+  out += '<div class="tbl kv wrap"><table><caption>The assumed design, in whole turns, and the reading</caption><tbody>' + kvRows(ratioRows([
+    ['Turns of the low-voltage winding' + (C.hvTap || C.n === 0 ? '' : ' on the principal tapping') + ', one phase (assumed)', String(C.N2)],
+    ['Turns of the high-voltage winding' + (C.hvTap && C.n > 0 ? ' on the principal tapping' : '') + ': ' + ratioR(C.rated) + ' × ' + C.N2 + ', in whole turns', String(C.N1)],
+    C.n === 0 ? null : ['One tapping step: ' + ratioP(C.step) + ' of ' + (C.hvTap ? C.N1 : C.N2) + ' turns = ' + tidy(C.sExact) + ', in whole turns', String(C.s)],
+    C.n === 0 ? null : ['Turns of the tapped winding on tapping ' + C.t, String(C.turns)],
+    ['Design value of turns ratio' + (C.n === 0 ? '' : ' on this tapping') + ': ' + frac, ratioR(C.design)],
+    C.n === 0 ? null : ['The tapping voltage ratio on this tapping (part 1; 3.5.8)', ratioR(C.tvr)],
+    ['Table 1, for ' + (C.n === 0 ? 'the principal tapping' : 'this tapping'), C.principal ? 'the lower of a) and b), against the specified ratio' : '± 0.5 % of the design value of turns ratio'],
+    ['Deviation: (reading − reference) ÷ reference', C.inside ? devT : ratioWarn(devT)],
+    C.principal ? null : ['The same reading against the tapping voltage ratio of part 1', ratioSigned(C.nameDev)]
+  ])) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the standard (Table 1, item 2):</b> on the other tappings of the same pair of windings, and for further pairs of windings: ± 0,5 % of the design value of turns ratio. On the principal tapping the reference is the specified ratio, with the tolerance of part 2. So the reference changes from the principal tapping to the others. ' +
+    'The test itself (11.3) has three sentences: the voltage ratio is measured on each tapping; the polarity of single-phase transformers and the connection symbol of three-phase transformers are checked (episode #17); if a voltage measurement is used, the voltages of both windings are measured at the same time. It names no instrument, circuit, supply voltage or accuracy. ' +
+    '<b>Assumed:</b> the design. The bench builds it in whole turns from the turns of the low-voltage winding, and takes the turns of one phase of each winding as giving the voltage ratio directly; the design value of a real transformer is its manufacturer\'s. The reading is a figure you set, as a deviation from the reference. ' +
+    '<b>Taken by the bench:</b> no extreme tapping is specified, so every tapping other than the principal one is held against the design value. <b>Arithmetic:</b> the turns, the band, the reading as a ratio and the two deviations.</p>';
+  return out;
+}
+
+/* part 4: two equal transformers in parallel: the circulating current against the impedance */
+function ratioPar(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 254 : 274, L = nar ? 46 : 56, R = 14, T = 30, B = 44, pw = W - L - R, ph = H - T - B, z0 = 1, z1 = 25, top = 30, i, z, a = [], h = [], u = [];
+  function X(v) { return L + (v - z0) / (z1 - z0) * pw; }
+  function Y(p) { return T + (1 - Math.min(p, top) / top) * ph; }
+  var out = '<svg class="bc cp pz' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The circulating current between two equal transformers in parallel, in per cent of the rated current, against their impedance from 1 to 25 per cent. With a difference of ' +
+    tidy(C.diff) + ' per cent between the two ratios at ' + tidy(C.z) + ' per cent impedance it is ' + num(C.circ, 1) + ' per cent. Computed; not a statement of the standard.">';
+  for (i = 0; i <= top; i += 10) out += '<path class="bc-grid" d="M' + L + ' ' + f1(Y(i)) + 'H' + (L + pw) + '"/><text class="bc-ax dim" x="' + (L - 7) + '" y="' + f1(Y(i) + 4) + '" text-anchor="end">' + i + ' %</text>';
+  for (i = 5; i <= z1; i += 5) out += '<path class="bc-grid minor" d="M' + f1(X(i)) + ' ' + T + 'V' + (T + ph) + '"/><text class="bc-ax" x="' + f1(X(i)) + '" y="' + (T + ph + 17) + '" text-anchor="' + (i === z1 ? 'end' : 'middle') + '">' + i + ' %</text>';
+  for (i = 0; i <= 96; i++) {
+    z = z0 + (z1 - z0) * i / 96;
+    a.push(f1(X(z)) + ',' + f1(Y(Math.min(0.5, z / 10) / z * 100)));
+    if (50 / z <= top && z <= 5) h.push(f1(X(z)) + ',' + f1(Y(50 / z)));
+    if (C.diff / (2 * z) * 100 <= top) u.push(f1(X(z)) + ',' + f1(Y(C.diff / (2 * z) * 100)));
+  }
+  /* with ± 0.5 % alone, below 5 % impedance: what row b) of Table 1 takes away (computed) */
+  out += '<polyline class="tc-thr" points="' + h.join(' ') + '"/>';
+  out += '<polyline class="' + (C.mode === 'tol' ? 'bc-sel' : 'bc-other') + '" points="' + a.join(' ') + '"/>';
+  if (C.mode !== 'tol') out += '<polyline class="bc-sel" points="' + u.join(' ') + '"/>';
+  out += '<path class="zn-proj" d="M' + L + ' ' + f1(Y(C.circ)) + 'H' + f1(X(C.z)) + 'V' + (T + ph) + '"/><circle class="bc-dot" cx="' + f1(X(C.z)) + '" cy="' + f1(Y(C.circ)) + '" r="6.5"/>';
+  /* the figures stand above the frame: a large difference of your own sends its line through every corner of the plot */
+  out += '<text class="oh-t on" x="' + (L + pw) + '" y="18" text-anchor="end">' + tidy(C.diff) + ' % apart at ' + tidy(C.z) + ' %: ' + num(C.circ, 1) + ' % · computed</text>';
+  out += '<rect class="bc-frame" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '"/>';
+  out += '<text class="bc-ax dim" x="' + f1(L + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Impedance of each of the two units</text>';
+  return out + '</svg>';
+}
+function ratioOutD(b) {
+  var C = ratioCalc(b), zT = ratioP(C.z), dT = ratioP(C.diff);
+  var from = C.mode === 'tol' ? 'both at opposite edges of the tolerance of part 2: 2 × ' + ratioP(C.tolP) : C.mode === 'step' ? 'one tapping step apart, the step of part 1' : 'your own figure';
+  var keys = [[C.mode === 'tol' ? 'key-sel' : 'key-other', 'At opposite edges of the tolerance of Table 1'], ['key-fix', 'With ± 0.5 % alone, below 5 % impedance']];
+  if (C.mode !== 'tol') keys.unshift(['key-sel', 'Your difference: ' + dT.replace(' %', '&nbsp;%')]);
+  keys.push(['key-ring', 'Your point']);
+  var out = '<div class="bench-read">' + bigRead('Circulating current between two equal units', num(C.circ, 1), '%', 'of the rated current · ' + dT + ' ÷ (' + zT + ' + ' + zT + ') · computed, not a statement of the standard') +
+    '<div class="read-side"><span class="read-l">The difference between the two ratios</span><span class="read-t">' + dT + ' <small>' + from + '</small></span>' +
+    '<span class="read-l gap">Impedance of each unit</span><span class="read-t">' + zT + ' <small>the value of part 2, taken for both</small></span>' +
+    '<span class="read-l gap">The guide\'s own example</span><span class="read-t">1/20 of the rated current <small>1 % of difference, 10 % impedance (IEC 60076-8:1997, 6.2; passages of one copy)</small></span></div></div>';
+  out += '<div class="bench-chart">' + ratioPar(C) + '</div>' + chartKey(keys);
+  out += '<div class="tbl kv wrap"><table><caption>Two equal units in parallel, at ' + zT + ' impedance each (computed)</caption><tbody>' + kvRows([
+    ['Your difference ÷ the sum of the two impedances: ' + dT + ' ÷ ' + ratioP(2 * C.z), num(C.circ, 1) + ' %'],
+    ['Both at opposite edges of the tolerance of Table 1: ' + ratioP(2 * C.tolP) + ' apart', num(C.circTol, 1) + ' %'],
+    ['One tapping step apart: ' + ratioP(C.step), num(C.circStep, 1) + ' %'],
+    ['If the tolerance were ± 0.5 % at every impedance: 1 % apart', num(C.circHalf, 1) + ' %']
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>Read in passages of one copy of IEC 60076-8:1997 (clause 6 and 6.2):</b> parallel operation means direct terminal-to-terminal connection in the same installation; for it to succeed the transformers need the same phase-angle relation (clock-hour number), the same ratio with some tolerance and a similar tapping range, and the same relative short-circuit impedance with some tolerance. ' +
+    'Two transformers with slightly different ratios, energized in parallel, give a circulating current: the difference between the induced no-load voltages drives it through the sum of the two impedances, which are mainly inductive. With 1 % of difference and 10 % impedance it is 1/20 of the rated current. The formula of 6.2 itself was not seen. ' +
+    '<b>Computed, not a statement of the standard:</b> everything else in this part, for two units of the same rated power and the same impedance. Two units at opposite edges of the tolerance circulate 4.2 % of the rated current at 12 % impedance and 10 % at 5 % and below; with ± 0.5 % alone it would be 12.5 % at 4 % and 25 % at 2 %. <b>Not said by the standard:</b> that this is why row b) exists.</p>';
+  return out;
+}
+function bRatio(data, b, ctx, page) {
+  var s = ctx.bench || benchDefaults();
+  function part(n, title, small, controls, id, out) {
+    return '<div class="tool-part"><h3><b>' + n + '</b>' + title + (small ? ' <small>' + small + '</small>' : '') + '</h3><div class="tool-grid"><form class="controls" autocomplete="off">' + controls +
+      '</form><div class="tool-out" id="' + id + '" aria-live="polite">' + out + '</div></div></div>';
+  }
+  return '<section class="sec tight"><div class="wrap">' + toolCrumbs(data, b, page) + '<div class="tool" id="tool-ratio">' + toolHead(data, b, ctx, 'IEC 60076-1', page) +
+    part(1, 'A ratio for each tapping', 'IEC 60076-1:2011, 3.4.4 · 3.5.8 · 6.1',
+      benchSlider(s, 'lh', 'Rated voltage of one winding') + benchSlider(s, 'll', 'Rated voltage of the other winding') +
+      benchSlider(s, 'ln', 'Tapping steps on each side') + benchSlider(s, 'ls', 'One tapping step') +
+      '<div><span class="ctl-l">The tapped winding</span>' + benchPick(s, 'lw', [['hv', 'High voltage'], ['lv', 'Low voltage']], 'n2 txt') + '</div>' +
+      benchSlider(s, 'lt', 'The tapping', ratioCalc(s).count), 'ratio-out-a', ratioOutA(s)) +
+    part(2, 'How close: the principal tapping', 'Table 1 · the lower of a) and b)',
+      benchSlider(s, 'lz', 'Actual percentage impedance'), 'ratio-out-b', ratioOutB(s)) +
+    part(3, 'A reading against its reference', 'Table 1 · an assumed design · arithmetic',
+      benchSlider(s, 'lv', 'Turns of the low-voltage winding, assumed') + benchSlider(s, 'lr', 'The reading, against its reference'), 'ratio-out-c', ratioOutC(s)) +
+    part(4, 'Why so close: two transformers in parallel', 'IEC 60076-8:1997, 6.2 · passages of one copy · computed',
+      '<div><span class="ctl-l">The difference between the two ratios</span>' + benchPick(s, 'ld', [['tol', 'Both at opposite edges of the tolerance'], ['step', 'One tapping step apart'], ['own', 'My own figure']], 'n1 txt') + '</div>' +
+      (ratioCalc(s).mode === 'own' ? benchSlider(s, 'le', 'My own figure') : '') + benchReset('ratio'), 'ratio-out-d', ratioOutD(s)) +
+    listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+BENCH_OUTS.ratio = [['ratio-out-a', ratioOutA], ['ratio-out-b', ratioOutB], ['ratio-out-c', ratioOutC], ['ratio-out-d', ratioOutD]];
+/* the slider of the tapping ends at the last tapping of the range, and a tapping beyond it is brought back to it */
+BENCH_AFTER.ratio = function (b) {
+  var e = IS_BROWSER ? document.getElementById('bench-lt') : null, C = ratioCalc(b);
+  if (e) { e.max = C.count; e.value = C.t; }
+};
+
+/* The starting text of the tool. It is content, so the owner can change it. */
+BENCH_TEXT.ratio = {
+  eyebrow: 'IEC 60076-1:2011 · 11.3 · Table 1 · computed values marked',
+  title: 'The turns ratio test: half a percent of what?',
+  text: 'Every power transformer has its voltage ratio measured on each tapping: on site, the turns ratio test. Set the rated voltages and the tapping range and read the ratio of every tapping. Then read the tolerance of Table 1 on the principal tapping, where half a percent is a ceiling and not the rule; hold a reading against its reference, which changes on the other tappings; and see what a difference between two ratios does to two transformers in parallel. The design in turns is assumed, and every figure the bench works out is marked as computed.',
+  notes: [
+    'What was read. IEC 60076-1:2011, Power transformers – Part 1: General (edition 3.0, 20 April 2011): the definitions up to 3.5.4 in the IEC\'s own sample pages; 3.5.5, 3.5.8, 3.11.1, 6.1, clause 10 with Table 1, 11.1.1, 11.1.2.1 and 11.3 in the full text in two copies that agree. IEC 60076-8:1997, Power transformers – Application guide, clause 6 and 6.2: only in search passages of one full-text copy, and marked so wherever it appears.',
+    'The name of the test. On site it is the turns ratio test. IEC 60076-1:2011 calls it the measurement of voltage ratio and check of phase displacement (11.3). It is a routine test, item b of the list of ten in 11.1.2.1: a test to which each individual transformer is subjected (3.11.1).',
+    'The three sentences of 11.3. The voltage ratio is measured on each tapping. The polarity of single-phase transformers and the connection symbol of three-phase transformers are checked (the connection symbol is episode #17). If a voltage measurement is used, the voltages of both windings are measured at the same time. The clause names no instrument, circuit, supply voltage or accuracy, and gives no reason for measuring both voltages at the same time.',
+    'On each tapping. In the other tests a tapped winding stays on the principal tapping unless the test clause requires otherwise (11.1.1, among other general requirements: tests at the manufacturer\'s works unless otherwise agreed, an external cooling medium between 10 °C and 40 °C, measuring systems of certified, traceable accuracy). The clause of this test does require otherwise: 17 tappings mean 17 measurements.',
+    'The ratio and the tappings. Rated voltage ratio (3.4.4), tapping (3.5.1), principal tapping (3.5.2), tapping factor (3.5.3), plus and minus tappings (3.5.4, 3.5.5), tapping voltage ratio (3.5.8), and the short notation of a tapping range (6.1), each as quoted in part 1.',
+    'Table 1, item 2. Principal tapping, for a specified first pair of windings, or the extreme tappings if specified: the lower of a) ± 0,5 % of the specified ratio and b) ± 1/10 of the actual percentage impedance on the principal tapping. Other tappings of the same pair, and further pairs of windings: ± 0,5 % of the design value of turns ratio. The standard gives no reason for the rule of one tenth of the impedance.',
+    'What a tolerance is for (clause 10). Turns ratios cannot always match the specified voltage ratios with high accuracy, particularly in large multi-winding transformers with relatively low rated voltages. A transformer complies when the quantities subject to tolerances are within Table 1; the tolerances serve acceptance or rejection only. The clause does not diagnose: what a deviation is a sign of is not stated, and this bench does not state it either.',
+    'A caution about editions. Earlier text of IEC 60076-1 is still in circulation and differs: it says “declared ratio” and leaves the other tappings “to be agreed, but not less than the lesser of a) and b)”. The bench follows the edition of 2011.',
+    'In parallel: read in passages of one copy. IEC 60076-8:1997, clause 6 and 6.2, as quoted in part 4, with the guide\'s own example: 1 % of difference and 10 % impedance give 1/20 of the rated current. The formula of 6.2 itself was not seen. Everything else in part 4 is computed with that relation for two units of the same rated power and impedance, and is not a statement of the standard.',
+    'Choices of the bench, and what is not here. The start values are the episode\'s example, which is assumed: (132 ± 8 × 1.25 %) / 33 kV with the high-voltage winding tapped, 12 % impedance, and a design of 476 and 119 turns with 6 turns to a step, so that tapping 1 is 524 ÷ 119 = 4.403. The bench numbers the tappings from the highest plus tapping, takes the ratio of the rated voltages as the specified ratio, and builds the assumed design in whole turns; the lists of voltages and of tapping steps are round values that were not read in a standard. Not here: test voltages, three-winding transformers and autotransformers, what an on-load tap-changer does during the test, the meaning of the connection symbol (episode #17) and IEEE C57.12.90. This is not a design or a specification.'
+  ]
+};
+
 /* The bench for episode 35: the rated voltage factor of a voltage transformer, "1.9 for 8 hours".
    Basis: the fact-check table of the day (project doc day-35-rated-voltage-factor.md, 27 December 2026; confirmed-only rule).
    IEC 61869-3:2011 (edition 1.0), read in the publisher's sample pages, which run to 5.301.3: 3.1.308, 3.2.303, 5.5.304 NOTE 301,
@@ -6041,7 +6346,7 @@ function zoneStrip(o) {
   var out = '<svg class="bc cp zn' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + o.aria + '">';
   for (n = Math.ceil(o.lo / step - 1e-9); n * step <= o.hi + 1e-9; n++) {
     t = n * step;
-    out += '<path class="bc-grid" d="M' + f1(X(t)) + ' 66V112"/><text class="bc-ax" x="' + f1(X(t)) + '" y="130" text-anchor="' + (X(t) < x0 + 16 ? 'start' : X(t) > x0 + pw - 16 ? 'end' : 'middle') + '">' + tidy(t) + ' %</text>';
+    out += '<path class="bc-grid" d="M' + f1(X(t)) + ' 66V112"/><text class="bc-ax" x="' + f1(X(t)) + '" y="130" text-anchor="' + (X(t) < x0 + 16 ? 'start' : X(t) > x0 + pw - 16 ? 'end' : 'middle') + '">' + (o.tick ? o.tick(t) : tidy(t) + ' %') + '</text>';
   }
   out += '<path class="bc-frame" d="M' + x0 + ' 112H' + (x0 + pw) + '"/>';
   if (o.line != null) {
@@ -8105,7 +8410,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     buildDocument: buildDocument, normalize: normalize, validate: validate, fnv: fnv, parseRoute: parseRoute, renderShell: renderShell,
     parseRef: parseRef, refIndex: refIndex, parseChapters: parseChapters, chaptersText: chaptersText, opTime: opTime, tolMult: tolMult,
-    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, vlfCalc: vlfCalc, vlfAt: vlfAt, earthCalc: earthCalc, gradeCalc: gradeCalc, gradeAt: gradeAt, ohmCalc: ohmCalc, zoneCalc: zoneCalc, pctCalc: pctCalc, coolCalc: coolCalc, testsCalc: testsCalc, efkCalc: efkCalc, efkAt: efkAt, rvfCalc: rvfCalc, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
+    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, vlfCalc: vlfCalc, vlfAt: vlfAt, earthCalc: earthCalc, gradeCalc: gradeCalc, gradeAt: gradeAt, ohmCalc: ohmCalc, zoneCalc: zoneCalc, pctCalc: pctCalc, coolCalc: coolCalc, testsCalc: testsCalc, efkCalc: efkCalc, efkAt: efkAt, rvfCalc: rvfCalc, ratioCalc: ratioCalc, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
     toolPages: toolPages, toolEpisode: toolEpisode, toolOfVideo: toolOfVideo, toolHref: toolHref, TOOL_KINDS: TOOL_KINDS, TOOL_EP: TOOL_EP, SHARE_TO: SHARE_TO,
     parseSymbol: parseSymbol, parseTime: parseTime, fmtTime: fmtTime, slugify: slugify, siteStats: siteStats, filterVideos: filterVideos,
     libraryVideos: libraryVideos, newBlock: newBlock, BLOCKS: BLOCKS, fill: fill, hrefOf: hrefOf, accentVars: accentVars,
