@@ -157,12 +157,12 @@ function bayGlyph(cls) {
    Schema 2: the site is a list of pages, each page a list of sections ("blocks").
    Everything a visitor reads lives in this data, so the Studio can change all of it. */
 var AREA_COLORS = { blue: 'var(--blue)', orange: 'var(--orange)', green: 'var(--green)', yellow: 'var(--yellow)', red: 'var(--red)' };
-var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'rvf', 'ratio'];
+var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'rvf', 'ratio', 'reset'];
 var MOTIF_NAMES = {
   bay: 'Feeder bay (general)', curve: 'Inverse-time curves', clock: 'Clock number', knee: 'Excitation curve',
   spike: 'Voltage spikes', plate: 'CT nameplate', ramp: 'Voltage along a cable', links: 'Link box',
   diff: 'Differential zone', polarity: 'CT polarity', gis: 'GIS enclosure', charge: 'Cable capacitance and shunt reactor',
-  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence', vlf: 'Very low frequency wave', earth: 'Touch and step voltage over a grid', grade: 'Two relay curves and the grading margin', ohm: 'A pole measured with four leads', zone: 'A line on the impedance plane, with the edge of a zone', pct: 'The same percent of three bars', cool: 'Four cooling letters and 60 K', tests: 'Five kinds of test on a cable system', efk: 'Earth fault factor', rvf: 'A rating plate with a rated voltage factor', ratio: 'A tapped winding and its tapping selector'
+  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence', vlf: 'Very low frequency wave', earth: 'Touch and step voltage over a grid', grade: 'Two relay curves and the grading margin', ohm: 'A pole measured with four leads', zone: 'A line on the impedance plane, with the edge of a zone', pct: 'The same percent of three bars', cool: 'Four cooling letters and 60 K', tests: 'Five kinds of test on a cable system', efk: 'Earth fault factor', rvf: 'A rating plate with a rated voltage factor', ratio: 'A tapped winding and its tapping selector', reset: 'A voltage back below the setting, with the relay still started'
 };
 /* Interface wording. Each can be changed under Studio, Site, Wording. */
 var LABELS = {
@@ -267,6 +267,7 @@ var BLOCKS = {
   vlf: { name: 'Tool: VLF cable test', about: 'The three a.c. tests after installation of an MV cable, the very low frequency wave and the charging current (IEC 60502-2, IEC 60060-3).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   zone: { name: 'Tool: edge of Zone 1', about: 'A distance zone in secondary ohms, its edge as a band for an assumed accuracy, and what a test set injects for a three-phase fault (IEV 448; IEC 60255-121 by its sample).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   pct: { name: 'Tool: percent impedance', about: 'What the percent on a transformer rating plate is a share of, the voltage that drives the rated current, the fault current behind it and the tolerance on the number (IEC 60076-1, IEC 60076-5).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  reset: { name: 'Tool: reset ratio', about: 'Choose an overvoltage or an undervoltage relay, set its setting and its reset ratio and read the value at which the start signal goes off again; follow the two slow ramps that find the start value and the reset ratio on test; work out one result with the right reference; and hold both values against the voltage a system returns to after a swell or a dip (IEC 60255-127:2010; every value assumed or computed and marked).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   ratio: { name: 'Tool: turns ratio test', about: 'Set the rated voltages and the tapping range of a power transformer and read the voltage ratio of every tapping; read the tolerance of Table 1 on the principal tapping, the lower of ± 0.5 % and one tenth of the impedance; hold a reading against its reference, which is the design value of turns ratio on the other tappings; and see what a difference between two ratios does to two transformers in parallel (IEC 60076-1:2011; the design in turns is assumed; arithmetic marked).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   rvf: { name: 'Tool: rated voltage factor', about: 'Pick the system and read the rated voltage factor of a voltage transformer and its rated time in Table 304; see what the factor multiplies, in kilovolts; hold it against a healthy phase during an earth fault; and see where the temperature-rise test and the accuracy classes use it (IEC 61869-3:2011; arithmetic marked).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   efk: { name: 'Tool: earth fault factor', about: 'Set the zero sequence and positive sequence impedances and the fault resistance, watch the two healthy phases as phasors, follow the computed factor along X0/X1, and turn it into a temporary overvoltage for a system (IEC 60071-1 and IEC 60071-2; computed values).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
@@ -278,11 +279,11 @@ var BLOCKS = {
   tools: { name: 'Bench index', about: 'One card for every interactive tool on the site, with a link to its page.', f: { eyebrow: 's', title: 's' } },
   standards: { name: 'Standards index', about: 'Every document the videos cite, with the episodes that cite it.', f: { note: 's' } }
 };
-var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'rvf', 'ratio', 'tools'];
+var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'rvf', 'ratio', 'reset', 'tools'];
 /* The interactive tools. Each one is a kind of section. The episode it belongs to and the drawing on its card are fixed here. */
-var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'rvf', 'ratio'];
-var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25, vlf: 26, earth: 27, grade: 28, ohm: 29, zone: 30, pct: 31, cool: 32, tests: 33, efk: 34, rvf: 35, ratio: 36 };
-var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq', vlf: 'vlf', earth: 'earth', grade: 'grade', ohm: 'ohm', zone: 'zone', pct: 'pct', cool: 'cool', tests: 'tests', efk: 'efk', rvf: 'rvf', ratio: 'ratio' };
+var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'rvf', 'ratio', 'reset'];
+var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25, vlf: 26, earth: 27, grade: 28, ohm: 29, zone: 30, pct: 31, cool: 32, tests: 33, efk: 34, rvf: 35, ratio: 36, reset: 37 };
+var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq', vlf: 'vlf', earth: 'earth', grade: 'grade', ohm: 'ohm', zone: 'zone', pct: 'pct', cool: 'cool', tests: 'tests', efk: 'efk', rvf: 'rvf', ratio: 'ratio', reset: 'reset' };
 function normButtons(x, strict) {
   var out = arr(x).map(function (b) { b = obj(b); return { label: str(b.label), to: str(b.to).trim(), pri: !!b.pri }; });
   return strict ? out.filter(function (b) { return b.label.trim(); }) : out;
@@ -378,6 +379,7 @@ function newBlock(type) {
     efk: clone(BENCH_TEXT.efk),
     rvf: clone(BENCH_TEXT.rvf),
     ratio: clone(BENCH_TEXT.ratio),
+    reset: clone(BENCH_TEXT.reset),
     tools: { eyebrow: '', title: '' },
     standards: { note: '' }
   }[type] || {};
@@ -1015,7 +1017,15 @@ function artRatio() {
     '<path class="m-l" d="M268 40l22 5l-22 5l22 5l-22 5l22 5l-22 5l22 5l-22 5l22 5"/>' +
     '<text class="m-t m-big m-ty" x="160" y="126">± 0.5 %</text><text class="m-t" x="160" y="146">of what?</text>';
 }
-var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq, vlf: artVlf, earth: artEarth, grade: artGrade, ohm: artOhm, zone: artZone, pct: artPct, cool: artCool, tests: artTests, efk: artEfk, rvf: artRvf, ratio: artRatio };
+/* A voltage that has risen above the setting of an overvoltage relay and has come back below it, but not below the reset value: the start
+   lamp is still on (IEC 60255-127:2010, 3.10 and 4.4.2.2). A sketch. */
+function artReset() {
+  return '<path class="m-l" d="M162 54H300"/><path class="m-f" style="stroke-dasharray:5 4" d="M162 76H300"/>' +
+    '<path class="m-f" style="stroke-width:2" d="M164 98L190 54"/><path class="m-y" style="stroke-width:3" d="M190 54L204 32L232 32L252 66H274"/>' +
+    '<circle class="m-y" style="stroke-width:2.5" cx="286" cy="66" r="6"/><path class="m-y" style="stroke-width:1.5" d="M286 54V50M296 58l3 -3M276 58l-3 -3"/>' +
+    '<text class="m-t m-big m-ty" x="160" y="126">still on?</text><text class="m-t" x="160" y="146">back below the setting</text>';
+}
+var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq, vlf: artVlf, earth: artEarth, grade: artGrade, ohm: artOhm, zone: artZone, pct: artPct, cool: artCool, tests: artTests, efk: artEfk, rvf: artRvf, ratio: artRatio, reset: artReset };
 function motifArt(name) { return (ART[name] || artBay)(); }
 
 /* ---------- the home page drawing: the three areas as feeder bays on a 380 kV busbar ---------- */
@@ -1469,7 +1479,7 @@ var RENDER = {
   curve: function (data, b, ctx, page) { return bCurve(data, b, ctx, page); }, clock: function (data, b, ctx, page) { return bClock(data, b, ctx, page); },
   charge: function (data, b, ctx, page) { return bCharge(data, b, ctx, page); }, pd: function (data, b, ctx, page) { return bPd(data, b, ctx, page); },
   plate: function (data, b, ctx, page) { return bPlate(data, b, ctx, page); }, sheath: function (data, b, ctx, page) { return bSheath(data, b, ctx, page); },
-  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); }, vlf: function (data, b, ctx, page) { return bVlf(data, b, ctx, page); }, earth: function (data, b, ctx, page) { return bEarth(data, b, ctx, page); }, grade: function (data, b, ctx, page) { return bGrade(data, b, ctx, page); }, ohm: function (data, b, ctx, page) { return bOhm(data, b, ctx, page); }, zone: function (data, b, ctx, page) { return bZone(data, b, ctx, page); }, pct: function (data, b, ctx, page) { return bPct(data, b, ctx, page); }, cool: function (data, b, ctx, page) { return bCool(data, b, ctx, page); }, tests: function (data, b, ctx, page) { return bTests(data, b, ctx, page); }, efk: function (data, b, ctx, page) { return bEfk(data, b, ctx, page); }, rvf: function (data, b, ctx, page) { return bRvf(data, b, ctx, page); }, ratio: function (data, b, ctx, page) { return bRatio(data, b, ctx, page); },
+  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); }, vlf: function (data, b, ctx, page) { return bVlf(data, b, ctx, page); }, earth: function (data, b, ctx, page) { return bEarth(data, b, ctx, page); }, grade: function (data, b, ctx, page) { return bGrade(data, b, ctx, page); }, ohm: function (data, b, ctx, page) { return bOhm(data, b, ctx, page); }, zone: function (data, b, ctx, page) { return bZone(data, b, ctx, page); }, pct: function (data, b, ctx, page) { return bPct(data, b, ctx, page); }, cool: function (data, b, ctx, page) { return bCool(data, b, ctx, page); }, tests: function (data, b, ctx, page) { return bTests(data, b, ctx, page); }, efk: function (data, b, ctx, page) { return bEfk(data, b, ctx, page); }, rvf: function (data, b, ctx, page) { return bRvf(data, b, ctx, page); }, ratio: function (data, b, ctx, page) { return bRatio(data, b, ctx, page); }, reset: function (data, b, ctx, page) { return bReset(data, b, ctx, page); },
   tools: function (data, b, ctx, page) { return bTools(data, b, ctx, page); }
 };
 /* The bar the owner sees on each section in edit mode. */
@@ -4950,6 +4960,313 @@ BENCH_TEXT.ratio = {
   ]
 };
 
+/* The bench for episode 37: the reset ratio of a voltage relay: where does the relay let go again?
+   Basis: the fact-check table of the day (project doc day-37-reset-ratio.md, 29 December 2026; confirmed-only rule).
+   IEC 60255-127:2010 (edition 1.0, current). Read in the publisher's sample pages, which run into 4.4.2.3: the scope with its
+   five functions, 3.3 (the setting value (start), GS), 3.4 and 3.5 (start time, operate time), 3.10 with its note (the reset
+   ratio; below 100 % for overvoltage, above 100 % for undervoltage), 4.4.1.2 (independent time: operates after the set time when
+   G > GS, or G < GS for undervoltage), 4.4.2.2 (no intentional delay on reset: reset when G < reset ratio x GS, or G > for
+   undervoltage) and 4.4.2.3 (definite time resetting, by name). Read in ONE full-text copy only, and marked "one copy" wherever
+   they appear: 4.5.1 and 4.5.2 (the start and the operate signal), 5.1 (declared by the manufacturer), 6.1 (type tests),
+   6.2.1 and 6.2.2 (the two slow ramps, with the standard's own example: 100 V, +/- 10 %, 20 ms).
+   The standard prints no value and no limit for the reset ratio, and gives no reason why a relay lets go further back than it
+   starts. So every value on this bench is assumed or computed and marked so, the bench passes no verdict on a ratio or a
+   setting, and nothing on it turns orange. The word "hysteresis" is not used: the text read does not contain it.
+   Each function has its own values, so that choosing "Undervoltage" shows the episode's other example and not an undervoltage
+   relay set to 110 %: ts tr tp tv tc te belong to overvoltage, tw tq tx ty tk tj to undervoltage. */
+
+BENCH_PICK.tf = ['ov', 'uv']; BENCH_START.tf = 'ov';
+BENCH_REDRAW.tf = 1; /* each function shows its own sliders */
+BENCH_PICK.tn = ['100', '110']; BENCH_START.tn = '110';
+BENCH_NUM.ts = [100, 150, 1, 110];     /* overvoltage: the setting, in per cent of the rated voltage */
+BENCH_NUM.tr = [90, 99.5, 0.5, 97];    /* overvoltage: the reset ratio, in per cent */
+BENCH_NUM.tw = [20, 100, 1, 80];       /* undervoltage: the setting */
+BENCH_NUM.tq = [100.5, 110, 0.5, 103]; /* undervoltage: the reset ratio */
+BENCH_NUM.tu = [20, 150, 1, 100];      /* part 2: the setting of the test, in volts (the standard's example: 100 V) */
+BENCH_NUM.ta = [0.5, 10, 0.5, 10];     /* part 2: the accuracy, plus and minus, in per cent of the setting (the example: 10 %) */
+BENCH_NUM.tt = [5, 100, 5, 20];        /* part 2: the start time, in ms (the example: 20 ms) */
+BENCH_NUM.td = [5, 100, 5, 20];        /* part 2: the disengaging time, in ms (assumed) */
+BENCH_NUM.tp = [-2, 2, 0.1, 0.4];      /* part 3, overvoltage: the start found, in volts from the setting */
+BENCH_NUM.tv = [0, 10, 0.1, 3.2];      /* part 3, overvoltage: the reset found, in volts below the setting */
+BENCH_NUM.tx = [-2, 2, 0.1, -0.3];     /* part 3, undervoltage: the start found, in volts from the setting */
+BENCH_NUM.ty = [0, 10, 0.1, 2.3];      /* part 3, undervoltage: the reset found, in volts above the setting */
+BENCH_NUM.tc = [90, 110, 0.5, 103];    /* part 4, overvoltage: the service voltage, in per cent of the rated voltage */
+BENCH_NUM.te = [100, 150, 1, 115];     /* part 4, overvoltage: the highest voltage of the swell */
+BENCH_NUM.tk = [50, 100, 0.5, 92];     /* part 4, undervoltage: the voltage after the dip */
+BENCH_NUM.tj = [0, 100, 1, 70];        /* part 4, undervoltage: the lowest voltage of the dip */
+TOOL_KEYS.reset = ['tf', 'tn', 'ts', 'tr', 'tw', 'tq', 'tu', 'ta', 'tt', 'td', 'tp', 'tv', 'tx', 'ty', 'tc', 'te', 'tk', 'tj'];
+
+function resetCalc(b) {
+  function within(v, lo, hi, d) { var x = Number(v); return isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; }
+  function r1(x) { return Math.round(x * 10) / 10; }
+  var ov = String(b.tf) !== 'uv', un = String(b.tn) === '100' ? 100 : 110;
+  var setP = ov ? within(b.ts, 100, 150, 110) : within(b.tw, 20, 100, 80), rr = ov ? within(b.tr, 90, 99.5, 97) : within(b.tq, 100.5, 110, 103);
+  var gs = un * setP / 100, rv = gs * rr / 100;
+  /* part 2: the two ramps, on a setting of their own (the standard's example) */
+  var g2 = within(b.tu, 20, 150, 100), acc = within(b.ta, 0.5, 10, 10), a = g2 * acc / 100, step = a / 10;
+  var tS = within(b.tt, 5, 100, 20), tD = within(b.td, 5, 100, 20), s0 = ov ? g2 - 2 * a : g2 + 2 * a, r0 = ov ? g2 + 2 * a : g2 - 2 * a, rv2 = g2 * rr / 100;
+  /* part 3: one result */
+  var A = gs + r1(ov ? within(b.tp, -2, 2, 0.4) : within(b.tx, -2, 2, -0.3)), B = ov ? gs - r1(within(b.tv, 0, 10, 3.2)) : gs + r1(within(b.ty, 0, 10, 2.3));
+  var ratio = B / A * 100;
+  /* part 4: a swell or a dip, and back. The element is taken as reset before the event. */
+  var svc = ov ? within(b.tc, 90, 110, 103) : within(b.tk, 50, 100, 92), ext = ov ? within(b.te, 100, 150, 115) : within(b.tj, 0, 100, 70);
+  var E = ov ? Math.max(ext, svc) : Math.min(ext, svc), rvP = setP * rr / 100, eps = 1e-9;
+  var inService = ov ? svc > setP + eps : svc < setP - eps, reaches = ov ? E > setP + eps : E < setP - eps, back = ov ? svc < rvP - eps : svc > rvP + eps;
+  var state = inService ? 'above' : !reaches ? 'none' : back ? 'resets' : 'stays';
+  return {
+    ov: ov, un: un, setP: setP, rr: rr, gs: gs, rv: rv, band: Math.abs(gs - rv), bandP: Math.abs(100 - rr),
+    g2: g2, acc: acc, a: a, step: step, tS: tS, tD: tD, s0: s0, r0: r0, rv2: rv2, nReset: Math.abs(r0 - rv2) / step,
+    A: A, B: B, ratio: ratio, bySet: B / gs * 100, startErr: (A - gs) / gs * 100, side: ov ? ratio < 100 - eps : ratio > 100 + eps,
+    svc: svc, ext: E, rvP: rvP, state: state, meet: svc / rr * 100
+  };
+}
+function resetV(x) { return tidy(x) + ' V'; }
+function resetP(x) { return tidy(x) + ' %'; }
+/* a small voltage with the figures that matter: an accuracy of 0.105 V, a step of 0.0105 V */
+function resetVs(x, d) { return String(parseFloat(x.toFixed(d))) + ' V'; }
+function resetSigned(p) { var v = Math.round(Math.abs(p) * 100 + 1e-7) / 100; return (v === 0 ? '' : p < 0 ? '−' : '+') + v.toFixed(2) + ' %'; }
+function resetSpan(a, b) { return a >= 1000 ? tidy(a / 1000) + ' to ' + tidy(b / 1000) + ' s' : b < 1000 ? tidy(a) + ' to ' + tidy(b) + ' ms' : tidy(a) + ' ms to ' + tidy(b / 1000) + ' s'; }
+function resetBoth(p, un) { return resetP(p) + ' · ' + resetV(un * p / 100); }
+function resetKey(b, k, lo, hi, d) { var x = Number(b[k]); return isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; }
+BENCH_SHOW.ts = function (b) { var C = resetCalc({ tf: 'ov', tn: b.tn, ts: b.ts, tr: b.tr }); return resetBoth(C.setP, C.un); };
+BENCH_SHOW.tw = function (b) { var C = resetCalc({ tf: 'uv', tn: b.tn, tw: b.tw, tq: b.tq }); return resetBoth(C.setP, C.un); };
+BENCH_SHOW.tr = function (b) { return resetP(resetKey(b, 'tr', 90, 99.5, 97)); };
+BENCH_SHOW.tq = function (b) { return resetP(resetKey(b, 'tq', 100.5, 110, 103)); };
+BENCH_SHOW.tu = function (b) { return resetV(resetKey(b, 'tu', 20, 150, 100)); };
+BENCH_SHOW.ta = function (b) { var g = resetKey(b, 'tu', 20, 150, 100), p = resetKey(b, 'ta', 0.5, 10, 10); return '± ' + resetP(p) + ' · ± ' + resetVs(g * p / 100, 3); };
+BENCH_SHOW.tt = function (b) { return tidy(resetKey(b, 'tt', 5, 100, 20)) + ' ms'; };
+BENCH_SHOW.td = function (b) { return tidy(resetKey(b, 'td', 5, 100, 20)) + ' ms'; };
+BENCH_SHOW.tp = function (b) { return resetV(resetCalc(b).A); };
+BENCH_SHOW.tx = BENCH_SHOW.tp;
+BENCH_SHOW.tv = function (b) { return resetV(resetCalc(b).B); };
+BENCH_SHOW.ty = BENCH_SHOW.tv;
+BENCH_SHOW.tc = function (b) { var C = resetCalc(b); return resetBoth(C.svc, C.un); };
+BENCH_SHOW.tk = BENCH_SHOW.tc;
+BENCH_SHOW.te = function (b) { var C = resetCalc(b); return resetBoth(C.ext, C.un); };
+BENCH_SHOW.tj = BENCH_SHOW.te;
+
+/* part 1: the voltage axis in three stretches: reset, between the two values, started */
+function resetZones(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = 150, x0 = nar ? 14 : 24, pw = W - 2 * x0, cw = nar ? 7.7 : 8.6;
+  var a = Math.min(C.gs, C.rv), b = Math.max(C.gs, C.rv), w = Math.max(1.25 * (b - a), C.gs * 0.03), lo = a - w, hi = b + w;
+  function X(v) { return x0 + (v - lo) / (hi - lo) * pw; }
+  var xa = X(a), xb = X(b), xm = (xa + xb) / 2, mid = 'as it was', half = mid.length * cw / 2;
+  var out = '<svg class="bc cp zn' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The voltage at the relay in three stretches. ' +
+    (C.ov ? 'Below the reset value of ' + resetV(C.rv) + ' the start signal is off; above the setting of ' + resetV(C.gs) + ' the relay is started'
+      : 'Below the setting of ' + resetV(C.gs) + ' the relay is started; above the reset value of ' + resetV(C.rv) + ' the start signal is off') + '; between the two it stays as it was.">';
+  out += '<path class="' + (C.ov ? 'rs-off' : 'rs-on') + '" d="M' + (x0 + 3) + ' 46H' + f1(xa - 3) + '"/><path class="' + (C.ov ? 'rs-on' : 'rs-off') + '" d="M' + f1(xb + 3) + ' 46H' + (x0 + pw - 3) + '"/>';
+  out += '<rect class="oh-band" x="' + f1(xa) + '" y="34" width="' + f1(Math.max(xb - xa, 2)) + '" height="24"/><path class="oh-edge" d="M' + f1(xa) + ' 28V64M' + f1(xb) + ' 28V64"/>';
+  out += '<text class="oh-t' + (C.ov ? ' dim' : ' on') + '" x="' + x0 + '" y="18">' + (C.ov ? 'start signal off' : 'started') + '</text>' +
+    '<text class="oh-t' + (C.ov ? ' on' : ' dim') + '" x="' + (x0 + pw) + '" y="18" text-anchor="end">' + (C.ov ? 'started' : 'start signal off') + '</text>';
+  /* the middle name is written only where it stands clear of the two outer ones */
+  if (xm - half > x0 + 16 * cw + 5 && xm + half < x0 + pw - 16 * cw - 5) out += '<text class="oh-t" x="' + f1(xm) + '" y="18" text-anchor="middle">' + mid + '</text>';
+  out += '<text class="oh-t" x="' + f1(xa - 5) + '" y="84" text-anchor="end">' + resetV(a) + '</text><text class="oh-t" x="' + f1(xb + 5) + '" y="84">' + resetV(b) + '</text>';
+  out += '<text class="bc-ax" x="' + f1(xa - 5) + '" y="102" text-anchor="end">' + (C.ov ? 'reset value' : 'setting GS') + '</text><text class="bc-ax" x="' + f1(xb + 5) + '" y="102">' + (C.ov ? 'setting GS' : 'reset value') + '</text>';
+  out += '<text class="bc-ax dim" x="' + f1(xa - 5) + '" y="120" text-anchor="end">' + (C.ov ? '← resets' : '← starts') + '</text><text class="bc-ax dim" x="' + f1(xb + 5) + '" y="120">' + (C.ov ? 'starts →' : 'resets →') + '</text>';
+  out += '<text class="bc-ax dim" x="' + f1(W / 2) + '" y="' + (H - 4) + '" text-anchor="middle">Voltage at the relay, G · higher to the right</text>';
+  return out + '</svg>';
+}
+function resetOutA(b) {
+  var C = resetCalc(b), rule = C.ov ? 'an overvoltage relay resets when G is below it' : 'an undervoltage relay resets when G is above it';
+  var out = '<div class="bench-read">' + bigRead('Reset value: where the start signal goes off again', tidy(C.rv), 'V', 'reset ratio × setting · ' + resetP(C.rr) + ' × ' + resetV(C.gs) + ' · ' + rule + ' · 4.4.2.2') +
+    '<div class="read-side"><span class="read-l">Setting (start) value, GS</span><span class="read-t">' + resetV(C.gs) + ' <small>' + resetP(C.setP) + ' of ' + resetV(C.un) + ' · the function operates after its set time when G is ' + (C.ov ? 'above' : 'below') + ' GS (4.4.1.2)</small></span>' +
+    '<span class="read-l gap">Between the two values</span><span class="read-t">' + resetV(C.band) + ' <small>' + resetP(C.bandP) + ' of the setting · a started relay stays started there, a reset one stays reset (a reading of 4.4.1.2 and 4.4.2.2)</small></span>' +
+    '<span class="read-l gap">The reset ratio lies</span><span class="read-t">' + (C.ov ? 'below 100 %' : 'above 100 %') + ' <small>' + (C.ov ? 'for overvoltage; above 100 % for undervoltage' : 'for undervoltage; below 100 % for overvoltage') + ' (3.10, note)</small></span></div></div>';
+  out += '<div class="bench-chart">' + resetZones(C) + '</div>' + chartKey([['key-sel', 'Started'], ['key-band', 'Between the two values: the start signal stays as it was'], ['key-other', 'Reset: the start signal is off']]);
+  out += '<div class="tbl kv wrap"><table><caption>The two values (the rule of 4.4.2.2; the figures assumed and computed)</caption><tbody>' + kvRows([
+    ['Rated voltage of the voltage input (assumed)', resetV(C.un)],
+    ['Setting (start) value, GS: ' + resetP(C.setP) + ' of ' + resetV(C.un), resetV(C.gs)],
+    ['Reset ratio (assumed: the standard prints no value)', resetP(C.rr)],
+    ['Reset value: ' + resetP(C.rr) + ' × ' + resetV(C.gs), resetV(C.rv)],
+    ['From the setting back to the reset value', resetV(C.band)]
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the standard (IEC 60255-127:2010, the publisher\'s sample):</b> GS is the setting value (start) of the characteristic quantity G, the reference value that defines the theoretical curve (3.3, paraphrased). With independent time, an overvoltage function operates after the set time when G &gt; GS, an undervoltage function when G &lt; GS (4.4.1.2). ' +
+    'The reset ratio is usually given as a percentage, below 100 % for overvoltage and above 100 % for undervoltage (3.10, note). With no intentional delay on reset, an overvoltage relay returns to its reset state when G &lt; (reset ratio) × GS, an undervoltage relay when G &gt; (reset ratio) × GS; this can apply to dependent and independent time relays (4.4.2.2). ' +
+    '<b>Read in one copy:</b> the start signal is the output of the measuring and threshold elements, without any intentional time delay (4.5.1). <b>Assumed:</b> the rated voltage, the setting and the reset ratio. <b>Not said by the standard:</b> any value or limit for the reset ratio, or why a relay lets go further back than it starts.</p>';
+  return out;
+}
+
+/* part 2: the two slow ramps as staircases against time (a sketch, not to scale in time) */
+function resetStairs(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 230 : 250, L = nar ? 58 : 66, R = 14, T = 30, B = 30, pw = W - L - R, ph = H - T - B, i, n, x, y, d;
+  var vals = [C.s0, C.g2, C.r0, C.rv2], lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), pad = (hi - lo) * 0.16, y0 = lo - pad, y1 = hi + pad; /* room for a name under the lowest line and over the highest */
+  function Y(v) { return T + (y1 - v) / (y1 - y0) * ph; }
+  function stairs(xa, xb, va, vb, steps) {
+    var p = 'M' + f1(xa) + ' ' + f1(Y(va)), k, run = (xb - xa) / steps;
+    if (steps > 60) return p + 'L' + f1(xb) + ' ' + f1(Y(vb));
+    for (k = 1; k <= steps; k++) p += 'H' + f1(xa + k * run) + 'V' + f1(Y(va + (vb - va) * k / steps));
+    return p;
+  }
+  var xs0 = L + pw * 0.03, xs1 = L + pw * 0.43, xr0 = L + pw * 0.55, xr1 = L + pw * 0.95, up = C.ov ? 'up' : 'down', down = C.ov ? 'down' : 'up';
+  var out = '<svg class="bc cp pz' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The two slow ramps as staircases, a sketch that is not to scale in time. The start ramp goes from ' + resetV(C.s0) + ' ' + up +
+    'wards to the setting of ' + resetV(C.g2) + ' in steps of at most ' + resetVs(C.step, 4) + '. The reset ramp goes from ' + resetV(C.r0) + ' ' + down + 'wards to the reset value, drawn at ' + resetV(C.rv2) + ' with the reset ratio of part 1.">';
+  var marks = [[C.s0, ''], [C.g2, ' strong'], [C.r0, '']];
+  for (i = 0; i < marks.length; i++) {
+    out += '<path class="bc-grid' + marks[i][1] + '" d="M' + L + ' ' + f1(Y(marks[i][0])) + 'H' + (L + pw) + '"/>';
+    /* with a small accuracy the two ramps begin close to the setting: their figures then stand above the frame only */
+    if (marks[i][1] || Math.abs(Y(marks[i][0]) - Y(C.g2)) >= 14) out += '<text class="bc-ax' + (marks[i][1] ? '' : ' dim') + '" x="' + (L - 7) + '" y="' + f1(Y(marks[i][0]) + 4) + '" text-anchor="end">' + resetV(marks[i][0]) + '</text>';
+  }
+  out += '<path class="tc-thr" d="M' + f1(xr0 - 8) + ' ' + f1(Y(C.rv2)) + 'H' + (L + pw) + '"/>';
+  out += '<path class="bc-sel" d="' + stairs(xs0, xs1, C.s0, C.g2, 20) + '"/><circle class="bc-dot" cx="' + f1(xs1) + '" cy="' + f1(Y(C.g2)) + '" r="5.5"/>';
+  n = Math.max(1, Math.round(C.nReset));
+  out += '<path class="bc-other rs-ramp" d="' + stairs(xr0, xr1, C.r0, C.rv2, n) + '"/><circle class="bc-dot dim" cx="' + f1(xr1) + '" cy="' + f1(Y(C.rv2)) + '" r="5.5"/>';
+  /* the names stand on the side each ramp does not come from */
+  y = Y(C.g2) + (C.ov ? -10 : 19);
+  out += '<text class="oh-t on" x="' + f1(xs1) + '" y="' + f1(y) + '" text-anchor="middle">start on</text>';
+  y = Y(C.rv2) + (C.ov ? 19 : -10);
+  out += '<text class="oh-t" x="' + (L + pw - 4) + '" y="' + f1(y) + '" text-anchor="end">start off · ' + resetV(C.rv2) + '</text>';
+  out += '<rect class="bc-frame" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '"/>';
+  out += '<text class="oh-t on" x="' + (L + pw) + '" y="18" text-anchor="end">from ' + resetV(C.s0) + ' ' + up + ' · from ' + resetV(C.r0) + ' ' + down + '</text>';
+  out += '<text class="bc-ax dim" x="' + f1(L + pw / 2) + '" y="' + (H - 8) + '" text-anchor="middle">time, not to scale</text>';
+  return out + '</svg>';
+}
+function resetOutB(b) {
+  var C = resetCalc(b), accT = '± ' + resetP(C.acc), up = C.ov ? 'upwards' : 'downwards', down = C.ov ? 'downwards' : 'upwards';
+  var out = '<div class="bench-read">' + bigRead('The start ramp begins at', tidy(C.s0), 'V', 'setting ' + (C.ov ? '−' : '+') + ' 2 × accuracy · ' + resetV(C.g2) + ' ' + (C.ov ? '−' : '+') + ' 2 × ' + resetVs(C.a, 3) + ' · then slowly ' + up + ' · 6.2.1, one copy') +
+    '<div class="read-side"><span class="read-l">Each step, at most</span><span class="read-t">' + resetVs(C.step, 4) + ' <small>a tenth of the accuracy · ' + resetVs(C.a, 3) + ' ÷ 10</small></span>' +
+    '<span class="read-l gap">Each step is held</span><span class="read-t">' + resetSpan(2 * C.tS, 5 * C.tS) + ' <small>2 to 5 times the start time of ' + tidy(C.tS) + ' ms</small></span>' +
+    '<span class="read-l gap">The reset ramp begins at</span><span class="read-t">' + resetV(C.r0) + ' <small>setting ' + (C.ov ? '+' : '−') + ' 2 × accuracy, with the element forced to operate first; then slowly ' + down + ' · 6.2.2, one copy</small></span></div></div>';
+  out += '<div class="bench-chart">' + resetStairs(C) + '</div>' + chartKey([['key-sel', 'The start ramp, to the start value'], ['key-other', 'The reset ramp, to the reset value'], ['key-fix', 'The reset value with the ratio of part 1: a sketch']]);
+  out += '<div class="tbl kv wrap"><table><caption>The two ramps (the rules of 6.2.1 and 6.2.2, read in one copy; the figures computed)</caption><tbody>' + kvRows([
+    ['Accuracy: ' + accT + ' of ' + resetV(C.g2), '± ' + resetVs(C.a, 3)],
+    ['Start ramp: from the setting ' + (C.ov ? 'less' : 'plus') + ' twice the accuracy', resetV(C.s0) + ', ' + up],
+    ['Steps of at most a tenth of the accuracy', resetVs(C.step, 4)],
+    ['Steps of that size from there to the setting itself', '20'],
+    ['Each step held: 2 to 5 times ' + tidy(C.tS) + ' ms', resetSpan(2 * C.tS, 5 * C.tS)],
+    ['So the ramp reaches the setting after', resetSpan(40 * C.tS, 100 * C.tS)],
+    ['Reset ramp: forced to operate, then from the setting ' + (C.ov ? 'plus' : 'less') + ' twice the accuracy', resetV(C.r0) + ', ' + down],
+    ['Each step held: 2 to 5 times the disengaging time of ' + tidy(C.tD) + ' ms (assumed)', resetSpan(2 * C.tD, 5 * C.tD)]
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>Read in one copy of IEC 60255-127:2010 (6.1, 6.2.1, 6.2.2):</b> these are type tests. The voltage is injected at the relay interface (the voltage transformer input terminals, or an equivalent signal), as a sinusoid of rated frequency for steady-state tests; operation is taken from output contacts where possible. ' +
+    'Start value: the voltage is varied slowly and the start output is monitored; for overvoltage the initial value lies below the setting by at least twice the accuracy, the steps are at least ten times smaller than the accuracy, and each step is held for at least 2 and at most 5 times the start time; for undervoltage from above, downwards. ' +
+    'Reset ratio: the element is forced to operate, then the voltage is varied slowly, with no intentional delay on reset; for overvoltage from at least twice the accuracy above the start value, downwards, each step held for 2 to 5 times the disengaging time; for undervoltage from below, upwards. ' +
+    'The standard\'s own example: 100 V, ± 10 % and 20 ms give a start ramp from 80 V in steps of 1 V held 40 to 100 ms, and a reset ramp from 120 V in steps of 1 V. Each test point is made at least five times, at ten settings as a minimum: the minimum (0 %), 0.5, 1, 2, 3, 5, 10, 30 and 60 %, and the maximum (100 %) of the setting range. ' +
+    '<b>Taken by the bench:</b> the two ramps begin exactly at twice the accuracy from the setting (start) value, as the example\'s numbers do, and the reset ramp keeps the step of the start ramp, as the example does. <b>Assumed:</b> the disengaging time. <b>Arithmetic:</b> the volts, the twenty steps and the times. <b>Not said in the text read:</b> what a test on site repeats of these type tests.</p>';
+  return out;
+}
+
+/* part 3: one result: the ratio, and what it is divided by */
+function resetOutC(b) {
+  var C = resetCalc(b), frac = resetV(C.B) + ' ÷ ' + resetV(C.A) + ' = ' + num(C.B / C.A, 4), lo = Math.min(C.A, C.B), hi = Math.max(C.A, C.B);
+  var all = [C.A, C.B, C.gs, C.rv], mn = Math.min.apply(null, all), mx = Math.max.apply(null, all), pad = Math.max((mx - mn) * 0.3, 0.6);
+  var out = '<div class="bench-read">' + bigRead('Reset ratio found', num(C.ratio, 1), '%', 'reset found ÷ start found · ' + frac + ' · 3.10') +
+    '<div class="read-side"><span class="read-l">Divided by the setting instead</span><span class="read-t">' + num(C.bySet, 1) + ' % <small>' + resetV(C.B) + ' ÷ ' + resetV(C.gs) + ' = ' + num(C.B / C.gs, 4) + ' · not the reference of the definition, which names the actual start voltage</small></span>' +
+    '<span class="read-l gap">Start value found, against the setting</span><span class="read-t">' + resetSigned(C.startErr) + ' <small>' + resetV(C.A) + ' against ' + resetV(C.gs) + ' · arithmetic</small></span>' +
+    '<span class="read-l gap">Reset ratio set in part 1</span><span class="read-t">' + resetP(C.rr) + ' <small>assumed · the manufacturer declares the accuracy and the reset ratio (5.1, one copy)</small></span></div></div>';
+  out += '<div class="bench-chart">' + zoneStrip({ lo: mn - pad, hi: mx + pad, band: [lo, hi], set: C.gs, point: C.rv, axis: 'Voltage at the relay',
+    tick: function (t) { return tidy(t) + ' V'; },
+    labels: { band: [resetV(lo), resetV(hi)], set: 'setting: ' + resetV(C.gs), point: 'setting × ratio of part 1: ' + resetV(C.rv) },
+    aria: 'On a voltage axis: the start found at ' + resetV(C.A) + ' and the reset found at ' + resetV(C.B) + ', beside the setting of ' + resetV(C.gs) + ' and the reset value of ' + resetV(C.rv) + ' that the rule of 4.4.2.2 gives with the reset ratio of part 1.' }) + '</div>' +
+    chartKey([['key-band', 'From the ' + (C.ov ? 'reset found to the start found' : 'start found to the reset found')], ['key-sel', 'The setting'], ['key-fix', 'The reset value by the rule of 4.4.2.2, with the ratio of part 1']]);
+  if (!C.side) out += '<p class="chart-note">With these two readings the ratio is ' + num(C.ratio, 1) + ' %. The note of 3.10 names a ratio ' + (C.ov ? 'below 100 % for overvoltage' : 'above 100 % for undervoltage') + '.</p>';
+  out += '<div class="tbl kv wrap"><table><caption>One result (your two figures; the rest computed)</caption><tbody>' + kvRows([
+    ['Start found: the start signal comes on', resetV(C.A)],
+    ['Reset found: the start signal goes off', resetV(C.B)],
+    ['Reset ratio: reset found ÷ start found (3.10)', num(C.ratio, 1) + ' %'],
+    ['The same reset found, divided by the setting', num(C.bySet, 1) + ' %'],
+    ['Error of the start value: (start found − setting) ÷ setting', resetSigned(C.startErr)],
+    ['From the start found back to the reset found', resetV(Math.abs(C.A - C.B))]
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the standard (3.10, the publisher\'s sample; paraphrased):</b> the reset ratio, also called the disengaging ratio, is the voltage at which the relay just ceases to start, where the start signal changes from ON to OFF, divided by the actual start voltage. So the ratio is taken on the start voltage found, not on the setting. ' +
+    '<b>Read in one copy (6.2.1, 6.2.2):</b> with each test point made at least five times, the test reports the maximum and the average error of the start value, and for the reset ratio the minimum and the average for overvoltage, the maximum and the average for undervoltage. ' +
+    '<b>Assumed:</b> the two readings, which open on the result of the episode. <b>Arithmetic:</b> the two divisions and the error. <b>Not said by the standard:</b> a value or a limit for the reset ratio. The bench therefore holds a ratio against no limit.</p>';
+  return out;
+}
+
+/* part 4: the voltage of a swell or a dip against time (a sketch), with the setting and the reset value */
+function resetTrace(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 230 : 250, L = nar ? 68 : 76, R = 14, T = 30, B = 30, pw = W - L - R, ph = H - T - B;
+  var vals = [C.svc, C.ext, C.setP, C.rvP], lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), pad = Math.max((hi - lo) * 0.12, 0.5), y0 = lo - pad, y1 = hi + pad;
+  function Y(v) { return T + (y1 - v) / (y1 - y0) * ph; }
+  var t0 = L + pw * 0.03, t1 = L + pw * 0.22, t2 = L + pw * 0.45, t3 = L + pw * 0.55, t4 = L + pw * 0.78, t5 = L + pw * 0.97, span = C.ext - C.svc;
+  var xOn = span ? t1 + (C.setP - C.svc) / span * (t2 - t1) : t1, xOff = span ? t3 + (C.ext - C.rvP) / span * (t4 - t3) : t4;
+  function P(x, v) { return f1(x) + ' ' + f1(Y(v)); }
+  var whole = 'M' + P(t0, C.svc) + 'L' + P(t1, C.svc) + 'L' + P(t2, C.ext) + 'L' + P(t3, C.ext) + 'L' + P(t4, C.svc) + 'L' + P(t5, C.svc), on = '', word = C.ov ? 'swell' : 'dip';
+  var out = '<svg class="bc cp pz' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The voltage against time, a sketch that is not to scale in time: from ' + resetP(C.svc) + ' of the rated voltage to ' + resetP(C.ext) +
+    ' in the ' + word + ' and back to ' + resetP(C.svc) + ', with the setting at ' + resetP(C.setP) + ' and the reset value at ' + resetP(C.rvP) + '. ' +
+    (C.state === 'above' ? 'The relay is started at the service voltage itself.' : C.state === 'none' ? 'The relay does not start.' : C.state === 'resets' ? 'The relay starts in the ' + word + ' and resets on the way back.' : 'The relay starts in the ' + word + ' and stays started at the service voltage.') + '">';
+  var ya = Y(C.setP), yb = Y(C.rvP), la = ya + 4, lb = yb + 4, gap = 15;
+  if (Math.abs(la - lb) < gap) { if (la <= lb) { la = (ya + yb) / 2 + 4 - gap / 2; lb = la + gap; } else { lb = (ya + yb) / 2 + 4 - gap / 2; la = lb + gap; } }
+  out += '<rect class="oh-band" x="' + L + '" y="' + f1(Math.min(ya, yb)) + '" width="' + pw + '" height="' + f1(Math.max(Math.abs(ya - yb), 1)) + '"/>';
+  out += '<path class="oh-lim" d="M' + L + ' ' + f1(ya) + 'H' + (L + pw) + '"/><path class="tc-thr" d="M' + L + ' ' + f1(yb) + 'H' + (L + pw) + '"/>';
+  out += '<text class="bc-ax" x="' + (L - 7) + '" y="' + f1(la) + '" text-anchor="end">' + resetP(C.setP) + '</text><text class="bc-ax ef-fix" x="' + (L - 7) + '" y="' + f1(lb) + '" text-anchor="end">' + resetP(C.rvP) + '</text>';
+  out += '<path class="bc-other" d="' + whole + '"/>';
+  if (C.state === 'above') on = whole;
+  else if (C.state === 'resets') on = 'M' + P(xOn, C.setP) + 'L' + P(t2, C.ext) + 'L' + P(t3, C.ext) + 'L' + P(xOff, C.rvP);
+  else if (C.state === 'stays') on = 'M' + P(xOn, C.setP) + 'L' + P(t2, C.ext) + 'L' + P(t3, C.ext) + 'L' + P(t4, C.svc) + 'L' + P(t5, C.svc);
+  if (on) out += '<path class="bc-sel" d="' + on + '"/>';
+  if (C.state === 'resets' || C.state === 'stays') out += '<circle class="bc-dot" cx="' + f1(xOn) + '" cy="' + f1(ya) + '" r="5.5"/>';
+  if (C.state === 'resets') out += '<circle class="bc-dot dim" cx="' + f1(xOff) + '" cy="' + f1(yb) + '" r="5.5"/>';
+  out += '<rect class="bc-frame" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '"/>';
+  out += '<text class="oh-t on" x="' + (L + pw) + '" y="18" text-anchor="end">' + tidy(C.svc) + ' % → ' + tidy(C.ext) + ' % → ' + tidy(C.svc) + ' %</text>';
+  out += '<text class="bc-ax dim" x="' + f1(L + pw / 2) + '" y="' + (H - 8) + '" text-anchor="middle">time, not to scale</text>';
+  return out + '</svg>';
+}
+function resetOutD(b) {
+  var C = resetCalc(b), word = C.ov ? 'swell' : 'dip', un = C.un, setT = resetP(C.setP), rvT = resetP(C.rvP), svcT = resetP(C.svc), way = C.ov ? 'up' : 'down', past = C.ov ? 'above' : 'below', short = C.ov ? 'below' : 'above';
+  var head = C.state === 'above' ? 'Started in service' : C.state === 'none' ? 'No start' : C.state === 'resets' ? 'Reset' : 'Still started';
+  var why = C.state === 'above' ? 'the service voltage of ' + svcT + ' itself lies ' + past + ' the setting of ' + setT
+    : C.state === 'none' ? 'the ' + word + ' does not go ' + past + ' the setting of ' + setT
+    : C.state === 'resets' ? 'the start signal goes off on the way back, ' + short + ' the reset value of ' + rvT + ' (' + resetV(un * C.rvP / 100) + ')'
+    : svcT + ' lies between the reset value, ' + rvT + ', and the setting, ' + setT + ': the start signal stays on';
+  var out = '<div class="bench-read">' + bigRead('After the ' + word + ', back at ' + svcT, head, '', why + ' · computed, in an assumed example').replace('class="read-v"', 'class="read-v ts-w"') +
+    '<div class="read-side"><span class="read-l">Setting</span><span class="read-t">' + setT + ' <small>' + resetV(C.gs) + ' · of part 1</small></span>' +
+    '<span class="read-l gap">Reset value</span><span class="read-t">' + rvT + ' <small>' + resetV(C.rv) + ' · ' + resetP(C.rr) + ' of the setting</small></span>' +
+    '<span class="read-l gap">The reset value meets this service voltage at a setting of</span><span class="read-t">' + resetP(C.meet) + ' <small>' + svcT + ' ÷ ' + String(parseFloat((C.rr / 100).toFixed(3))) + ' · arithmetic, not a recommendation</small></span></div></div>';
+  out += '<div class="bench-chart">' + resetTrace(C) + '</div>' + chartKey([['key-sel', 'Started'], ['key-other', 'Not started'], ['key-lim', 'The setting'], ['key-fix', 'The reset value'], ['key-band', 'Between the two']]);
+  if (C.state === 'stays') out += '<p class="chart-note">In the episode\'s example an element that stays started goes on to operate, because its time delay keeps running. That is said inside the example, which is assumed; it is not text of the standard.</p>';
+  out += '<div class="tbl kv wrap"><table><caption>The ' + word + ' against the two values (an assumed example; computed)</caption><tbody>' + kvRows([
+    ['Service voltage, before and after', resetBoth(C.svc, un)],
+    [(C.ov ? 'Highest' : 'Lowest') + ' voltage in the ' + word, resetBoth(C.ext, un)],
+    ['Setting', resetBoth(C.setP, un)],
+    ['Reset value: ' + resetP(C.rr) + ' of the setting', resetBoth(C.rvP, un)],
+    ['The start signal comes on', C.state === 'above' ? 'at the service voltage itself' : C.state === 'none' ? 'not in this ' + word : 'on the way ' + way + ', ' + past + ' ' + setT],
+    ['The start signal goes off', C.state === 'none' ? 'it never came on' : C.state === 'resets' ? 'on the way back, ' + short + ' ' + rvT : 'not at this service voltage']
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>An example of the bench, after Step 4 of the episode: assumed and computed, not text of the standard.</b> It uses the two conditions that were read in the publisher\'s sample: the function operates after its set time when G is ' + past + ' GS (4.4.1.2), and with no intentional delay on reset the relay returns to its reset state when G is ' + short + ' (reset ratio) × GS (4.4.2.2). ' +
+    '<b>Taken by the bench:</b> the relay is reset before the ' + word + ', and the voltage moves in straight lines; the drawing is a sketch that is not to scale in time. <b>Not said by the standard:</b> any distance between a setting, a reset value and a service voltage. The bench names none, and the last figure at the side is arithmetic only.</p>';
+  return out;
+}
+function bReset(data, b, ctx, page) {
+  var s = ctx.bench || benchDefaults(), ov = String(s.tf) !== 'uv';
+  function part(n, title, small, controls, id, out) {
+    return '<div class="tool-part"><h3><b>' + n + '</b>' + title + (small ? ' <small>' + small + '</small>' : '') + '</h3><div class="tool-grid"><form class="controls" autocomplete="off">' + controls +
+      '</form><div class="tool-out" id="' + id + '" aria-live="polite">' + out + '</div></div></div>';
+  }
+  return '<section class="sec tight"><div class="wrap">' + toolCrumbs(data, b, page) + '<div class="tool" id="tool-reset">' + toolHead(data, b, ctx, 'IEC 60255-127', page) +
+    part(1, 'Two values, not one', 'IEC 60255-127:2010, 3.10 · 4.4.2.2 · assumed values',
+      '<div><span class="ctl-l">The function</span>' + benchPick(s, 'tf', [['ov', 'Overvoltage'], ['uv', 'Undervoltage']], 'n2 txt') + '</div>' +
+      '<div><span class="ctl-l">Rated voltage of the voltage input, assumed</span>' + benchPick(s, 'tn', [['100', '100 V'], ['110', '110 V']], 'n2') + '</div>' +
+      (ov ? benchSlider(s, 'ts', 'Setting (start) value, GS') + benchSlider(s, 'tr', 'Reset ratio, assumed') : benchSlider(s, 'tw', 'Setting (start) value, GS') + benchSlider(s, 'tq', 'Reset ratio, assumed')), 'reset-out-a', resetOutA(s)) +
+    part(2, 'The test: two slow ramps', '6.2.1 · 6.2.2 · one copy · the standard\'s own example',
+      benchSlider(s, 'tu', 'Setting (start) value on test') + benchSlider(s, 'ta', 'Accuracy') + benchSlider(s, 'tt', 'Start time') + benchSlider(s, 'td', 'Disengaging time, assumed'), 'reset-out-b', resetOutB(s)) +
+    part(3, 'A result: divided by what?', '3.10 · the setting of part 1 · arithmetic',
+      (ov ? benchSlider(s, 'tp', 'Start found') + benchSlider(s, 'tv', 'Reset found') : benchSlider(s, 'tx', 'Start found') + benchSlider(s, 'ty', 'Reset found')), 'reset-out-c', resetOutC(s)) +
+    part(4, ov ? 'On site: a swell, and back' : 'On site: a dip, and back', 'an assumed example · computed · not text of the standard',
+      (ov ? benchSlider(s, 'tc', 'Service voltage') + benchSlider(s, 'te', 'Highest voltage in the swell') : benchSlider(s, 'tk', 'Service voltage after the dip') + benchSlider(s, 'tj', 'Lowest voltage in the dip')) + benchReset('reset'), 'reset-out-d', resetOutD(s)) +
+    listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+BENCH_OUTS.reset = [['reset-out-a', resetOutA], ['reset-out-b', resetOutB], ['reset-out-c', resetOutC], ['reset-out-d', resetOutD]];
+
+/* The starting text of the tool. It is content, so the owner can change it. */
+BENCH_TEXT.reset = {
+  eyebrow: 'IEC 60255-127:2010 · 3.10 · 4.4.2.2 · assumed values · computed figures marked',
+  title: 'The reset ratio: back below the setting, and still started?',
+  text: 'A voltage relay starts at its setting. It does not let go there. Choose overvoltage or undervoltage, set the setting and the reset ratio, and read the value at which the start signal goes off again. Then follow the two slow ramps with which the standard finds the start value and the reset ratio on test, work out one result with the right reference, and hold both values against the voltage that your system returns to after a swell or a dip. The standard prints no value for the reset ratio: every figure here is assumed or computed, and marked so.',
+  notes: [
+    'What was read. IEC 60255-127:2010, Measuring relays and protection equipment, Part 127: Functional requirements for over/under voltage protection (edition 1.0, 27 April 2010; the current edition at the IEC webstore on 29 December 2026). In the publisher\'s sample pages, which run into 4.4.2.3: the scope, 3.3, 3.4, 3.5, 3.10 with its note, 4.4.1.2, 4.4.2.2 and 4.4.2.3. In one full-text copy only, and marked "one copy" wherever they appear: 4.5.1, 4.5.2, 5.1, 6.1, 6.2.1 and 6.2.2.',
+    'The functions of the scope, as it prints them: phase undervoltage (27, PTUV), positive sequence undervoltage (27D, PTUV), phase overvoltage (59, PTOV), residual or zero-sequence overvoltage (59N/59G, PTOV) and negative sequence or unbalance overvoltage (47, PTOV). The device numbers and the logical nodes are shown as the scope gives them; IEEE C37.2 and IEC 61850 were not read. The bench shows the two directions, over and under.',
+    'G and GS. G is the characteristic quantity; GS is its setting value (start), the reference value that defines the theoretical curve of time against the characteristic quantity (3.3, paraphrased). With independent time, an overvoltage function operates after the set time when G > GS, an undervoltage function when G < GS (4.4.1.2).',
+    'Two signals (4.5.1 and 4.5.2, one copy). The start signal is the output of the measuring and threshold elements, without any intentional time delay; the operate signal follows after the intentional operating delay. The start time runs from the change of the characteristic quantity to the start signal, the operate time to the operate signal (3.4, 3.5, paraphrased).',
+    'The reset ratio (3.10, paraphrased), also called the disengaging ratio: the voltage at which the relay just ceases to start, where the start signal changes from ON to OFF, divided by the actual start voltage. Its note: usually a percentage, below 100 % for overvoltage and above 100 % for undervoltage.',
+    'The rule (4.4.2.2). With no intentional delay on reset, an undervoltage relay returns to its reset state when G > (reset ratio) × GS, an overvoltage relay when G < (reset ratio) × GS; the option can apply to dependent and independent time relays. Definite time resetting, where the relay returns to its reset state after a user-defined reset time delay tr (4.4.2.3), is named here and is not on the bench: its figures were not seen.',
+    'Who gives the number (5.1, one copy). The manufacturer declares the accuracy and the reset ratio. The standard prints no value and no limit for the reset ratio. The 97 % and the 103 % of the episode are assumed, and no manufacturer\'s figure is used here.',
+    'The tests (6.1, 6.2.1 and 6.2.2, one copy), as quoted in part 2, are type tests. Each test point is made at least five times: for the start value the maximum and the average error are reported, for the reset ratio the minimum and the average for overvoltage and the maximum and the average for undervoltage; as a minimum at ten settings across the setting range.',
+    'Not said by the standard: why a relay lets go further back than it starts. The episode\'s picture of a voltage that rests on the setting line and switches the start signal on and off is an illustration, not text of the standard. Nor does the standard name a distance between a setting and a service voltage; part 4 is an example after Step 4 of the episode, assumed and computed.',
+    'Choices of the bench, and what is not here. The start values are the episode\'s examples, which are assumed: 110 V; an overvoltage relay at 110 % with 97 % (121 V and 117.37 V, found on test at 121.4 V and 117.8 V); an undervoltage relay at 80 % with 103 % (88 V and 90.64 V, found at 87.7 V and 90.3 V). Part 2 opens on the standard\'s own example. Each function keeps its own values, and the two rated voltages are choices of the bench. Not here: dependent time characteristics, the reset time and its tests (6.4, Annex A), overshoot (6.5), influencing quantities, the requirements for voltage transformers (5.5) and IEEE practice. The bench gives no setting for any relay; it is not a design or a specification.'
+  ]
+};
+
 /* The bench for episode 35: the rated voltage factor of a voltage transformer, "1.9 for 8 hours".
    Basis: the fact-check table of the day (project doc day-35-rated-voltage-factor.md, 27 December 2026; confirmed-only rule).
    IEC 61869-3:2011 (edition 1.0), read in the publisher's sample pages, which run to 5.301.3: 3.1.308, 3.2.303, 5.5.304 NOTE 301,
@@ -8410,7 +8727,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     buildDocument: buildDocument, normalize: normalize, validate: validate, fnv: fnv, parseRoute: parseRoute, renderShell: renderShell,
     parseRef: parseRef, refIndex: refIndex, parseChapters: parseChapters, chaptersText: chaptersText, opTime: opTime, tolMult: tolMult,
-    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, vlfCalc: vlfCalc, vlfAt: vlfAt, earthCalc: earthCalc, gradeCalc: gradeCalc, gradeAt: gradeAt, ohmCalc: ohmCalc, zoneCalc: zoneCalc, pctCalc: pctCalc, coolCalc: coolCalc, testsCalc: testsCalc, efkCalc: efkCalc, efkAt: efkAt, rvfCalc: rvfCalc, ratioCalc: ratioCalc, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
+    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, vlfCalc: vlfCalc, vlfAt: vlfAt, earthCalc: earthCalc, gradeCalc: gradeCalc, gradeAt: gradeAt, ohmCalc: ohmCalc, zoneCalc: zoneCalc, pctCalc: pctCalc, coolCalc: coolCalc, testsCalc: testsCalc, efkCalc: efkCalc, efkAt: efkAt, rvfCalc: rvfCalc, ratioCalc: ratioCalc, resetCalc: resetCalc, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
     toolPages: toolPages, toolEpisode: toolEpisode, toolOfVideo: toolOfVideo, toolHref: toolHref, TOOL_KINDS: TOOL_KINDS, TOOL_EP: TOOL_EP, SHARE_TO: SHARE_TO,
     parseSymbol: parseSymbol, parseTime: parseTime, fmtTime: fmtTime, slugify: slugify, siteStats: siteStats, filterVideos: filterVideos,
     libraryVideos: libraryVideos, newBlock: newBlock, BLOCKS: BLOCKS, fill: fill, hrefOf: hrefOf, accentVars: accentVars,

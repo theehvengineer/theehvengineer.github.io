@@ -875,3 +875,4 @@ body.has-pubbar .drawer-b.studio{padding-bottom:130px}
 .tbl.t304 th,.tbl.t304 td{text-align:left;vertical-align:top;white-space:normal;line-height:1.5}.tbl.t304 td:first-child,.tbl.t304 td:nth-child(2){white-space:nowrap;color:var(--soft)}.tbl.t304 td:last-child{font:400 14.5px/1.45 var(--body);color:var(--soft)}
 .tbl.t304 tr.on td{background:rgba(255,196,0,.09);color:var(--fg)}.tbl.t304 tr.on td:first-child{box-shadow:inset 3px 0 0 var(--yellow);color:var(--yellow);font-weight:700}.tbl.t304 tr.on td:nth-child(2){color:var(--fg);font-weight:600}
 .rv-mk{fill:var(--yellow)}.rv-mk.dim{fill:var(--muted)}
+.rs-on{fill:none;stroke:var(--yellow);stroke-width:7;stroke-linecap:round}.rs-off{fill:none;stroke:var(--steel);stroke-width:7;stroke-linecap:round;opacity:.6}.bc-other.rs-ramp{stroke-width:2;stroke-linejoin:round}
