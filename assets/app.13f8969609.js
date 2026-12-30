@@ -157,12 +157,12 @@ function bayGlyph(cls) {
    Schema 2: the site is a list of pages, each page a list of sections ("blocks").
    Everything a visitor reads lives in this data, so the Studio can change all of it. */
 var AREA_COLORS = { blue: 'var(--blue)', orange: 'var(--orange)', green: 'var(--green)', yellow: 'var(--yellow)', red: 'var(--red)' };
-var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'rvf', 'ratio', 'reset'];
+var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'rvf', 'ratio', 'reset', 'pqs'];
 var MOTIF_NAMES = {
   bay: 'Feeder bay (general)', curve: 'Inverse-time curves', clock: 'Clock number', knee: 'Excitation curve',
   spike: 'Voltage spikes', plate: 'CT nameplate', ramp: 'Voltage along a cable', links: 'Link box',
   diff: 'Differential zone', polarity: 'CT polarity', gis: 'GIS enclosure', charge: 'Cable capacitance and shunt reactor',
-  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence', vlf: 'Very low frequency wave', earth: 'Touch and step voltage over a grid', grade: 'Two relay curves and the grading margin', ohm: 'A pole measured with four leads', zone: 'A line on the impedance plane, with the edge of a zone', pct: 'The same percent of three bars', cool: 'Four cooling letters and 60 K', tests: 'Five kinds of test on a cable system', efk: 'Earth fault factor', rvf: 'A rating plate with a rated voltage factor', ratio: 'A tapped winding and its tapping selector', reset: 'A voltage back below the setting, with the relay still started'
+  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence', vlf: 'Very low frequency wave', earth: 'Touch and step voltage over a grid', grade: 'Two relay curves and the grading margin', ohm: 'A pole measured with four leads', zone: 'A line on the impedance plane, with the edge of a zone', pct: 'The same percent of three bars', cool: 'Four cooling letters and 60 K', tests: 'Five kinds of test on a cable system', efk: 'Earth fault factor', rvf: 'A rating plate with a rated voltage factor', ratio: 'A tapped winding and its tapping selector', reset: 'A voltage back below the setting, with the relay still started', pqs: 'A right triangle of watts, vars and volt-amperes'
 };
 /* Interface wording. Each can be changed under Studio, Site, Wording. */
 var LABELS = {
@@ -266,6 +266,7 @@ var BLOCKS = {
   seq: { name: 'Tool: operating sequence', about: 'The rated operating sequence of a circuit-breaker and the instants inside it (IEC 62271-100, IEC 60050-441).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   vlf: { name: 'Tool: VLF cable test', about: 'The three a.c. tests after installation of an MV cable, the very low frequency wave and the charging current (IEC 60502-2, IEC 60060-3).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   zone: { name: 'Tool: edge of Zone 1', about: 'A distance zone in secondary ohms, its edge as a band for an assumed accuracy, and what a test set injects for a three-phase fault (IEV 448; IEC 60255-121 by its sample).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  pqs: { name: 'Tool: watts, vars, volt-amperes', about: 'Set an apparent power and a cosine and read the active, the reactive and the apparent power as the International Electrotechnical Vocabulary defines them, with the curve of the instantaneous power; see the three as one right triangle; add a capacitor bank, a shunt reactor or a second load and find which of the three add up; and read the rated current that the MVA on a transformer plate fixes (IEC 60050-131, the SI Brochure, IEC 60076-1:2011; sine waves only; every value assumed or computed and marked).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   pct: { name: 'Tool: percent impedance', about: 'What the percent on a transformer rating plate is a share of, the voltage that drives the rated current, the fault current behind it and the tolerance on the number (IEC 60076-1, IEC 60076-5).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   reset: { name: 'Tool: reset ratio', about: 'Choose an overvoltage or an undervoltage relay, set its setting and its reset ratio and read the value at which the start signal goes off again; follow the two slow ramps that find the start value and the reset ratio on test; work out one result with the right reference; and hold both values against the voltage a system returns to after a swell or a dip (IEC 60255-127:2010; every value assumed or computed and marked).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   ratio: { name: 'Tool: turns ratio test', about: 'Set the rated voltages and the tapping range of a power transformer and read the voltage ratio of every tapping; read the tolerance of Table 1 on the principal tapping, the lower of ± 0.5 % and one tenth of the impedance; hold a reading against its reference, which is the design value of turns ratio on the other tappings; and see what a difference between two ratios does to two transformers in parallel (IEC 60076-1:2011; the design in turns is assumed; arithmetic marked).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
@@ -279,11 +280,11 @@ var BLOCKS = {
   tools: { name: 'Bench index', about: 'One card for every interactive tool on the site, with a link to its page.', f: { eyebrow: 's', title: 's' } },
   standards: { name: 'Standards index', about: 'Every document the videos cite, with the episodes that cite it.', f: { note: 's' } }
 };
-var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'rvf', 'ratio', 'reset', 'tools'];
+var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'rvf', 'ratio', 'reset', 'pqs', 'tools'];
 /* The interactive tools. Each one is a kind of section. The episode it belongs to and the drawing on its card are fixed here. */
-var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'rvf', 'ratio', 'reset'];
-var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25, vlf: 26, earth: 27, grade: 28, ohm: 29, zone: 30, pct: 31, cool: 32, tests: 33, efk: 34, rvf: 35, ratio: 36, reset: 37 };
-var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq', vlf: 'vlf', earth: 'earth', grade: 'grade', ohm: 'ohm', zone: 'zone', pct: 'pct', cool: 'cool', tests: 'tests', efk: 'efk', rvf: 'rvf', ratio: 'ratio', reset: 'reset' };
+var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'rvf', 'ratio', 'reset', 'pqs'];
+var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25, vlf: 26, earth: 27, grade: 28, ohm: 29, zone: 30, pct: 31, cool: 32, tests: 33, efk: 34, rvf: 35, ratio: 36, reset: 37, pqs: 38 };
+var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq', vlf: 'vlf', earth: 'earth', grade: 'grade', ohm: 'ohm', zone: 'zone', pct: 'pct', cool: 'cool', tests: 'tests', efk: 'efk', rvf: 'rvf', ratio: 'ratio', reset: 'reset', pqs: 'pqs' };
 function normButtons(x, strict) {
   var out = arr(x).map(function (b) { b = obj(b); return { label: str(b.label), to: str(b.to).trim(), pri: !!b.pri }; });
   return strict ? out.filter(function (b) { return b.label.trim(); }) : out;
@@ -380,6 +381,7 @@ function newBlock(type) {
     rvf: clone(BENCH_TEXT.rvf),
     ratio: clone(BENCH_TEXT.ratio),
     reset: clone(BENCH_TEXT.reset),
+    pqs: clone(BENCH_TEXT.pqs),
     tools: { eyebrow: '', title: '' },
     standards: { note: '' }
   }[type] || {};
@@ -1025,7 +1027,15 @@ function artReset() {
     '<circle class="m-y" style="stroke-width:2.5" cx="286" cy="66" r="6"/><path class="m-y" style="stroke-width:1.5" d="M286 54V50M296 58l3 -3M276 58l-3 -3"/>' +
     '<text class="m-t m-big m-ty" x="160" y="126">still on?</text><text class="m-t" x="160" y="146">back below the setting</text>';
 }
-var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq, vlf: artVlf, earth: artEarth, grade: artGrade, ohm: artOhm, zone: artZone, pct: artPct, cool: artCool, tests: artTests, efk: artEfk, rvf: artRvf, ratio: artRatio, reset: artReset };
+/* The right triangle of active, reactive and apparent power (IEC 60050-131, 131-11-39 and 131-11-41). 40, 30 and 50 are the episode's
+   assumed example, drawn to scale. A sketch. */
+function artPqs() {
+  return '<path class="m-f" d="M264 100V92H272"/><path class="m-f" d="M202 100A26 26 0 0 0 196.8 84.4"/>' +
+    '<path class="m-l" d="M176 100L272 28"/><path class="m-f" style="stroke-width:2.5;stroke-dasharray:6 4" d="M272 100V28"/><path class="m-y" style="stroke-width:3" d="M176 100H272"/>' +
+    '<text class="m-t" x="216" y="58" text-anchor="end">50</text><text class="m-t" x="280" y="68">30</text><text class="m-t m-ty" x="224" y="92" text-anchor="middle">40</text>' +
+    '<text class="m-t m-big m-ty" x="160" y="126">40 + 30 = 50?</text><text class="m-t" x="160" y="146">three names for power</text>';
+}
+var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq, vlf: artVlf, earth: artEarth, grade: artGrade, ohm: artOhm, zone: artZone, pct: artPct, cool: artCool, tests: artTests, efk: artEfk, rvf: artRvf, ratio: artRatio, reset: artReset, pqs: artPqs };
 function motifArt(name) { return (ART[name] || artBay)(); }
 
 /* ---------- the home page drawing: the three areas as feeder bays on a 380 kV busbar ---------- */
@@ -1479,7 +1489,7 @@ var RENDER = {
   curve: function (data, b, ctx, page) { return bCurve(data, b, ctx, page); }, clock: function (data, b, ctx, page) { return bClock(data, b, ctx, page); },
   charge: function (data, b, ctx, page) { return bCharge(data, b, ctx, page); }, pd: function (data, b, ctx, page) { return bPd(data, b, ctx, page); },
   plate: function (data, b, ctx, page) { return bPlate(data, b, ctx, page); }, sheath: function (data, b, ctx, page) { return bSheath(data, b, ctx, page); },
-  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); }, vlf: function (data, b, ctx, page) { return bVlf(data, b, ctx, page); }, earth: function (data, b, ctx, page) { return bEarth(data, b, ctx, page); }, grade: function (data, b, ctx, page) { return bGrade(data, b, ctx, page); }, ohm: function (data, b, ctx, page) { return bOhm(data, b, ctx, page); }, zone: function (data, b, ctx, page) { return bZone(data, b, ctx, page); }, pct: function (data, b, ctx, page) { return bPct(data, b, ctx, page); }, cool: function (data, b, ctx, page) { return bCool(data, b, ctx, page); }, tests: function (data, b, ctx, page) { return bTests(data, b, ctx, page); }, efk: function (data, b, ctx, page) { return bEfk(data, b, ctx, page); }, rvf: function (data, b, ctx, page) { return bRvf(data, b, ctx, page); }, ratio: function (data, b, ctx, page) { return bRatio(data, b, ctx, page); }, reset: function (data, b, ctx, page) { return bReset(data, b, ctx, page); },
+  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); }, vlf: function (data, b, ctx, page) { return bVlf(data, b, ctx, page); }, earth: function (data, b, ctx, page) { return bEarth(data, b, ctx, page); }, grade: function (data, b, ctx, page) { return bGrade(data, b, ctx, page); }, ohm: function (data, b, ctx, page) { return bOhm(data, b, ctx, page); }, zone: function (data, b, ctx, page) { return bZone(data, b, ctx, page); }, pct: function (data, b, ctx, page) { return bPct(data, b, ctx, page); }, cool: function (data, b, ctx, page) { return bCool(data, b, ctx, page); }, tests: function (data, b, ctx, page) { return bTests(data, b, ctx, page); }, efk: function (data, b, ctx, page) { return bEfk(data, b, ctx, page); }, rvf: function (data, b, ctx, page) { return bRvf(data, b, ctx, page); }, ratio: function (data, b, ctx, page) { return bRatio(data, b, ctx, page); }, reset: function (data, b, ctx, page) { return bReset(data, b, ctx, page); }, pqs: function (data, b, ctx, page) { return bPqs(data, b, ctx, page); },
   tools: function (data, b, ctx, page) { return bTools(data, b, ctx, page); }
 };
 /* The bar the owner sees on each section in edit mode. */
@@ -4664,6 +4674,306 @@ BENCH_TEXT.pct = {
     'Arithmetic and assumptions of the bench, not text of a standard: the ohms from both sides and their ratio; what the same ohms read on a lower power; the rated currents, from the rated power and the rated voltage (3.4.7); the voltage at a lower test current, with the impedance taken as constant; the multiple of the rated current, the current on the other side by the voltage ratio, and 100 ÷ z with the system neglected; the two ends of the tolerance band. The system is taken at the rated voltage of the first winding, and the fault at the terminals of the second. The sliders for the power, the voltages and the system step through round values that are not taken from a standard.',
     'The start values are the episode\'s example, an assumed transformer: three-phase, two windings, 50 MVA, 132/33 kV, 12 %, with a lower cooling stage of 35 MVA. So 348.5 Ω and 41.82 Ω at 132 kV, 21.78 Ω and 2.61 Ω at 33 kV, a ratio of 16; 8.4 % on 35 MVA; rated currents of 218.7 A and 874.8 A; a short-circuit voltage of 15.84 kV; with a system of 10,000 MVA, 12.5 % in total and 8.00 times the rated current, 1.75 kA at 132 kV and 7.00 kA at 33 kV; 8.33 times with the system neglected; and for a specified 12 %, 11.1 % to 12.9 %. That the 132 kV winding has Um 145 kV is assumed.',
     'Not here: voltage drop, regulation and parallel operation (IEC 60076-8 was not read); the peak value and the duration of the short-circuit current, and the thermal and dynamic withstand (the rest of IEC 60076-5); load loss and the split of the impedance into resistance and reactance; zero-sequence impedance; multi-winding and auto-connected transformers; IEEE C57 practice. This is not a design, a specification or a test procedure: those are made from the full text of the standards.'
+  ]
+};
+
+/* The bench for episode 38: watts, vars and volt-amperes: three readings of power from one voltage and one current.
+   Basis: the fact-check table of the day (project doc day-38-watts-vars-volt-amperes.md, 30 December 2026; confirmed-only rule).
+   IEC 60050-131 (the International Electrotechnical Vocabulary), with the power entries as replaced by its Amendment 2:2013. Read on the
+   entries' own pages on Electropedia: 131-11-39 (complex power), 131-11-41 (apparent power), 131-11-42 (active power), 131-11-43
+   (non-active power), 131-11-48 (displacement angle), 131-11-49 (active factor), 131-11-50 (reactive factor). Read in the publisher's
+   sample of the amendment, twice: 131-11-30 (instantaneous power), 131-11-44 (reactive power), 131-11-45 (var). IEV 141-02-14, note
+   (Electropedia). The SI Brochure of the BIPM, 9th edition: Table 4, Table 8 with its footnote, 2.3.4 (French and English).
+   IEC 60076-1:2011: 3.4.6 with its note (the IEC's own sample) and 3.4.7, note 1 (the full text, read for episode 31).
+   The entry for the power factor (131-11-46) could not be opened on Electropedia; two databases that quote it agree. So the bench
+   rests the cosine on the active factor (131-11-49) and names the power factor only in a note, with that status.
+   Sine waves only: reactive power is defined for a linear two-terminal element under sinusoidal conditions.
+   Computed, and marked so on the page: every figure; the curve p = P - S cos(2wt - phi); its split into a part with mean P that is
+   never negative and a part with mean 0 and amplitude Q; the sign of Q (from S = U x I*); the sums of two elements on one voltage;
+   every current. Readings of the episode, marked as readings: Q as the swing that carries no net energy; the unit as a label for
+   the quantity; the same current in the winding as the reason for MVA on a plate.
+   The bench calls no power factor good or bad, names no required power factor and designs no compensation. Nothing turns orange. */
+
+BENCH_NUM.is = [1, 200, 1, 50];       /* part 1: the apparent power of the element, in MVA */
+BENCH_NUM.ic = [0, 1, 0.01, 0.8];     /* part 1: the cosine of the displacement angle */
+BENCH_PICK.iw = ['lag', 'lead']; BENCH_START.iw = 'lag';
+BENCH_PICK.ig = ['whole', 'parts']; BENCH_START.ig = 'whole';
+BENCH_PICK.ik = ['cap', 'coil', 'load']; BENCH_START.ik = 'cap';
+BENCH_REDRAW.ik = 1; /* each kind of second element shows its own sliders */
+BENCH_NUM.iq = [0, 100, 0.5, 30];     /* part 3: the capacitor bank or the shunt reactor, in Mvar */
+BENCH_NUM.ia = [1, 200, 1, 20];       /* part 3: a second load, in MVA */
+BENCH_NUM.ib = [0, 1, 0.01, 0.9];     /* part 3: its cosine, the current lagging */
+BENCH_NUM.ir = [0, PCT_S.length - 1, 1, PCT_S.indexOf(50)];  /* part 4: the rated power of the winding, a position in the list of the pct bench */
+BENCH_NUM.iv = [0, PCT_U.length - 1, 1, PCT_U.indexOf(132)]; /* part 4: its rated voltage, a position in the list of the pct bench */
+BENCH_NUM.ie = [0.5, 1, 0.01, 0.95];  /* part 4: the same watts at another cosine */
+TOOL_KEYS.pqs = ['is', 'ic', 'iw', 'ig', 'ik', 'iq', 'ia', 'ib', 'ir', 'iv', 'ie'];
+
+function pqsCalc(b) {
+  function within(v, lo, hi, d) { var x = Number(v); return isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; }
+  function r2(x) { return Math.round(x * 100) / 100; }
+  function ang(c) { return Math.acos(Math.max(0, Math.min(1, c))); }
+  var S = within(b.is, 1, 200, 50), c = r2(within(b.ic, 0, 1, 0.8)), lead = String(b.iw) === 'lead', a = ang(c);
+  var P = S * c, Qabs = S * Math.sin(a), Q = lead ? -Qabs : Qabs;
+  if (Qabs < 1e-9) { Qabs = 0; Q = 0; }
+  if (P < 1e-9) P = 0;
+  /* part 3: a second element on the same voltage */
+  var kind = String(b.ik) === 'coil' ? 'coil' : String(b.ik) === 'load' ? 'load' : 'cap', q2 = within(b.iq, 0, 100, 30);
+  var c2 = r2(within(b.ib, 0, 1, 0.9)), a2 = ang(c2), S2, P2, Q2;
+  if (kind === 'load') { S2 = within(b.ia, 1, 200, 20); P2 = S2 * c2; Q2 = S2 * Math.sin(a2); } else { S2 = q2; P2 = 0; Q2 = kind === 'cap' ? -q2 : q2; }
+  var Pt = P + P2, Qt = Q + Q2;
+  if (Math.abs(Qt) < 1e-9) Qt = 0;
+  var St = Math.sqrt(Pt * Pt + Qt * Qt);
+  /* part 4: a three-phase winding at its rated voltage */
+  var Sr = pctAt(PCT_S, within(b.ir, 0, PCT_S.length - 1, PCT_S.indexOf(50))), Ur = pctAt(PCT_U, within(b.iv, 0, PCT_U.length - 1, PCT_U.indexOf(132)));
+  var amp = 1000 / (Math.sqrt(3) * Ur); /* amperes for each MVA at Ur kV */
+  var c4 = r2(within(b.ie, 0.5, 1, 0.95)), a4 = ang(c4), S4 = P / c4, Q4 = S4 * Math.sin(a4);
+  return {
+    S: S, c: c, lead: lead, a: a, phi: lead ? -a : a, deg: a * 180 / Math.PI, P: P, Q: Q, Qabs: Qabs, pos: 1 - a / Math.PI, view: String(b.ig) === 'parts' ? 'parts' : 'whole',
+    kind: kind, q2: q2, S2: S2, c2: c2, deg2: a2 * 180 / Math.PI, P2: P2, Q2: Q2, Pt: Pt, Qt: Qt, St: St, line: S + S2,
+    Sr: Sr, Ur: Ur, Ir: Sr * amp, I1: S * amp, c4: c4, deg4: a4 * 180 / Math.PI, S4: S4, Q4: Q4, I4: S4 * amp
+  };
+}
+/* a number with a true minus sign; a percentage or a share with one decimal at most */
+function pqsQ(q) { return (q < -0.005 ? '−' : '') + tidy(Math.abs(q)); }
+function pqsP1(x) { return x >= 9999.5 ? fNum(x) : String(parseFloat((+x).toFixed(1))); }
+/* watts, vars or volt-amperes from a figure in mega: kilo below one */
+function pqsPow(x, unit) { return x < 0.9995 ? tidy(x * 1000) + ' k' + unit : pctBig(x) + ' M' + unit; }
+function pqsAmp(x) { return pctN(x) + ' A'; }
+BENCH_SHOW.is = function (b) { return tidy(pqsCalc(b).S) + ' MVA'; };
+BENCH_SHOW.ic = function (b) { var C = pqsCalc(b); return tidy(C.c) + ' · ' + tidy(C.deg) + '°'; };
+BENCH_SHOW.iq = function (b) { return tidy(pqsCalc(b).q2) + ' Mvar'; };
+BENCH_SHOW.ia = function (b) { return tidy(pqsCalc({ ik: 'load', ia: b.ia, ib: b.ib }).S2) + ' MVA'; };
+BENCH_SHOW.ib = function (b) { var C = pqsCalc({ ik: 'load', ia: b.ia, ib: b.ib }); return tidy(C.c2) + ' · ' + tidy(C.deg2) + '°'; };
+BENCH_SHOW.ir = function (b) { return pctPow(pqsCalc(b).Sr); };
+BENCH_SHOW.iv = function (b) { return pctKv(pqsCalc(b).Ur); };
+BENCH_SHOW.ie = function (b) { var C = pqsCalc(b); return tidy(C.c4) + ' · ' + tidy(C.deg4) + '°'; };
+
+/* part 1: the instantaneous power over one period of the voltage, with its mean; or its two parts */
+function pqsWave(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 230 : 250, L = nar ? 50 : 60, R = 14, T = 30, B = 30, pw = W - L - R, ph = H - T - B, TAU = 2 * Math.PI, i, k, y, ok;
+  var parts = C.view === 'parts', hi = parts ? Math.max(2 * C.P, C.Qabs) : C.P + C.S, lo = parts ? -C.Qabs : Math.min(C.P - C.S, 0);
+  if (hi - lo < 1e-9) hi = lo + 1;
+  var pad = (hi - lo) * 0.08, y0 = lo - pad, y1 = hi + pad;
+  function Y(v) { return T + (y1 - v) / (y1 - y0) * ph; }
+  function X(a) { return L + a / TAU * pw; }
+  function whole(a) { return C.P - C.S * Math.cos(2 * a - C.phi); }
+  function act(a) { return C.P * (1 - Math.cos(2 * a)); }
+  function rea(a) { return -C.Q * Math.sin(2 * a); }
+  function line(f, a0, a1, m) { var s = '', j, a; for (j = 0; j <= m; j++) { a = a0 + (a1 - a0) * j / m; s += (j ? 'L' : 'M') + f1(X(a)) + ' ' + f1(Y(f(a))); } return s; }
+  function lobe(a0, a1) { return '<path class="oh-band" d="M' + f1(X(a0)) + ' ' + f1(Y(0)) + line(whole, a0, a1, 18).replace(/^M/, 'L') + 'L' + f1(X(a1)) + ' ' + f1(Y(0)) + 'Z"/>'; }
+  var way = C.lead ? 'leads' : 'lags', out = '<svg class="bc cp pz' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' +
+    (parts ? 'The instantaneous power in two parts over one period of the voltage. The part carried by the current in step with the voltage swings between 0 and ' + tidy(2 * C.P) + ' MW around its mean of ' + tidy(C.P) +
+      ' MW. The part carried by the current a quarter of a period away swings between ' + pqsQ(-C.Qabs) + ' and ' + tidy(C.Qabs) + ' MW around a mean of zero.'
+      : 'The instantaneous power p over one period of the voltage. It swings twice between ' + pqsQ(C.P - C.S) + ' MW and ' + tidy(C.P + C.S) + ' MW around its mean of ' + tidy(C.P) + ' MW, the active power. The current ' + way +
+        ' the voltage by ' + tidy(C.deg) + ' degrees. The power is positive for ' + pqsP1(C.pos * 100) + ' per cent of the period.') + '">';
+  if (!parts && C.a > 1e-6) out += C.lead ? lobe(Math.PI - C.a, Math.PI) + lobe(TAU - C.a, TAU) : lobe(0, C.a) + lobe(Math.PI, Math.PI + C.a);
+  for (i = 1; i < 4; i++) out += '<path class="bc-grid minor" d="M' + f1(X(TAU * i / 4)) + ' ' + T + 'V' + (T + ph) + '"/>';
+  var marks = parts ? [[0, '0', '', ' strong'], [C.P, tidy(C.P), ' ef-fix', ''], [C.Qabs, tidy(C.Qabs), ' dim', ''], [-C.Qabs, pqsQ(-C.Qabs), ' dim', ''], [2 * C.P, tidy(2 * C.P), ' dim', '']]
+    : [[0, '0', '', ' strong'], [C.P, tidy(C.P), ' ef-fix', ''], [C.P + C.S, tidy(C.P + C.S), ' dim', ''], [C.P - C.S, pqsQ(C.P - C.S), ' dim', '']];
+  var placed = [];
+  for (i = 0; i < marks.length; i++) {
+    y = Y(marks[i][0]); ok = true;
+    for (k = 0; k < placed.length; k++) if (Math.abs(placed[k] - y) < 14) ok = false;
+    if (i !== 1) out += '<path class="bc-grid' + marks[i][3] + '" d="M' + L + ' ' + f1(y) + 'H' + (L + pw) + '"/>';
+    if (ok) { placed.push(y); out += '<text class="bc-ax' + marks[i][2] + '" x="' + (L - 7) + '" y="' + f1(y + 4) + '" text-anchor="end">' + marks[i][1] + '</text>'; }
+  }
+  out += '<path class="oh-lim" d="M' + L + ' ' + f1(Y(C.P)) + 'H' + (L + pw) + '"/>';
+  if (parts) out += '<path class="bc-other rs-ramp" d="' + line(rea, 0, TAU, 120) + '"/><path class="bc-sel" d="' + line(act, 0, TAU, 120) + '"/>';
+  else out += '<path class="bc-sel" d="' + line(whole, 0, TAU, 120) + '"/>';
+  out += '<rect class="bc-frame" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '"/>';
+  out += '<text class="bc-ax dim" x="' + L + '" y="18">MW</text>';
+  out += '<text class="oh-t on" x="' + (L + pw) + '" y="18" text-anchor="end">' + (parts ? 'mean ' + tidy(C.P) + ' MW · mean 0, ± ' + tidy(C.Qabs) : 'mean ' + tidy(C.P) + ' MW · swing ± ' + tidy(C.S)) + '</text>';
+  out += '<text class="bc-ax dim" x="' + L + '" y="' + (H - 8) + '">0</text><text class="bc-ax dim" x="' + (L + pw) + '" y="' + (H - 8) + '" text-anchor="end">T</text>' +
+    '<text class="bc-ax dim" x="' + f1(L + pw / 2) + '" y="' + (H - 8) + '" text-anchor="middle">one period of the voltage</text>';
+  return out + '</svg>';
+}
+function pqsOutA(b) {
+  var C = pqsCalc(b), sT = tidy(C.S), cT = tidy(C.c), siT = tidy(Math.sin(C.a)), posT = pqsP1(C.pos * 100), negT = pqsP1((1 - C.pos) * 100), parts = C.view === 'parts', way = C.lead ? 'leads' : 'lags';
+  var out = '<div class="bench-read">' + bigRead('Active power P: the mean of the instantaneous power', tidy(C.P), 'MW', 'S × cos φ · ' + sT + ' MVA × ' + cT + ' · IEV 131-11-42, with the active factor of 131-11-49') +
+    '<div class="read-side"><span class="read-l">Apparent power S</span><span class="read-t">' + sT + ' MVA <small>the rms voltage times the rms current · no angle in it · 131-11-41</small></span>' +
+    '<span class="read-l gap">Reactive power Q</span><span class="read-t">' + pqsQ(C.Q) + ' Mvar <small>S × sin φ · ' + sT + ' MVA × ' + siT + (C.lead && C.Qabs > 0 ? ' · negative, because the current leads (computed from S = U × I*)' : '') + ' · 131-11-44</small></span>' +
+    '<span class="read-l gap">The instantaneous power swings</span><span class="read-t">from ' + pqsQ(C.P - C.S) + ' to ' + tidy(C.P + C.S) + ' MW <small>from P − S to P + S, twice in each period of the voltage · computed</small></span>' +
+    '<span class="read-l gap">It is positive for</span><span class="read-t">' + posT + ' % of the period <small>and negative for ' + negT + ' % · while p is positive, energy flows into the element (physics) · computed</small></span></div></div>';
+  out += '<div class="bench-chart">' + pqsWave(C) + '</div>' + chartKey(parts
+    ? [['key-sel', 'The part in step with the voltage: mean P, never negative'], ['key-other', 'The part a quarter of a period away: mean 0, amplitude Q'], ['key-lim', 'The active power P']]
+    : [['key-sel', 'The instantaneous power, p = u × i'], ['key-lim', 'Its mean over one period: the active power P'], ['key-band', 'Below zero: energy on its way back (physics)']]);
+  out += '<div class="tbl kv wrap"><table><caption>Three powers of one element (the definitions of IEC 60050-131; the figures assumed and computed)</caption><tbody>' + kvRows([
+    ['Apparent power, S = U × I (assumed)', sT + ' MVA'],
+    ['Cosine of the displacement angle (assumed)', cT],
+    ['Displacement angle φ', tidy(C.deg) + '°' + (C.a > 1e-6 ? ', the current ' + way + ' the voltage' : '')],
+    ['Active power, P = S × cos φ', tidy(C.P) + ' MW'],
+    ['Reactive power, Q = S × sin φ', pqsQ(C.Q) + ' Mvar'],
+    ['The instantaneous power swings between', pqsQ(C.P - C.S) + ' MW and ' + tidy(C.P + C.S) + ' MW'],
+    ['It is positive, and negative, for', posT + ' % and ' + negT + ' % of the period']
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the vocabulary (IEC 60050-131, the power entries as replaced in 2013; paraphrased):</b> the instantaneous power of an element with terminals A and B is p = u × i, with the current counted positive from A to B; unit watt (131-11-30). ' +
+    'Active power P: the mean of the instantaneous power over one period, under periodic conditions; unit watt (131-11-42). Apparent power S: the rms voltage times the rms current, S = UI; unit voltampere (131-11-41). ' +
+    'Reactive power Q: for a linear two-terminal element under sinusoidal conditions, S × sin φ, with φ the displacement angle; unit voltampere, with the special name var (131-11-44, 131-11-45). ' +
+    'The displacement angle is the phase difference between the voltage on the element and the current in it (131-11-48); P ÷ S is its cosine, the active factor (131-11-49). ' +
+    '<b>Computed from the definitions, not text of the vocabulary:</b> the curve, p = P − S cos(2ωt − φ); its swing from P − S to P + S; the shares of the period; and the two parts, one with a mean of P that is never negative, one with a mean of zero and an amplitude of Q. ' +
+    'Reading Q as the size of the swing that carries no net energy is the episode\'s. <b>Physics:</b> while p is positive, energy flows into the element, with the current counted as the entry counts it. ' +
+    '<b>Assumed:</b> the apparent power and the cosine, which open on the episode\'s example. Sine waves only: distorted waveforms are left out.</p>';
+  return out;
+}
+
+/* part 2: the right triangle of P, Q and S, to scale */
+function pqsTri(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 230 : 250, L = nar ? 22 : 40, R = nar ? 112 : 140, T = 30, B = 44, pw = W - L - R, ph = H - T - B, cw = nar ? 7.6 : 8.5;
+  var s = Math.min(pw / Math.max(C.P, 1e-6), ph / Math.max(C.Qabs, 1e-6)), bx = C.P * s, by = C.Qabs * s, up = !C.lead;
+  var x0 = L, x1 = L + bx, yb = up ? T + (ph + by) / 2 : T + (ph - by) / 2, ya = up ? yb - by : yb + by, mx = (x0 + x1) / 2, my = (yb + ya) / 2, t, w, r = 26;
+  var out = '<svg class="bc cp pz' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="A right triangle, to scale. One leg is the active power, ' + tidy(C.P) + ' MW. The other leg is the reactive power, ' + pqsQ(C.Q) +
+    ' Mvar, drawn ' + (up ? 'upwards' : 'downwards') + '. The long side is the apparent power, ' + tidy(C.S) + ' MVA. The angle between the active power and the apparent power is ' + tidy(C.deg) + ' degrees.">';
+  if (bx > 14 && by > 14) out += '<path class="bc-grid strong" d="M' + f1(x1 - 10) + ' ' + f1(yb) + 'V' + f1(yb + (up ? -10 : 10)) + 'H' + f1(x1) + '"/>';
+  if (C.deg >= 12 && C.deg <= 80 && bx > 60 && by > 28) {
+    out += '<path class="bc-grid strong" d="M' + f1(x0 + r) + ' ' + f1(yb) + 'A' + r + ' ' + r + ' 0 0 ' + (up ? 0 : 1) + ' ' + f1(x0 + r * Math.cos(C.a)) + ' ' + f1(yb + (up ? -1 : 1) * r * Math.sin(C.a)) + '"/>';
+    out += '<text class="bc-ax" x="' + f1(x0 + (r + 9) * Math.cos(C.a / 2)) + '" y="' + f1(yb + (up ? -1 : 1) * (r + 9) * Math.sin(C.a / 2) + 4) + '">φ</text>';
+  }
+  out += '<path class="bc-other rs-ramp" d="M' + f1(x0) + ' ' + f1(yb) + 'L' + f1(x1) + ' ' + f1(ya) + '"/>';
+  out += '<path class="oh-lim" d="M' + f1(x1) + ' ' + f1(yb) + 'V' + f1(ya) + '"/><path class="bc-sel" d="M' + f1(x0) + ' ' + f1(yb) + 'H' + f1(x1) + '"/>';
+  t = 'P = ' + tidy(C.P) + ' MW'; if (bx < t.length * cw + 8) t = 'P';
+  out += '<text class="oh-t on" x="' + f1(Math.max(mx, x0 + 6)) + '" y="' + f1(up ? yb + 19 : yb - 9) + '" text-anchor="middle">' + t + '</text>';
+  t = 'Q = ' + pqsQ(C.Q) + ' Mvar'; if (x1 + 9 + t.length * cw > W - 3) t = 'Q';
+  out += '<text class="oh-t ef-l1" x="' + f1(x1 + 9) + '" y="' + f1(my + 4) + '">' + t + '</text>';
+  t = 'S = ' + tidy(C.S) + ' MVA'; w = t.length * cw;
+  if (by < 44 || mx - 10 - w < 3) { if (by >= 30 && bx >= 30) out += '<text class="oh-t" x="' + f1(mx - 9) + '" y="' + f1(my + (up ? -7 : 16)) + '" text-anchor="end">S</text>'; }
+  else out += '<text class="oh-t" x="' + f1(mx - 10) + '" y="' + f1(my + (up ? -8 : 17)) + '" text-anchor="end">' + t + '</text>';
+  out += '<text class="bc-ax dim" x="' + f1(W / 2) + '" y="' + (H - 8) + '" text-anchor="middle">to scale · watts to the right · vars ' + (up ? 'upwards' : 'downwards') + '</text>';
+  return out + '</svg>';
+}
+function pqsOutB(b) {
+  var C = pqsCalc(b), pT = tidy(C.P), qT = tidy(C.Qabs), sT = tidy(C.S), sign = C.Qabs === 0 ? 'zero' : C.lead ? 'negative' : 'positive';
+  var out = '<div class="bench-read">' + bigRead('Apparent power S: the long side of a right triangle', sT, 'MVA', '√(P² + Q²) · √(' + pT + '² + ' + qT + '²) · the modulus of the complex power P + jQ · IEV 131-11-39, 131-11-41') +
+    '<div class="read-side"><span class="read-l">In line, the two legs would give</span><span class="read-t">' + tidy(C.P + C.Qabs) + ' <small>' + pT + ' + ' + qT + (C.P === 0 || C.Qabs === 0 ? ' · one leg is zero here, so the long side equals the other' : ' · but they stand at a right angle, and the long side is ' + sT) + ' · computed</small></span>' +
+    '<span class="read-l gap">Active factor, P ÷ S</span><span class="read-t">' + tidy(C.c) + ' <small>the cosine of the displacement angle · 131-11-49 · in everyday use: the power factor (see the notes)</small></span>' +
+    '<span class="read-l gap">Reactive factor, Q ÷ S</span><span class="read-t">' + pqsQ(C.Q / C.S) + ' <small>the sine of the displacement angle · 131-11-50</small></span>' +
+    '<span class="read-l gap">The sign of Q</span><span class="read-t">' + sign + ' <small>' + (C.Qabs === 0 ? 'the current is in step with the voltage' : C.lead ? 'the current leads the voltage, as with a capacitor' : 'the current lags the voltage, as with a coil') + ' · computed from S = U × I*</small></span></div></div>';
+  out += '<div class="bench-chart">' + pqsTri(C) + '</div>' + chartKey([['key-sel', 'Active power P, in watts'], ['key-lim', 'Reactive power Q, in vars'], ['key-other', 'Apparent power S, in volt-amperes']]);
+  out += '<div class="tbl kv wrap"><table><caption>The right triangle (computed from the definitions; the squares from the unrounded figures)</caption><tbody>' + kvRows([
+    ['P² + Q²: ' + pT + '² + ' + qT + '²', tidy(C.P * C.P) + ' + ' + tidy(C.Qabs * C.Qabs) + ' = ' + tidy(C.S * C.S)],
+    ['S²: ' + sT + '²', tidy(C.S * C.S)],
+    ['Active factor, P ÷ S: the cosine of ' + tidy(C.deg) + '°', tidy(C.c)],
+    ['Reactive factor, Q ÷ S: its sine', pqsQ(C.Q / C.S)],
+    ['Non-active power, √(S² − P²) (131-11-43)', qT + ' Mvar'],
+    ['The two legs added as plain numbers', tidy(C.P + C.Qabs) + (Math.abs(C.P + C.Qabs - C.S) < 1e-9 ? '' : ', not ' + sT)]
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the vocabulary (paraphrased):</b> under sinusoidal conditions the complex power of a linear two-terminal element is its voltage phasor times the complex conjugate of its current phasor, and it equals P + jQ (131-11-39). ' +
+    'The active power is its real part (131-11-42), the reactive power its imaginary part (131-11-44) and the apparent power its modulus (131-11-41). So P and Q are the two legs of a right triangle, and S is its long side. ' +
+    'The active factor is P ÷ S, the cosine of the displacement angle; the reactive factor is Q ÷ S, its sine (131-11-49, 131-11-50). The non-active power is the square root of S² − P² and, under sinusoidal conditions, the absolute value of Q (131-11-43). ' +
+    '<b>Computed from S = U × I*:</b> with the conjugate on the current, a coil takes positive Q and a capacitor negative Q. ' +
+    '<b>Everyday names:</b> “the power triangle”, and “power factor” for the cosine. The entry for the power factor (131-11-46) could not be opened on Electropedia; the notes say what is known of it. The bench rests on the active factor.</p>';
+  return out;
+}
+
+/* part 3: two elements on one voltage: their complex powers one after the other, and the sum */
+function pqsSum(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = nar ? 230 : 250, L = nar ? 20 : 36, R = nar ? 20 : 36, T = 34, B = 34, pw = W - L - R, ph = H - T - B;
+  var xm = Math.max(C.P, C.Pt, 1e-6), ymax = Math.max(0, C.Q, C.Qt), ymin = Math.min(0, C.Q, C.Qt), ys = ymax - ymin;
+  var s = Math.min(pw / xm, ph / Math.max(ys, 1e-6)), ox = L + (pw - xm * s) / 2, oy = T + (ph - ys * s) / 2 + ymax * s;
+  function X(p) { return f1(ox + p * s); }
+  function Y(q) { return f1(oy - q * s); }
+  var what = C.kind === 'cap' ? 'a capacitor bank of ' + tidy(C.S2) + ' Mvar' : C.kind === 'coil' ? 'a shunt reactor of ' + tidy(C.S2) + ' Mvar' : 'a second load of ' + tidy(C.S2) + ' MVA';
+  var out = '<svg class="bc cp pz' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Two complex powers drawn one after the other, to scale, with watts to the right and vars upwards. The load of part 1, ' + tidy(C.S) +
+    ' MVA, is followed by ' + what + '. The line from the start to the end is the two together: ' + tidy(C.Pt) + ' MW, ' + pqsQ(C.Qt) + ' Mvar and ' + tidy(C.St) + ' MVA.">';
+  out += '<path class="bc-grid strong" d="M' + L + ' ' + Y(0) + 'H' + (L + pw) + '"/>';
+  out += '<path class="bc-other rs-ramp" d="M' + X(0) + ' ' + Y(0) + 'L' + X(C.P) + ' ' + Y(C.Q) + '"/><path class="oh-lim" d="M' + X(C.P) + ' ' + Y(C.Q) + 'L' + X(C.Pt) + ' ' + Y(C.Qt) + '"/>';
+  out += '<path class="bc-sel" d="M' + X(0) + ' ' + Y(0) + 'L' + X(C.Pt) + ' ' + Y(C.Qt) + '"/>';
+  out += '<circle class="bc-dot dim" cx="' + X(C.P) + '" cy="' + Y(C.Q) + '" r="4.5"/><circle class="bc-dot" cx="' + X(C.Pt) + '" cy="' + Y(C.Qt) + '" r="5.5"/>';
+  out += '<text class="oh-t on" x="' + (W - R) + '" y="18" text-anchor="end">' + tidy(C.S) + ' MVA and ' + tidy(C.S2) + ' MVA → ' + tidy(C.St) + ' MVA</text>';
+  out += '<text class="bc-ax dim" x="' + f1(W / 2) + '" y="' + (H - 8) + '" text-anchor="middle">to scale · watts to the right · vars upwards</text>';
+  return out + '</svg>';
+}
+function pqsOutC(b) {
+  var C = pqsCalc(b), name = C.kind === 'cap' ? 'A capacitor bank' : C.kind === 'coil' ? 'A shunt reactor' : 'A second load', same = Math.abs(C.St - C.line) < 1e-6;
+  var degT = C.St > 1e-9 ? Math.acos(Math.min(1, C.Pt / C.St)) * 180 / Math.PI : 0;
+  var out = '<div class="bench-read">' + bigRead('The two together: apparent power', tidy(C.St), 'MVA', '√(' + tidy(C.Pt) + '² + ' + tidy(Math.abs(C.Qt)) + '²) · ' +
+      (same ? 'here the two add in line' : 'not ' + tidy(C.S) + ' + ' + tidy(C.S2) + ' = ' + tidy(C.line)) + ' · computed on assumed loads') +
+    '<div class="read-side"><span class="read-l">Watts add</span><span class="read-t">' + tidy(C.Pt) + ' MW <small>' + tidy(C.P) + ' + ' + tidy(C.P2) + '</small></span>' +
+    '<span class="read-l gap">Vars add, with their sign</span><span class="read-t">' + pqsQ(C.Qt) + ' Mvar <small>' + pqsQ(C.Q) + (C.Q2 < 0 ? ' − ' : ' + ') + tidy(Math.abs(C.Q2)) + '</small></span>' +
+    '<span class="read-l gap">Volt-amperes, in line</span><span class="read-t">' + tidy(C.line) + ' MVA <small>' + tidy(C.S) + ' + ' + tidy(C.S2) + (same ? ' · the same as the two together: both have the same angle' : ' · not what the two take together') + '</small></span>' +
+    '<span class="read-l gap">Together, P ÷ S</span><span class="read-t">' + (C.St > 1e-9 ? tidy(C.Pt / C.St) : '–') + ' <small>' + (C.St > 1e-9 ? 'the active factor of the sum · ' + tidy(degT) + '°' + (C.Qt < 0 ? ', the current leading' : C.Qt > 0 ? ', the current lagging' : '') : 'nothing is left of either') + '</small></span></div></div>';
+  out += '<div class="bench-chart">' + pqsSum(C) + '</div>' + chartKey([['key-other', 'The load of part 1: ' + tidy(C.S) + ' MVA'], ['key-lim', name + ': ' + tidy(C.S2) + ' MVA'], ['key-sel', 'The two together: ' + tidy(C.St) + ' MVA']]);
+  if (C.kind === 'cap' && C.Q > 0 && C.Qt < 0) out += '<p class="chart-note">This bank is larger than the vars of the load: the sum has changed its sign, and the volt-amperes stand above their lowest value, ' + tidy(C.Pt) + ' MVA, again.</p>';
+  out += '<div class="tbl kv wrap"><table><caption>Two elements on one voltage (computed on assumed loads)</caption><tbody>' + kvRows([
+    ['The load of part 1', tidy(C.P) + ' MW · ' + pqsQ(C.Q) + ' Mvar · ' + tidy(C.S) + ' MVA'],
+    [name, tidy(C.P2) + ' MW · ' + pqsQ(C.Q2) + ' Mvar · ' + tidy(C.S2) + ' MVA'],
+    ['Together, the watts: they add', tidy(C.Pt) + ' MW'],
+    ['Together, the vars: they add, with their sign', pqsQ(C.Qt) + ' Mvar'],
+    ['Together, the volt-amperes: worked out again', tidy(C.St) + ' MVA'],
+    ['The two apparent powers in line', tidy(C.line) + ' MVA']
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>Computed on assumed loads, not text of a standard:</b> two elements stand side by side on one voltage. Their currents add (Kirchhoff\'s current law), so their complex powers add: the watts add, the vars add with their sign, and the volt-amperes are worked out again from the two sums. ' +
+    'In line, the apparent powers add only when both elements have the same angle. A capacitor bank and a shunt reactor are taken without loss. ' +
+    '<b>From the SI Brochure (BIPM, 9th edition; paraphrased):</b> 1 var = 1 V A = 1 W, the var being a special name for the unit of reactive power (Table 8, with its footnote); the watt is J/s (Table 4). ' +
+    'Several quantities can share one unit, so the unit alone should not be used to say which quantity is meant; special names help to tell quantities of the same dimension apart (2.3.4). ' +
+    '<b>A reading of the episode, not text of a standard:</b> watt says active, volt-ampere says apparent, var says reactive. The Brochure gives the general rule and the vocabulary gives the units; putting the two together is the episode\'s.</p>';
+  return out;
+}
+
+/* part 4: the rated power of a winding fixes its rated current */
+function pqsOutD(b) {
+  var C = pqsCalc(b), nar = chartNarrow(), srT = pctPow(C.Sr), urT = pctKv(C.Ur), more = C.S4 > C.S + 1e-9, chg = Math.abs(C.S4 - C.S) / C.S * 100, share = C.I1 / C.Ir * 100, share4 = C.I4 / C.Ir * 100;
+  var dq = Math.abs(C.Qabs - C.Q4), same = 'The same ' + tidy(C.P) + ' MW at a cosine of ' + tidy(C.c4);
+  var out = '<div class="bench-read">' + bigRead('Rated current of the winding', pctN(C.Ir), 'A', 'Sr ÷ (√3 × Ur) · ' + srT + ' ÷ (√3 × ' + urT + ') · IEC 60076-1:2011, 3.4.7, note 1 · computed') +
+    '<div class="read-side"><span class="read-l">The load of part 1 draws</span><span class="read-t">' + pqsAmp(C.I1) + ' <small>' + tidy(C.S) + ' MVA at ' + urT + ' · ' + pqsP1(share) + ' % of the rated current, whatever the angle · computed</small></span>' +
+    '<span class="read-l gap">' + same + '</span><span class="read-t">' + pqsAmp(C.I4) + ' <small>' + (C.P === 0 ? 'the load of part 1 delivers no watts' : tidy(C.S4) + ' MVA and ' + tidy(C.Q4) + ' Mvar · ' + (chg < 0.05 ? 'the same current' : pqsP1(chg) + ' % ' + (more ? 'more' : 'less') + ' current')) + ' · assumed and computed, not text of a standard</small></span>' +
+    '<span class="read-l gap">The vars differ by</span><span class="read-t">' + tidy(dq) + ' Mvar <small>' + tidy(C.Qabs) + ' against ' + tidy(C.Q4) + (!C.lead && C.Qabs > C.Q4 + 1e-9 ? ' · the size of a capacitor bank that makes this difference' : '') + ' · arithmetic, not a design</small></span></div></div>';
+  out += '<div class="bench-chart">' + pctBars([
+    { head: nar ? 'Rated current' : 'Rated current of the winding', full: pqsAmp(C.Ir), frac: 1, label: srT + ' at ' + urT },
+    { head: 'The load of part 1', full: pqsP1(share) + ' % of it', frac: share / 100, label: pqsAmp(C.I1) + ' · ' + tidy(C.S) + ' MVA · ' + tidy(C.P) + ' MW at ' + tidy(C.c) },
+    { head: nar ? 'Same watts at ' + tidy(C.c4) : same, full: pqsP1(share4) + ' % of it', frac: share4 / 100, label: pqsAmp(C.I4) + ' · ' + tidy(C.S4) + ' MVA · ' + tidy(C.P) + ' MW at ' + tidy(C.c4) }
+  ], 'Three bars of current. The rated current of a winding of ' + srT + ' at ' + urT + ' is ' + pqsAmp(C.Ir) + '. The load of part 1 draws ' + pqsAmp(C.I1) + ', ' + pqsP1(share) + ' per cent of it. The same watts at a cosine of ' + tidy(C.c4) + ' draw ' + pqsAmp(C.I4) + ', ' + pqsP1(share4) + ' per cent of it.') + '</div>';
+  if (share > 100.05) out += '<p class="chart-note">The load of part 1 is above the rated power of this winding, so its bar is full. What a transformer may carry beyond its rated power was not read for the episode.</p>';
+  out += '<div class="tbl kv wrap"><table><caption>Three loads of ' + srT + ', one current (computed)</caption><tbody>' + kvRows([
+    [pqsPow(C.Sr, 'W') + ' alone, at a cosine of 1', srT + ' · ' + pqsAmp(C.Ir)],
+    [pqsPow(0.8 * C.Sr, 'W') + ' and ' + pqsPow(0.6 * C.Sr, 'var') + ', at a cosine of 0.8', srT + ' · ' + pqsAmp(C.Ir)],
+    [pqsPow(C.Sr, 'var') + ' alone, at a cosine of 0', srT + ' · ' + pqsAmp(C.Ir)],
+    ['Rated power of the winding, Sr (assumed)', srT],
+    ['Rated voltage of the winding, Ur (assumed)', urT]
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the standard (IEC 60076-1:2011; paraphrased):</b> the rated power of a winding is an apparent power: a conventional value that fixes the rated current of the winding once its rated voltage is given; both windings of a two-winding transformer have the same rated power (3.4.6 with its note, read in the IEC\'s own sample). ' +
+    'For a three-phase winding the rated current is the rated power divided by √3 times the rated voltage (3.4.7, note 1, read in the full text). ' +
+    '<b>Computed:</b> every current; the three loads with one current; the same watts at another cosine. <b>Taken by the bench:</b> the load of part 1 is the three-phase load of the winding, at its rated voltage. ' +
+    '<b>A reading of the episode, not text of the standard:</b> the winding carries the same current whether its volt-amperes are watts or vars, and that is why its plate says MVA. ' +
+    '<b>Not said here:</b> what a transformer may carry beyond its rated power, any required power factor, a tariff, or the design of a compensation. The last figure at the side is arithmetic only.</p>';
+  return out;
+}
+function bPqs(data, b, ctx, page) {
+  var s = ctx.bench || benchDefaults(), kind = String(s.ik) === 'coil' ? 'coil' : String(s.ik) === 'load' ? 'load' : 'cap';
+  function part(n, title, small, controls, id, out) {
+    return '<div class="tool-part"><h3><b>' + n + '</b>' + title + (small ? ' <small>' + small + '</small>' : '') + '</h3><div class="tool-grid"><form class="controls" autocomplete="off">' + controls +
+      '</form><div class="tool-out" id="' + id + '" aria-live="polite">' + out + '</div></div></div>';
+  }
+  return '<section class="sec tight"><div class="wrap">' + toolCrumbs(data, b, page) + '<div class="tool" id="tool-pqs">' + toolHead(data, b, ctx, 'IEC 60050-131', page) +
+    part(1, 'One voltage, one current: three powers', 'IEC 60050-131 · 131-11-30 · -41 · -42 · -44 · sine waves · assumed values',
+      benchSlider(s, 'is', 'Apparent power, ' + sy('S = U × I')) + benchSlider(s, 'ic', 'Cosine of the displacement angle, ' + sy('cos φ')) +
+      '<div><span class="ctl-l">The current, against the voltage</span>' + benchPick(s, 'iw', [['lag', 'Lags'], ['lead', 'Leads']], 'n2 txt') + '</div>' +
+      '<div><span class="ctl-l">Draw</span>' + benchPick(s, 'ig', [['whole', 'The power p'], ['parts', 'Its two parts']], 'n2 txt') + '</div>', 'pqs-out-a', pqsOutA(s)) +
+    part(2, 'The right triangle', '131-11-39 · 131-11-49 · 131-11-50 · computed',
+      '<p class="fine">This part has no setting of its own. It draws the three powers of part 1 as the two legs and the long side of one triangle.</p>', 'pqs-out-b', pqsOutB(s)) +
+    part(3, 'They do not add alike', 'computed on assumed loads · SI Brochure, Table 8 · 2.3.4',
+      '<div><span class="ctl-l">Beside the load of part 1, on the same voltage</span>' + benchPick(s, 'ik', [['cap', 'A capacitor bank'], ['coil', 'A shunt reactor'], ['load', 'A second load']], 'n1 txt') + '</div>' +
+      (kind === 'load' ? benchSlider(s, 'ia', 'The second load, ' + sy('S')) + benchSlider(s, 'ib', 'Its cosine, the current lagging') : benchSlider(s, 'iq', kind === 'cap' ? 'The capacitor bank' : 'The shunt reactor')), 'pqs-out-c', pqsOutC(s)) +
+    part(4, 'On the plate: MVA fixes the current', 'IEC 60076-1:2011, 3.4.6 · 3.4.7 · computed',
+      benchSlider(s, 'ir', 'Rated power of the winding, ' + sy('S<sub>r</sub>')) + benchSlider(s, 'iv', 'Rated voltage of the winding, ' + sy('U<sub>r</sub>')) + benchSlider(s, 'ie', 'The same watts at another cosine') + benchReset('pqs'), 'pqs-out-d', pqsOutD(s)) +
+    listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+BENCH_OUTS.pqs = [['pqs-out-a', pqsOutA], ['pqs-out-b', pqsOutB], ['pqs-out-c', pqsOutC], ['pqs-out-d', pqsOutD]];
+
+/* The starting text of the tool. It is content, so the owner can change it. */
+BENCH_TEXT.pqs = {
+  eyebrow: 'IEC 60050-131 · SI Brochure · IEC 60076-1:2011, 3.4.6 · sine waves only · computed figures marked',
+  title: '40 MW, 30 Mvar, 50 MVA: why 40 + 30 is not 50',
+  text: 'One feeder, one instant, three readings of power, and all three are right. Set an apparent power and a cosine, and read the other two as the vocabulary defines them: the watts as the mean of voltage times current, the vars as the part that carries no net energy. See the three as one right triangle. Add a capacitor bank, a shunt reactor or a second load, and find which of the three add up. Then read what the MVA on a transformer plate fixes: the current. Sine waves only. Every figure here is assumed or computed, and marked so.',
+  notes: [
+    'What was read. The International Electrotechnical Vocabulary, IEC 60050-131, with the entries on power as its Amendment 2:2013 replaced them. On the entries\' own pages on Electropedia: 131-11-39 (complex power), 131-11-41 (apparent power), 131-11-42 (active power), 131-11-43 (non-active power), 131-11-48 (displacement angle), 131-11-49 (active factor) and 131-11-50 (reactive factor). In the publisher\'s sample of the amendment, read twice: 131-11-30 (instantaneous power), 131-11-44 (reactive power) and 131-11-45 (var). The SI Brochure of the BIPM, 9th edition, in French and in English: Table 4, Table 8 with its footnote, and 2.3.4. IEC 60076-1:2011: 3.4.6 with its note in the IEC\'s own sample, and 3.4.7, note 1, in the full text. Everything is given in paraphrase.',
+    'Sine waves only. The vocabulary defines reactive power for a linear two-terminal element under sinusoidal conditions. Distorted waveforms need more and are left out; IEEE Std 1459 was not read.',
+    'One element, or three phases. The curve of part 1 is that of one two-terminal element, as the definitions are written. For a symmetric polyphase element under symmetric conditions the instantaneous power does not depend on time and equals the active power (IEV 141-02-14, note): the three pulsations cancel. The feeder at the opening of the episode is three-phase, and so is the winding of part 4.',
+    'Three readings, marked as readings. They are the episode\'s, not text of a standard: Q as the size of the swing that carries no net energy (computed from the definitions); the unit as a label for the quantity (the SI Brochure gives the general rule, the vocabulary the units); and the same current in the winding as the reason for MVA on a plate.',
+    'The power factor. Its entry in the vocabulary (131-11-46) could not be opened on Electropedia. Two databases that quote the entry agree: under periodic conditions, the ratio of the absolute value of the active power to the apparent power. The bench therefore rests the cosine on the active factor (131-11-49), which was read on Electropedia, and uses “power factor” only as the everyday name.',
+    'The sign of Q. With the conjugate on the current in the complex power (131-11-39), a coil takes positive Q and a capacitor negative Q: computed from S = U × I*, not a sentence of the vocabulary. On the bench a lagging current gives a positive Q, drawn upwards.',
+    'The units. The vocabulary writes “voltampere” and gives the var as its special name for reactive and non-active power: 1 var := 1 VA (131-11-45). The SI Brochure: 1 var = 1 V A = 1 W (Table 8). One dimension, three names.',
+    'Other plates. A transformer winding carries a rated power that is an apparent power (IEC 60076-1:2011, 3.4.6). The rated power of a shunt reactor is the reactive power specified for operation at rated voltage and rated frequency (IEC 60076-6:2007, 7.3.3, read for episode #18). The rated output of a current transformer is given in VA (IEC 61869-2:2012, 5.5.201, read for episode #11). What a rating plate must carry (IEC 60076-1:2011, 8.2) was not read again for this episode.',
+    'Choices of the bench, and what is not here. The start values are the episode\'s example, which is assumed: 50 MVA at a cosine of 0.8 with the current lagging (40 MW, 30 Mvar, 36.87°), a capacitor bank of 30 Mvar beside it, a winding of 50 MVA at 132 kV (218.7 A) and the same 40 MW at a cosine of 0.95. The lists of rated powers and voltages are round values of the bench, not read in a standard. Not here: who introduced the var, IEC 80000-6 and IEC 60027-1 (not read), tariffs, any required power factor, the design of a compensation, and what a transformer may carry beyond its rated power. The bench calls no power factor good or bad; it is not a design or a specification.'
   ]
 };
 
@@ -8727,7 +9037,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     buildDocument: buildDocument, normalize: normalize, validate: validate, fnv: fnv, parseRoute: parseRoute, renderShell: renderShell,
     parseRef: parseRef, refIndex: refIndex, parseChapters: parseChapters, chaptersText: chaptersText, opTime: opTime, tolMult: tolMult,
-    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, vlfCalc: vlfCalc, vlfAt: vlfAt, earthCalc: earthCalc, gradeCalc: gradeCalc, gradeAt: gradeAt, ohmCalc: ohmCalc, zoneCalc: zoneCalc, pctCalc: pctCalc, coolCalc: coolCalc, testsCalc: testsCalc, efkCalc: efkCalc, efkAt: efkAt, rvfCalc: rvfCalc, ratioCalc: ratioCalc, resetCalc: resetCalc, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
+    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, vlfCalc: vlfCalc, vlfAt: vlfAt, earthCalc: earthCalc, gradeCalc: gradeCalc, gradeAt: gradeAt, ohmCalc: ohmCalc, zoneCalc: zoneCalc, pctCalc: pctCalc, coolCalc: coolCalc, testsCalc: testsCalc, efkCalc: efkCalc, efkAt: efkAt, rvfCalc: rvfCalc, ratioCalc: ratioCalc, resetCalc: resetCalc, pqsCalc: pqsCalc, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
     toolPages: toolPages, toolEpisode: toolEpisode, toolOfVideo: toolOfVideo, toolHref: toolHref, TOOL_KINDS: TOOL_KINDS, TOOL_EP: TOOL_EP, SHARE_TO: SHARE_TO,
     parseSymbol: parseSymbol, parseTime: parseTime, fmtTime: fmtTime, slugify: slugify, siteStats: siteStats, filterVideos: filterVideos,
     libraryVideos: libraryVideos, newBlock: newBlock, BLOCKS: BLOCKS, fill: fill, hrefOf: hrefOf, accentVars: accentVars,
