@@ -157,12 +157,12 @@ function bayGlyph(cls) {
    Schema 2: the site is a list of pages, each page a list of sections ("blocks").
    Everything a visitor reads lives in this data, so the Studio can change all of it. */
 var AREA_COLORS = { blue: 'var(--blue)', orange: 'var(--orange)', green: 'var(--green)', yellow: 'var(--yellow)', red: 'var(--red)' };
-var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'rvf', 'ratio', 'reset', 'pqs'];
+var MOTIFS = ['bay', 'curve', 'clock', 'knee', 'spike', 'plate', 'ramp', 'links', 'diff', 'polarity', 'gis', 'charge', 'pd', 'peak', 'bias', 'fra', 'trip', 'arrester', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'rvf', 'ratio', 'reset', 'pqs', 'tand'];
 var MOTIF_NAMES = {
   bay: 'Feeder bay (general)', curve: 'Inverse-time curves', clock: 'Clock number', knee: 'Excitation curve',
   spike: 'Voltage spikes', plate: 'CT nameplate', ramp: 'Voltage along a cable', links: 'Link box',
   diff: 'Differential zone', polarity: 'CT polarity', gis: 'GIS enclosure', charge: 'Cable capacitance and shunt reactor',
-  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence', vlf: 'Very low frequency wave', earth: 'Touch and step voltage over a grid', grade: 'Two relay curves and the grading margin', ohm: 'A pole measured with four leads', zone: 'A line on the impedance plane, with the edge of a zone', pct: 'The same percent of three bars', cool: 'Four cooling letters and 60 K', tests: 'Five kinds of test on a cable system', efk: 'Earth fault factor', rvf: 'A rating plate with a rated voltage factor', ratio: 'A tapped winding and its tapping selector', reset: 'A voltage back below the setting, with the relay still started', pqs: 'A right triangle of watts, vars and volt-amperes'
+  pd: 'Partial discharge: three capacitors', peak: 'First peak of a fault current', bias: 'Bias-differential plane', fra: 'Frequency response of a winding', trip: 'Release voltage limits', arrester: 'Surge arrester and its two voltages', seq: 'Circuit-breaker operating sequence', vlf: 'Very low frequency wave', earth: 'Touch and step voltage over a grid', grade: 'Two relay curves and the grading margin', ohm: 'A pole measured with four leads', zone: 'A line on the impedance plane, with the edge of a zone', pct: 'The same percent of three bars', cool: 'Four cooling letters and 60 K', tests: 'Five kinds of test on a cable system', efk: 'Earth fault factor', rvf: 'A rating plate with a rated voltage factor', ratio: 'A tapped winding and its tapping selector', reset: 'A voltage back below the setting, with the relay still started', pqs: 'A right triangle of watts, vars and volt-amperes', tand: 'The current of an insulation, short of 90° by its loss angle'
 };
 /* Interface wording. Each can be changed under Studio, Site, Wording. */
 var LABELS = {
@@ -266,6 +266,7 @@ var BLOCKS = {
   seq: { name: 'Tool: operating sequence', about: 'The rated operating sequence of a circuit-breaker and the instants inside it (IEC 62271-100, IEC 60050-441).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   vlf: { name: 'Tool: VLF cable test', about: 'The three a.c. tests after installation of an MV cable, the very low frequency wave and the charging current (IEC 60502-2, IEC 60060-3).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   zone: { name: 'Tool: edge of Zone 1', about: 'A distance zone in secondary ohms, its edge as a band for an assumed accuracy, and what a test set injects for a three-phase fault (IEV 448; IEC 60255-121 by its sample).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
+  tand: { name: 'Tool: tan delta', about: 'Set a tan δ and read the loss angle, the watts for every Mvar and the power factor; put it on a cable and read the dielectric loss of one phase and of every metre, with the two equivalent circuits; make one stretch of the cable worse and read the average that a test would find; and hold two fillings of an insulating liquid against each other, with the reading at another frequency (IEC 60050, IEC 62631-2-1:2018, IEC 60247:2004, IEC 60287-1-1:2023; no limit values; every value assumed or computed and marked).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   pqs: { name: 'Tool: watts, vars, volt-amperes', about: 'Set an apparent power and a cosine and read the active, the reactive and the apparent power as the International Electrotechnical Vocabulary defines them, with the curve of the instantaneous power; see the three as one right triangle; add a capacitor bank, a shunt reactor or a second load and find which of the three add up; and read the rated current that the MVA on a transformer plate fixes (IEC 60050-131, the SI Brochure, IEC 60076-1:2011; sine waves only; every value assumed or computed and marked).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   pct: { name: 'Tool: percent impedance', about: 'What the percent on a transformer rating plate is a share of, the voltage that drives the rated current, the fault current behind it and the tolerance on the number (IEC 60076-1, IEC 60076-5).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
   reset: { name: 'Tool: reset ratio', about: 'Choose an overvoltage or an undervoltage relay, set its setting and its reset ratio and read the value at which the start signal goes off again; follow the two slow ramps that find the start value and the reset ratio on test; work out one result with the right reference; and hold both values against the voltage a system returns to after a swell or a dip (IEC 60255-127:2010; every value assumed or computed and marked).', f: { eyebrow: 's', title: 's', text: 's', notes: 'lines' }, once: true },
@@ -280,11 +281,11 @@ var BLOCKS = {
   tools: { name: 'Bench index', about: 'One card for every interactive tool on the site, with a link to its page.', f: { eyebrow: 's', title: 's' } },
   standards: { name: 'Standards index', about: 'Every document the videos cite, with the episodes that cite it.', f: { note: 's' } }
 };
-var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'rvf', 'ratio', 'reset', 'pqs', 'tools'];
+var BLOCK_ORDER = ['text', 'head', 'cards', 'cta', 'image', 'band', 'videos', 'latest', 'library', 'promo', 'hero', 'presenter', 'areas', 'links', 'standards', 'curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'rvf', 'ratio', 'reset', 'pqs', 'tand', 'tools'];
 /* The interactive tools. Each one is a kind of section. The episode it belongs to and the drawing on its card are fixed here. */
-var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'rvf', 'ratio', 'reset', 'pqs'];
-var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25, vlf: 26, earth: 27, grade: 28, ohm: 29, zone: 30, pct: 31, cool: 32, tests: 33, efk: 34, rvf: 35, ratio: 36, reset: 37, pqs: 38 };
-var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq', vlf: 'vlf', earth: 'earth', grade: 'grade', ohm: 'ohm', zone: 'zone', pct: 'pct', cool: 'cool', tests: 'tests', efk: 'efk', rvf: 'rvf', ratio: 'ratio', reset: 'reset', pqs: 'pqs' };
+var TOOL_KINDS = ['curve', 'clock', 'charge', 'pd', 'peak', 'plate', 'sheath', 'polar', 'knee', 'bias', 'fra', 'trip', 'tov', 'seq', 'vlf', 'earth', 'grade', 'ohm', 'zone', 'pct', 'cool', 'tests', 'efk', 'rvf', 'ratio', 'reset', 'pqs', 'tand'];
+var TOOL_EP = { curve: 16, clock: 17, charge: 18, pd: 19, peak: 20, plate: 11, sheath: 12, polar: 14, knee: 7, bias: 21, fra: 22, trip: 23, tov: 24, seq: 25, vlf: 26, earth: 27, grade: 28, ohm: 29, zone: 30, pct: 31, cool: 32, tests: 33, efk: 34, rvf: 35, ratio: 36, reset: 37, pqs: 38, tand: 39 };
+var TOOL_ART = { curve: 'curve', clock: 'clock', charge: 'charge', pd: 'pd', peak: 'peak', plate: 'plate', sheath: 'ramp', polar: 'polarity', knee: 'knee', bias: 'bias', fra: 'fra', trip: 'trip', tov: 'arrester', seq: 'seq', vlf: 'vlf', earth: 'earth', grade: 'grade', ohm: 'ohm', zone: 'zone', pct: 'pct', cool: 'cool', tests: 'tests', efk: 'efk', rvf: 'rvf', ratio: 'ratio', reset: 'reset', pqs: 'pqs', tand: 'tand' };
 function normButtons(x, strict) {
   var out = arr(x).map(function (b) { b = obj(b); return { label: str(b.label), to: str(b.to).trim(), pri: !!b.pri }; });
   return strict ? out.filter(function (b) { return b.label.trim(); }) : out;
@@ -382,6 +383,7 @@ function newBlock(type) {
     ratio: clone(BENCH_TEXT.ratio),
     reset: clone(BENCH_TEXT.reset),
     pqs: clone(BENCH_TEXT.pqs),
+    tand: clone(BENCH_TEXT.tand),
     tools: { eyebrow: '', title: '' },
     standards: { note: '' }
   }[type] || {};
@@ -1035,7 +1037,15 @@ function artPqs() {
     '<text class="m-t" x="216" y="58" text-anchor="end">50</text><text class="m-t" x="280" y="68">30</text><text class="m-t m-ty" x="224" y="92" text-anchor="middle">40</text>' +
     '<text class="m-t m-big m-ty" x="160" y="126">40 + 30 = 50?</text><text class="m-t" x="160" y="146">three names for power</text>';
 }
-var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq, vlf: artVlf, earth: artEarth, grade: artGrade, ohm: artOhm, zone: artZone, pct: artPct, cool: artCool, tests: artTests, efk: artEfk, rvf: artRvf, ratio: artRatio, reset: artReset, pqs: artPqs };
+/* The current of a real insulation: it leads the voltage by a little less than 90 degrees. What is missing is the loss angle
+   (IEC 62631-2-1:2018, 4.1; IEV 151-15-48). The angle is drawn far too large. A sketch. */
+function artTand() {
+  return '<path class="m-f" d="M176 100H288"/><path class="m-f" style="stroke-dasharray:5 4" d="M176 100V26"/>' +
+    '<path class="m-y" style="stroke-width:3" d="M176 100L196 30"/><path class="m-l" d="M176 48A52 52 0 0 1 190.3 50"/>' +
+    '<text class="m-t m-ty" x="179" y="43">δ</text><text class="m-t" x="288" y="94" text-anchor="end">U</text><text class="m-t" x="202" y="38">I</text>' +
+    '<text class="m-t m-big m-ty" x="160" y="126">tan δ = 0.001</text><text class="m-t" x="160" y="146">watts inside the vars</text>';
+}
+var ART = { curve: artCurve, clock: artClock, knee: artKnee, spike: artSpike, plate: artPlate, ramp: artRamp, links: artLinks, diff: artDiff, polarity: artPolarity, gis: artGis, bay: artBay, charge: artCharge, pd: artPd, peak: artPeak, bias: artBias, fra: artFra, trip: artTrip, arrester: artArrester, seq: artSeq, vlf: artVlf, earth: artEarth, grade: artGrade, ohm: artOhm, zone: artZone, pct: artPct, cool: artCool, tests: artTests, efk: artEfk, rvf: artRvf, ratio: artRatio, reset: artReset, pqs: artPqs, tand: artTand };
 function motifArt(name) { return (ART[name] || artBay)(); }
 
 /* ---------- the home page drawing: the three areas as feeder bays on a 380 kV busbar ---------- */
@@ -1489,7 +1499,7 @@ var RENDER = {
   curve: function (data, b, ctx, page) { return bCurve(data, b, ctx, page); }, clock: function (data, b, ctx, page) { return bClock(data, b, ctx, page); },
   charge: function (data, b, ctx, page) { return bCharge(data, b, ctx, page); }, pd: function (data, b, ctx, page) { return bPd(data, b, ctx, page); },
   plate: function (data, b, ctx, page) { return bPlate(data, b, ctx, page); }, sheath: function (data, b, ctx, page) { return bSheath(data, b, ctx, page); },
-  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); }, vlf: function (data, b, ctx, page) { return bVlf(data, b, ctx, page); }, earth: function (data, b, ctx, page) { return bEarth(data, b, ctx, page); }, grade: function (data, b, ctx, page) { return bGrade(data, b, ctx, page); }, ohm: function (data, b, ctx, page) { return bOhm(data, b, ctx, page); }, zone: function (data, b, ctx, page) { return bZone(data, b, ctx, page); }, pct: function (data, b, ctx, page) { return bPct(data, b, ctx, page); }, cool: function (data, b, ctx, page) { return bCool(data, b, ctx, page); }, tests: function (data, b, ctx, page) { return bTests(data, b, ctx, page); }, efk: function (data, b, ctx, page) { return bEfk(data, b, ctx, page); }, rvf: function (data, b, ctx, page) { return bRvf(data, b, ctx, page); }, ratio: function (data, b, ctx, page) { return bRatio(data, b, ctx, page); }, reset: function (data, b, ctx, page) { return bReset(data, b, ctx, page); }, pqs: function (data, b, ctx, page) { return bPqs(data, b, ctx, page); },
+  polar: function (data, b, ctx, page) { return bPolar(data, b, ctx, page); }, peak: function (data, b, ctx, page) { return bPeak(data, b, ctx, page); }, knee: function (data, b, ctx, page) { return bKnee(data, b, ctx, page); }, bias: function (data, b, ctx, page) { return bBias(data, b, ctx, page); }, fra: function (data, b, ctx, page) { return bFra(data, b, ctx, page); }, trip: function (data, b, ctx, page) { return bTrip(data, b, ctx, page); }, tov: function (data, b, ctx, page) { return bTov(data, b, ctx, page); }, seq: function (data, b, ctx, page) { return bSeq(data, b, ctx, page); }, vlf: function (data, b, ctx, page) { return bVlf(data, b, ctx, page); }, earth: function (data, b, ctx, page) { return bEarth(data, b, ctx, page); }, grade: function (data, b, ctx, page) { return bGrade(data, b, ctx, page); }, ohm: function (data, b, ctx, page) { return bOhm(data, b, ctx, page); }, zone: function (data, b, ctx, page) { return bZone(data, b, ctx, page); }, pct: function (data, b, ctx, page) { return bPct(data, b, ctx, page); }, cool: function (data, b, ctx, page) { return bCool(data, b, ctx, page); }, tests: function (data, b, ctx, page) { return bTests(data, b, ctx, page); }, efk: function (data, b, ctx, page) { return bEfk(data, b, ctx, page); }, rvf: function (data, b, ctx, page) { return bRvf(data, b, ctx, page); }, ratio: function (data, b, ctx, page) { return bRatio(data, b, ctx, page); }, reset: function (data, b, ctx, page) { return bReset(data, b, ctx, page); }, pqs: function (data, b, ctx, page) { return bPqs(data, b, ctx, page); }, tand: function (data, b, ctx, page) { return bTand(data, b, ctx, page); },
   tools: function (data, b, ctx, page) { return bTools(data, b, ctx, page); }
 };
 /* The bar the owner sees on each section in edit mode. */
@@ -5986,6 +5996,245 @@ BENCH_TEXT.seq = {
   ]
 };
 
+/* The bench for episode 39: tan delta: the watts inside the vars.
+   Basis: the fact-check table of the day (project doc day-39-tan-delta.md, 31 December 2026; confirmed-only rule).
+   The vocabulary, each entry on its own page on Electropedia: IEV 131-12-49 (loss angle, with note 1), 151-15-45 (quality factor,
+   with notes 1 and 2), 151-15-47 (dissipation factor), 151-15-48 (loss angle), 212-11-29 (dielectric dissipation factor),
+   212-11-30 (dielectric loss angle; the microradian). IEC 62631-2-1:2018, 3.6, 4.1 and Figure 2 by its title (the sample of
+   EN IEC 62631-2-1:2018, read twice; the equations beside the figure could not be read). IEC 60247:2004, 3.2 with its note and
+   eq. (1), 4.1, 5.1.5, 5.1.6, clause 11, 12.1 with its note and eq. (2), 12.2 and 12.3, read in IS 16840:2018, its identical Indian
+   adoption: ONE full-text copy, read three times. IEC 60287-1-1:2023, 3.2 and 5.2 (as read for episode 18). By their titles only:
+   IEC 60137:2017, 9.2; IEC 62067:2022, 12.4.5; and IEC 60076-1:2011, 11.1.2.2, read in one full-text copy.
+   No limit and no typical value of tan delta is on this bench: 0.001 is the episode's assumed example. Computed, and marked so:
+   every figure; the two equivalent circuits (from the notes of the vocabulary); the weighted average of part 3. Two statements are
+   readings of the episode and are marked as readings: the watts tell how large the insulation is while tan delta describes the
+   insulation itself; and, as an average, tan delta can hide a weak stretch.
+   One criterion of a standard is applied: two fillings of a liquid should not differ by more than 0.0001 plus 25 % of the higher
+   value (IEC 60247:2004, 12.2). Only there does the bench turn orange.
+   Headings and labels that the page shows in capitals carry no Greek letter (a capital delta is another symbol): they say
+   "tan delta" and "loss angle" in words.
+   Setting names: every single first letter is in use, so this bench takes three letters, td and one more. */
+
+var TAND_T = [0.0001, 0.0002, 0.0003, 0.0005, 0.0007, 0.001, 0.0015, 0.002, 0.003, 0.005, 0.007, 0.01, 0.015, 0.02, 0.03, 0.05, 0.07, 0.1]; /* round values of the bench, not read in a standard */
+var TAND_U = [11, 33, 66, 110, 132, 220, 275, 380, 400, 500]; /* voltage between phases, kV: round values of the bench */
+var TAND_K = [2, 3, 5, 10, 20, 50, 100]; /* how many times worse the weak stretch is */
+BENCH_NUM.tdt = [0, TAND_T.length - 1, 1, TAND_T.indexOf(0.001)];
+BENCH_NUM.tdu = [0, TAND_U.length - 1, 1, TAND_U.indexOf(380)];
+BENCH_NUM.tdl = [0.5, 100, 0.5, 20];    /* part 2: the length of the route, in km */
+BENCH_NUM.tde = [2, 4, 0.1, 2.5];       /* part 2: the relative permittivity of the insulation */
+BENCH_NUM.tdr = [1.2, 4, 0.05, 2];      /* part 2: the diameter over the insulation divided by that of the conductor */
+BENCH_PICK.tdf = ['50', '60']; BENCH_START.tdf = '50';
+BENCH_NUM.tdb = [0, 100, 0.5, 5];       /* part 3: the share of the route that is worse, in per cent (5 % of 20 km is 1 km) */
+BENCH_NUM.tdk = [0, TAND_K.length - 1, 1, TAND_K.indexOf(10)];
+BENCH_NUM.tdx = [1, 1000, 1, 19];       /* part 4: the first filling, in units of 0.0001 */
+BENCH_NUM.tdy = [1, 1000, 1, 21];       /* part 4: the second filling */
+BENCH_NUM.tdg = [40, 62, 1, 60];        /* part 4: the frequency of the measurement, in Hz */
+BENCH_NUM.tdh = [40, 62, 1, 50];        /* part 4: the frequency asked for */
+TOOL_KEYS.tand = ['tdt', 'tdu', 'tdl', 'tde', 'tdr', 'tdf', 'tdb', 'tdk', 'tdx', 'tdy', 'tdg', 'tdh'];
+
+function tandCalc(b) {
+  function within(v, lo, hi, d) { var x = Number(v); return isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; }
+  function at(list, i, d) { return list[Math.round(within(i, 0, list.length - 1, d))]; }
+  var t = at(TAND_T, b.tdt, TAND_T.indexOf(0.001)), delta = Math.atan(t), pf = t / Math.sqrt(1 + t * t);
+  /* part 2: one phase of a cable */
+  var U = at(TAND_U, b.tdu, TAND_U.indexOf(380)), L = within(b.tdl, 0.5, 100, 20), er = within(b.tde, 2, 4, 2.5), ratio = within(b.tdr, 1.2, 4, 2), f = String(b.tdf) === '60' ? 60 : 50;
+  var U0 = U / Math.sqrt(3), ckm = 2 * Math.PI * 8.8541878128e-12 * er / Math.log(ratio) * 1e9; /* microfarads for each kilometre */
+  var C = ckm * L, w = 2 * Math.PI * f, Q = w * C * 1e-6 * U0 * U0, X = 1 / (w * C * 1e-6); /* Q in Mvar with U0 in kV; X in ohms */
+  /* part 3: a stretch of the same cable that is k times worse */
+  var x = within(b.tdb, 0, 100, 5) / 100, k = at(TAND_K, b.tdk, TAND_K.indexOf(10)), t2 = t * k, read = t * (1 - x) + t2 * x;
+  /* part 4: two fillings of a liquid, and another frequency */
+  var a1 = Math.round(within(b.tdx, 1, 1000, 19)) / 10000, a2 = Math.round(within(b.tdy, 1, 1000, 21)) / 10000, hi = Math.max(a1, a2), lo = Math.min(a1, a2);
+  var allow = 0.0001 + 0.25 * hi, f2 = Math.round(within(b.tdg, 40, 62, 60)), f1 = Math.round(within(b.tdh, 40, 62, 50)), mean = (a1 + a2) / 2;
+  return {
+    t: t, delta: delta, deg: delta * 180 / Math.PI, urad: delta * 1e6, pf: pf, lower: (1 - pf / t) * 100,
+    U: U, U0: U0, L: L, er: er, ratio: ratio, f: f, ckm: ckm, C: C, Q: Q, I: w * C * 1e-6 * U0 * 1000, P: Q * t * 1000, wm: Q * t * 1000 / L, X: X, Rp: X / t, Rs: X * t / (1 + t * t), Cs: C * (1 + t * t), more: 1 + t * t >= 1.0005 ? tandT(1 + t * t) : '',
+    x: x, k: k, t2: t2, read: read, rise: (read / t - 1) * 100, kmBad: L * x, Pgood: Q * (1 - x) * t * 1000, Pbad: Q * x * t2 * 1000,
+    a1: a1, a2: a2, hi: hi, lo: lo, diff: hi - lo, allow: allow, ok: hi - lo <= allow + 1e-12, mean: mean, f1: f1, f2: f2, at: mean * f2 / f1
+  };
+}
+/* a tan delta with four figures at most; other figures with three; ohms with their prefix */
+function tandT(x) { return String(parseFloat((+x).toPrecision(4))); }
+function tandN(x) { var a = Math.abs(x); return a >= 9999.5 ? fNum(parseFloat((+x).toPrecision(3))) : String(parseFloat((+x).toPrecision(3))); }
+function tandU0(x) { return String(parseFloat((+x).toPrecision(4))); }
+/* a small figure in plain decimals, never with an exponent: three figures that count */
+function tandPlain(x) {
+  var a = Math.abs(x); if (!(a > 0)) return '0';
+  var dec = Math.min(14, Math.max(0, 2 - Math.floor(Math.log(a) / Math.LN10)));
+  return (+x).toFixed(dec).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+}
+function tandOhm(x) { return x >= 999500 ? tandN(x / 1e6) + ' MΩ' : x >= 999.5 ? tandN(x / 1000) + ' kΩ' : x >= 0.09995 ? tandN(x) + ' Ω' : tandN(x * 1000) + ' mΩ'; }
+function tandKw(x) { return !(x > 0) ? '0 W' : x >= 999.5 ? tandN(x / 1000) + ' MW' : x >= 0.9995 ? tandN(x) + ' kW' : x >= 0.0009995 ? tandN(x * 1000) + ' W' : tandN(x * 1e6) + ' mW'; }
+/* vars from a figure in megavars: kilovars and vars below one */
+function tandVar(x) { return !(x > 0) ? '0 var' : x >= 0.9995 ? tandN(x) + ' Mvar' : x >= 0.0009995 ? tandN(x * 1000) + ' kvar' : tandN(x * 1e6) + ' var'; }
+function tandKm(x) { return x < 0.9995 ? tandN(x * 1000) + ' m' : tandN(x) + ' km'; }
+BENCH_SHOW.tdt = function (b) { var C = tandCalc(b); return tandT(C.t) + ' · ' + tandN(C.urad) + ' µrad'; };
+BENCH_SHOW.tdu = function (b) { var C = tandCalc(b); return tidy(C.U) + ' kV'; };
+BENCH_SHOW.tdl = function (b) { return tidy(tandCalc(b).L) + ' km'; };
+BENCH_SHOW.tde = function (b) { return tidy(tandCalc(b).er); };
+BENCH_SHOW.tdr = function (b) { var C = tandCalc(b); return tidy(C.ratio) + ' · ' + tandN(C.ckm) + ' µF/km'; };
+BENCH_SHOW.tdb = function (b) { var C = tandCalc(b); return tidy(C.x * 100) + ' % · ' + tandKm(C.kmBad); };
+BENCH_SHOW.tdk = function (b) { var C = tandCalc(b); return C.k + ' times · ' + tandT(C.t2); };
+BENCH_SHOW.tdx = function (b) { return tandT(tandCalc(b).a1); };
+BENCH_SHOW.tdy = function (b) { return tandT(tandCalc(b).a2); };
+BENCH_SHOW.tdg = function (b) { return tandCalc(b).f2 + ' Hz'; };
+BENCH_SHOW.tdh = function (b) { return tandCalc(b).f1 + ' Hz'; };
+
+/* part 1: tan delta on a logarithmic scale from 0.0001 to 0.1, with the 0.005 of IEC 60247:2004, 3.2, note */
+function tandScale(C) {
+  var nar = chartNarrow(), W = nar ? 360 : 600, H = 150, x0 = nar ? 18 : 28, pw = W - 2 * x0, cw = nar ? 7.7 : 8.6, i, v, x;
+  function X(t) { return x0 + (Math.log(t) / Math.LN10 + 4) / 3 * pw; }
+  var xp = X(C.t), xm = X(0.005), lab = 'tan δ = ' + tandT(C.t), half = lab.length * cw / 2, lx = Math.max(x0 + half, Math.min(x0 + pw - half, xp));
+  var out = '<svg class="bc cp zn' + (nar ? ' nar' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="A logarithmic scale of tan delta from 0.0001 to 0.1. Your value, ' + tandT(C.t) + ', is marked on it. Up to 0.005 a band is drawn: there tan delta and the power factor are essentially the same.">';
+  out += '<rect class="oh-band" x="' + f1(x0) + '" y="58" width="' + f1(xm - x0) + '" height="36"/><path class="oh-edge" d="M' + f1(xm) + ' 52V98"/>';
+  for (i = -4; i <= -1; i++) {
+    v = Math.pow(10, i); x = X(v);
+    out += '<path class="bc-grid" d="M' + f1(x) + ' 54V100"/><text class="bc-ax" x="' + f1(x) + '" y="118" text-anchor="' + (i === -4 ? 'start' : i === -1 ? 'end' : 'middle') + '">' + tandT(v) + '</text>';
+  }
+  out += '<path class="bc-frame" d="M' + x0 + ' 100H' + (x0 + pw) + '"/>';
+  out += '<text class="bc-ax ef-fix" x="' + f1(xm + 5) + '" y="50">0.005</text>';
+  out += '<path class="zn-pt" d="M' + f1(xp) + ' 30V100"/><circle class="zn-dot" cx="' + f1(xp) + '" cy="76" r="6.5"/>';
+  out += '<text class="oh-t on" x="' + f1(lx) + '" y="20" text-anchor="middle">' + lab + '</text>';
+  out += '<text class="bc-ax dim" x="' + f1(W / 2) + '" y="' + (H - 4) + '" text-anchor="middle">tan δ, on a logarithmic scale</text>';
+  return out + '</svg>';
+}
+function tandOutA(b) {
+  var C = tandCalc(b), tT = tandT(C.t), same = C.t <= 0.005 + 1e-12;
+  var out = '<div class="bench-read">' + bigRead('Loss angle: the angle that is missing from 90°', tandN(C.deg), '°', 'the angle whose tangent is the dissipation factor · arctan ' + tT + ' · IEV 151-15-48 · computed') +
+    '<div class="read-side"><span class="read-l">The current leads the voltage by</span><span class="read-t">' + (90 - C.deg).toFixed(4) + '° <small>90° − δ · δ is the angle by which the phase difference between voltage and current differs from π/2 (IEC 62631-2-1:2018, 4.1; IEC 60247:2004, 3.2)</small></span>' +
+    '<span class="read-l gap">In the usual unit</span><span class="read-t">' + tandN(C.urad) + ' µrad <small>the usual unit for a loss angle is the microradian (IEV 212-11-30) · ' + tandN(C.deg * 60) + ' minutes of arc</small></span>' +
+    '<span class="read-l gap">Watts inside the vars</span><span class="read-t">' + tandN(C.t * 1000) + ' kW for every Mvar <small>tan δ is the active power divided by the absolute value of the reactive power (IEV 151-15-45, 151-15-47) · computed</small></span>' +
+    '<span class="read-l gap">As a power factor</span><span class="read-t">' + String(parseFloat(C.pf.toPrecision(5))) + ' <small>tan δ ÷ √(1 + tan² δ) · ' + tandPlain(C.lower) + ' % lower · ' + (same ? 'below 0.005 the two are essentially the same' : 'above 0.005: the two are no longer called the same') + ' (IEC 60247:2004, 3.2, note)</small></span></div></div>';
+  out += '<div class="bench-chart">' + tandScale(C) + '</div>' + chartKey([['key-fix', 'Your tan δ'], ['key-band', 'Up to 0.005: tan δ and the power factor are essentially the same (IEC 60247:2004, 3.2, note)']]);
+  out += '<div class="tbl kv wrap"><table><caption>One number, four ways to write it (the value assumed, the rest computed)</caption><tbody>' + kvRows([
+    ['tan δ, the dissipation factor (assumed)', tT],
+    ['Loss angle δ, in degrees', tandN(C.deg) + '°'],
+    ['Loss angle δ, in microradians', tandN(C.urad) + ' µrad'],
+    ['The current leads the voltage by 90° − δ', (90 - C.deg).toFixed(4) + '°'],
+    ['Active power for every Mvar of reactive power', tandN(C.t * 1000) + ' kW'],
+    ['Power factor, tan δ ÷ √(1 + tan² δ)', String(parseFloat(C.pf.toPrecision(5)))]
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the vocabulary (IEC 60050, on Electropedia; paraphrased):</b> for a linear two-terminal element under sinusoidal conditions the quality factor is the absolute value of the reactive power divided by the active power (151-15-45); the dissipation factor, or loss factor, is its reciprocal (151-15-47); the loss angle is the angle whose tangent is the dissipation factor (151-15-48; 131-12-49, note 1). ' +
+    'For a dielectric, the dielectric dissipation factor, tan δ, is the ratio of the imaginary to the real part of the complex relative permittivity (212-11-29); the usual unit for a loss angle is the microradian (212-11-30). ' +
+    '<b>From the measurement standards (paraphrased):</b> δ is the angle by which the phase difference between the applied voltage and the resulting current differs from π/2 (IEC 62631-2-1:2018, 4.1, for solid materials, read in the publisher\'s sample; IEC 60247:2004, 3.2, for liquids, read in its identical Indian adoption). ' +
+    'Below 0.005 the values of tan δ and of the power factor are essentially the same; the power factor is tan δ ÷ √(1 + tan² δ) (IEC 60247:2004, 3.2, note). ' +
+    '<b>Assumed:</b> the value of tan δ; 0.001 is the episode\'s example. <b>Computed:</b> the angle in its units, the watts for every Mvar and the power factor. <b>Not here:</b> any limit or typical value of tan δ. Those stand in the product standards, whose values were not read.</p>';
+  return out;
+}
+
+/* part 2: one phase of a cable: the vars and, inside them, the watts */
+function tandOutB(b) {
+  var C = tandCalc(b), tT = tandT(C.t), nar = chartNarrow(), share = C.t * 100;
+  var out = '<div class="bench-read">' + bigRead('Dielectric loss of one phase', tandKw(C.P).split(' ')[0], tandKw(C.P).split(' ')[1], 'ω × C × U0² × tan δ · ' + tandVar(C.Q) + ' × ' + tT + ' · IEC 60287-1-1:2023, 5.2 · computed') +
+    '<div class="read-side"><span class="read-l">On every metre</span><span class="read-t">' + tandN(C.wm) + ' W/m <small>Wd = ω C U0² tan δ, for each phase (5.2) · whenever the voltage is on: a reading of the formula, which holds no load current</small></span>' +
+    '<span class="read-l gap">Vars of one phase</span><span class="read-t">' + tandVar(C.Q) + ' <small>ω × C × U0² · ' + tandN(C.C) + ' µF at ' + tandU0(C.U0) + ' kV to earth · a charging current of ' + pctN(C.I) + ' A · physics, as for episode #18</small></span>' +
+    '<span class="read-l gap">The same phase as a circuit</span><span class="read-t">' + tandOhm(C.Rp) + ' in parallel <small>with the capacitance, or ' + tandOhm(C.Rs) + ' in series with ' + (C.more ? 'one ' + C.more + ' times as large' : 'it') + ' · from a reactance of ' + tandOhm(C.X) + ' · computed from the notes of the vocabulary</small></span></div></div>';
+  out += '<div class="bench-chart">' + pctBars([
+    { head: nar ? 'Vars, one phase' : 'The vars of one phase', full: tandVar(C.Q) + '', frac: 1, label: tandN(C.C) + ' µF · ' + tandU0(C.U0) + ' kV · ' + C.f + ' Hz' },
+    { head: nar ? 'Watts, one phase' : 'The watts inside them', full: String(parseFloat(share.toPrecision(3))) + ' % of the vars', frac: C.t, label: tandKw(C.P) + ' · ' + tandN(C.wm) + ' W/m' }
+  ], 'Two bars to the same scale. The vars of one phase are ' + tandVar(C.Q) + '. The watts inside them are ' + tandKw(C.P) + ', ' + String(parseFloat(share.toPrecision(3))) + ' per cent of the vars: at this scale a thin line.') + '</div>';
+  out += '<div class="tbl kv wrap"><table><caption>One phase of an assumed cable (computed)</caption><tbody>' + kvRows([
+    ['Voltage between phases, and to earth (U0)', tidy(C.U) + ' kV · ' + tandU0(C.U0) + ' kV'],
+    ['Capacitance: ' + tandN(C.ckm) + ' µF/km × ' + tidy(C.L) + ' km', tandN(C.C) + ' µF'],
+    ['Vars of one phase, ω × C × U0², at ' + C.f + ' Hz', tandVar(C.Q) + ''],
+    ['Vars of the three phases', tandVar(3 * C.Q) + ''],
+    ['Watts of one phase: the vars × tan δ', tandKw(C.P)],
+    ['Watts on every metre of one phase', tandN(C.wm) + ' W/m'],
+    ['Resistance in parallel with the capacitance, or in series', tandOhm(C.Rp) + ' · ' + tandOhm(C.Rs)]
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the standard (IEC 60287-1-1:2023, 5.2, “Dielectric losses (applicable to AC cables only)”, as read for episode #18):</b> the dielectric loss for each unit of length in each phase is Wd = ω C U0² tan δ, in W/m; tan δ is the loss factor of the insulation (3.2). ' +
+    '<b>From IEC 62631-2-1:2018, 4.1 (the publisher\'s sample):</b> a lossy insulation can be drawn as a series circuit (Rs, Cs) or as a parallel circuit (Rp, Cp): Figure 2, by its title. The equations beside the figure could not be read. ' +
+    '<b>Computed from the notes of the vocabulary (IEV 151-15-45, note 1; 131-12-49):</b> tan δ = 1 ÷ (ω Cp Rp) for the parallel circuit and ω Cs Rs for the series circuit. The capacitance of the cable is taken as that of the parallel circuit, as in the formula of 5.2; the series circuit that takes the same current has a capacitance (1 + tan² δ) times as large, which is one part in a million more at 0.001 (arithmetic on the two circuits). ' +
+    '<b>Physics, as on the bench of episode #18:</b> the capacitance of a coaxial capacitor and the vars ω C U0². <b>Assumed:</b> the cable; it opens on the cable of episode #18 (380 kV, 20 km, a relative permittivity of 2.5, an insulation twice the conductor in diameter). ' +
+    'The loss factors of cable insulations in Table 3 of the standard could not be read in the 2023 edition, so no value of tan δ is taken from it.</p>';
+  return out;
+}
+
+/* part 3: a weak stretch inside the same cable: the reading is an average weighted by capacitance */
+function tandOutC(b) {
+  var C = tandCalc(b), t1 = tandT(C.t), t2 = tandT(C.t2), rd = tandT(C.read), goodKm = C.L * (1 - C.x), pad = (C.t2 - C.t) * 0.12;
+  var out = '<div class="bench-read">' + bigRead('The reading for the whole route', rd, '', tidy((1 - C.x) * 100) + ' % at ' + t1 + ' and ' + tidy(C.x * 100) + ' % at ' + t2 + ' · an average, weighted by capacitance · computed on assumed values') +
+    '<div class="read-side"><span class="read-l">Above the sound value by</span><span class="read-t">' + String(parseFloat(C.rise.toPrecision(3))) + ' % <small>while the stretch itself is ' + C.k + ' times worse: ' + t2 + '</small></span>' +
+    '<span class="read-l gap">The watts of one phase</span><span class="read-t">' + tandKw(C.Pgood + C.Pbad) + ' <small>' + tandKw(C.Pgood) + ' from ' + tandKm(goodKm) + ' and ' + tandKw(C.Pbad) + ' from ' + tandKm(C.kmBad) + ' · the vars stay ' + tandVar(C.Q) + '</small></span>' +
+    '<span class="read-l gap">The same sound cable, twice as long</span><span class="read-t">' + t1 + ' <small>' + tandVar(2 * C.Q) + ' and ' + tandKw(2 * C.P) + ': the vars and the watts double, the ratio stays</small></span></div></div>';
+  out += '<div class="bench-chart">' + zoneStrip({ lo: C.t - pad, hi: C.t2 + pad, band: [C.t, C.t2], set: C.t, point: C.read, axis: 'tan δ', tick: function (v) { return tandT(v); },
+    labels: { band: ['', t2], set: 'sound: ' + t1, point: 'the reading: ' + rd },
+    aria: 'A scale of tan delta from the sound value, ' + t1 + ', to the value of the worse stretch on its own, ' + t2 + '. The reading for the whole route, ' + rd + ', is marked on it.' }) + '</div>' +
+    chartKey([['key-sel', 'The sound cable'], ['key-band', 'Up to the worse stretch on its own'], ['key-fix', 'The reading for the whole route']]);
+  out += '<div class="tbl kv wrap"><table><caption>One phase, in two stretches (computed on assumed values)</caption><tbody>' + kvRows([
+    ['Sound: ' + tandKm(goodKm) + ' at ' + t1, tandVar(C.Q * (1 - C.x)) + ' · ' + tandKw(C.Pgood)],
+    ['Worse: ' + tandKm(C.kmBad) + ' at ' + t2, tandVar(C.Q * C.x) + ' · ' + tandKw(C.Pbad)],
+    ['Together: the vars add, the watts add', tandVar(C.Q) + ' · ' + tandKw(C.Pgood + C.Pbad)],
+    ['The reading: the watts ÷ the vars', rd],
+    ['Above the sound value by', String(parseFloat(C.rise.toPrecision(3))) + ' %']
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>Computed on assumed values, not text of a standard:</b> one cable of the same make along the whole route, so every kilometre has the same capacitance. The watts add and the vars add (episode #38), so the tan δ of the whole is the sum of the watts divided by the sum of the vars: an average, weighted by capacitance. ' +
+    '<b>Two readings of the episode, marked as readings:</b> the watts tell how large the insulation is, while tan δ describes the insulation itself; and, because it is an average, a weak stretch can hide in it. ' +
+    '<b>From the vocabulary:</b> in general the quality factor, and with it the dissipation factor, depends on frequency and voltage (IEV 151-15-45, note 2). <b>Not stated here:</b> what a change of tan δ with the voltage means, and how a weak stretch is found.</p>';
+  return out;
+}
+
+/* part 4: an insulating liquid on the test floor: two fillings, and the reading at another frequency */
+function tandOutD(b) {
+  var C = tandCalc(b), a1 = tandT(C.a1), a2 = tandT(C.a2), al = tandT(C.allow), mn = tandT(C.mean), lowEdge = Math.max(C.hi - C.allow, 0), pad = Math.max(C.hi - lowEdge, C.hi - C.lo) * 0.35 + 0.00002;
+  var out = '<div class="bench-read">' + bigRead('Reported: the mean of the two fillings', mn, '', '(' + a1 + ' + ' + a2 + ') ÷ 2 · given with the stress, the frequency and the temperature · IEC 60247:2004, 12.3') +
+    '<div class="read-side"><span class="read-l">The two fillings differ by</span><span class="read-t">' + (C.ok ? tandT(C.diff) : pctWarn(tandT(C.diff))) + ' <small>' + (C.ok ? 'not more than' : 'more than') + ' 0.0001 + 25 % of the higher value = ' + al + (C.ok ? '' : ': the two should not differ by more') + ' · 12.2</small></span>' +
+    '<span class="read-l gap">The same liquid at ' + C.f1 + ' Hz</span><span class="read-t">' + tandT(C.at) + ' <small>' + mn + ' × ' + C.f2 + ' ÷ ' + C.f1 + ' · tan δ at one frequency is the value at another times the ratio of the frequencies: the note of 12.1, generally usable from 40 Hz to 62 Hz</small></span>' +
+    '<span class="read-l gap">Temperature of the test</span><span class="read-t">90 °C <small>unless the specification of the liquid says otherwise (clause 11) · tan δ rises with temperature, generally exponentially (4.1)</small></span></div></div>';
+  out += '<div class="bench-chart">' + zoneStrip({ lo: Math.max(Math.min(lowEdge, C.lo) - pad, 0), hi: C.hi + pad, band: [lowEdge, C.hi], set: C.hi, point: C.lo, bad: !C.ok, axis: 'tan δ of the two fillings', tick: function (v) { return tandT(v); },
+    labels: { band: [tandT(lowEdge), ''], set: 'higher: ' + tandT(C.hi), point: 'lower: ' + tandT(C.lo) },
+    aria: 'A scale of tan delta with the two fillings. The higher value is ' + tandT(C.hi) + '. The lower value, ' + tandT(C.lo) + ', lies ' + (C.ok ? 'inside' : 'outside') + ' the stretch of ' + al + ' below it within which the two should agree.' }) + '</div>' +
+    chartKey([['key-sel', 'The higher of the two values'], ['key-band', 'Within 0.0001 + 25 % of it (12.2)'], [C.ok ? 'key-fix' : 'key-unr', 'The lower value']]);
+  out += '<div class="tbl kv wrap"><table><caption>Two fillings of one liquid (your figures; the rest computed)</caption><tbody>' + kvRows([
+    ['First filling · second filling', a1 + ' · ' + a2],
+    ['They differ by', tandT(C.diff)],
+    ['Allowed between them: 0.0001 + 25 % of ' + tandT(C.hi), al],
+    ['Reported: the mean', mn],
+    ['Measured at ' + C.f2 + ' Hz; the same at ' + C.f1 + ' Hz', tandT(C.at)],
+    ['Sinusoidal AC stress and frequency of the test (12.1)', '0.03 to 1 kV/mm · 40 to 62 Hz']
+  ]) + '</tbody></table></div>';
+  out += '<p class="fine"><b>From the standard (IEC 60247:2004, for insulating liquids, read in IS 16840:2018, its identical Indian adoption: one full-text copy, read three times; paraphrased):</b> tan δ depends strongly on temperature and on frequency; it is usually inversely proportional to the measuring frequency, and its increase with temperature is generally exponential; traces of dissolved contaminants or colloidal particles may affect it strongly (4.1). ' +
+    'Tests are made at 90 °C unless the specification of the liquid says otherwise (clause 11), with a sinusoidal AC stress of 0.03 kV/mm to 1 kV/mm at 40 Hz to 62 Hz (12.1). Two fillings are measured: their values should not differ by more than 0.0001 plus 25 % of the higher value, and the report gives the mean with the stress, the frequency and the temperature (12.2, 12.3). In a cell with three terminals a guard shields the measuring electrode (5.1.5, 5.1.6). ' +
+    '<b>Assumed:</b> the two readings and the two frequencies. <b>Arithmetic:</b> the mean, the difference and the other frequency. <b>Not stated here:</b> what is done when the two fillings differ by more, and any limit for a liquid. ' +
+    '<b>Who else asks for tan δ, by titles only:</b> bushings, as a routine test of the dissipation factor and capacitance at ambient temperature (IEC 60137:2017, 9.2); cable systems above 150 kV, among the electrical type tests (IEC 62067:2022, 12.4.5); transformers with Um above 72.5 kV, among the additional routine tests (IEC 60076-1:2011, 11.1.2.2, read in one copy). Their values were not read.</p>';
+  return out;
+}
+function bTand(data, b, ctx, page) {
+  var s = ctx.bench || benchDefaults();
+  function part(n, title, small, controls, id, out) {
+    return '<div class="tool-part"><h3><b>' + n + '</b>' + title + (small ? ' <small>' + small + '</small>' : '') + '</h3><div class="tool-grid"><form class="controls" autocomplete="off">' + controls +
+      '</form><div class="tool-out" id="' + id + '" aria-live="polite">' + out + '</div></div></div>';
+  }
+  return '<section class="sec tight"><div class="wrap">' + toolCrumbs(data, b, page) + '<div class="tool" id="tool-tand">' + toolHead(data, b, ctx, 'IEC 60247', page) +
+    part(1, 'The missing angle', 'IEV 151-15-47 · 151-15-48 · IEC 62631-2-1:2018, 4.1 · an assumed value',
+      benchSlider(s, 'tdt', 'Dissipation factor, ' + sy('tan δ')), 'tand-out-a', tandOutA(s)) +
+    part(2, 'The watts inside the vars', 'IEC 60287-1-1:2023, 5.2 · an assumed cable · computed',
+      benchSlider(s, 'tdu', 'Voltage between phases') + benchSlider(s, 'tdl', 'Length of the route') + benchSlider(s, 'tde', 'Relative permittivity of the insulation') +
+      benchSlider(s, 'tdr', 'Insulation diameter ÷ conductor diameter') + '<div><span class="ctl-l">Frequency</span>' + benchPick(s, 'tdf', [['50', '50 Hz'], ['60', '60 Hz']], 'n2') + '</div>', 'tand-out-b', tandOutB(s)) +
+    part(3, 'Why an angle, and the catch', 'computed on assumed values · not text of a standard',
+      benchSlider(s, 'tdb', 'Share of the route that is worse') + benchSlider(s, 'tdk', 'How much worse it is'), 'tand-out-c', tandOutC(s)) +
+    part(4, 'On the test floor: two fillings', 'IEC 60247:2004, 11 · 12 · insulating liquids · one copy',
+      benchSlider(s, 'tdx', 'First filling, ' + sy('tan δ')) + benchSlider(s, 'tdy', 'Second filling, ' + sy('tan δ')) + benchSlider(s, 'tdg', 'Measured at') + benchSlider(s, 'tdh', 'Wanted at') + benchReset('tand'), 'tand-out-d', tandOutD(s)) +
+    listEd(ctx, 'ul', 'tool-notes', 'block:' + b.id + ':notes', b.notes, 'A note') + '</div></div></section>';
+}
+BENCH_OUTS.tand = [['tand-out-a', tandOutA], ['tand-out-b', tandOutB], ['tand-out-c', tandOutC], ['tand-out-d', tandOutD]];
+
+/* The starting text of the tool. It is content, so the owner can change it. */
+BENCH_TEXT.tand = {
+  eyebrow: 'IEC 60050 · IEC 62631-2-1:2018 · IEC 60247:2004 · IEC 60287-1-1:2023, 5.2 · assumed values · computed figures marked',
+  title: 'Tan delta = 0.001: one thousandth of what?',
+  text: 'An ideal capacitor takes vars only. A real insulation hides a few watts inside its vars, and tan δ is the ratio of the two. Set a tan δ and read the angle that is missing from 90°. Put it on a cable and read the watts on every metre. Make one stretch of the cable worse and watch how little the reading moves. Then go to the test floor of an insulating liquid: two fillings, one mean, and what another frequency does to it. No limit value is given here: every figure is assumed or computed, and marked so.',
+  notes: [
+    'What was read. The International Electrotechnical Vocabulary, each entry on its own page on Electropedia: 131-12-49, 151-15-45, 151-15-47, 151-15-48, 212-11-29 and 212-11-30. IEC 62631-2-1:2018 (solid insulating materials), 3.6, 4.1 and Figure 2 by its title, in the publisher\'s sample of the European edition, read twice. IEC 60247:2004 (insulating liquids), 3.2, 4.1, 5.1, clause 11 and clause 12, in IS 16840:2018, its identical Indian adoption: one full-text copy, read three times. IEC 60287-1-1:2023, 3.2 and 5.2, as read for episode #18. Everything is given in paraphrase.',
+    'No limit and no typical value. The bench gives no acceptance value of tan δ for any equipment or material. 0.001 is the episode\'s assumed example. Table 3 of IEC 60287-1-1 (the loss factors of cable insulations) could not be read in the 2023 edition; the values of IEC 60137:2017 (Table 8) and of IEC 62067:2022 (Table 3) were not read either.',
+    'Two readings of the episode, marked as readings. They are computed and are not text of a standard: the watts tell how large the insulation is, while tan δ describes the insulation itself; and tan δ is an average, weighted by capacitance, so a weak stretch can hide in it.',
+    'Power factor or dissipation factor. IEC 60247:2004, 3.2, note: below 0.005 the two are essentially the same, and the power factor is tan δ ÷ √(1 + tan² δ). Computed: at 0.005 the power factor is 0.00125 % lower, at 0.1 it is 0.5 % lower.',
+    'The two circuits. IEC 62631-2-1:2018, 4.1, shows a lossy insulation as a series circuit and as a parallel circuit (Figure 2); the equations beside the figure could not be read. The bench computes them from the notes of the vocabulary: the quality factor is the absolute value of the susceptance divided by the conductance, or of the reactance divided by the resistance (IEV 151-15-45, note 1; 131-12-49). The capacitance of the cable is taken as that of the parallel circuit; the series circuit for the same current has one (1 + tan² δ) times as large, and the bench says so where the difference shows (arithmetic).',
+    'What moves the number. For liquids, tan δ depends strongly on temperature and frequency (IEC 60247:2004, 4.1); in general the quality factor depends on frequency and voltage (IEV 151-15-45, note 2). What a change of tan δ with the voltage means is not stated here. The note on frequency of IEC 60247 (12.1) is given for 40 Hz to 62 Hz, the range of its test, and the bench does not use it outside that range.',
+    'Who asks for tan δ, by titles only. Bushings: a routine test of the dissipation factor (tan δ) and capacitance at ambient temperature (IEC 60137:2017, 9.2). Cable systems above 150 kV: a tan δ measurement among the electrical type tests on complete cable systems (IEC 62067:2022, 12.4.5). Transformers with Um above 72.5 kV: the dissipation factor of the insulation system capacitances among the additional routine tests (IEC 60076-1:2011, 11.1.2.2, read in one full-text copy). Their conditions and values were not read.',
+    'Choices of the bench, and what is not here. The start values are the episode\'s examples, which are assumed: tan δ = 0.001; the cable of episode #18 (380 kV, 20 km, 50 Hz: 60.7 Mvar and 60.7 kW in each phase, 3.03 W/m); one kilometre in twenty that is ten times worse (0.00145); and a liquid read 0.002 at 60 Hz (0.0024 at 50 Hz), here as two fillings of 0.0019 and 0.0021, which are figures of the bench. The lists of tan δ values and of voltages are round values of the bench, not read in a standard. Not here: how a bridge works, the very low frequency tan δ test of cables (IEEE Std 400.2 was not read), any temperature correction of a reading. It is not a design or a specification.'
+  ]
+};
+
 /* ---------- the bench for episode 33: five kinds of test on a high-voltage cable system, and who proves what ----------
    Read on 24 December 2026 (the fact-check table of the project doc day-33-cable-tests.md):
    IEC 62067:2022 (edition 3.0, 21 April 2022), in the IEC's own sample pages and again in a second preview of the same pages: the foreword,
@@ -9037,7 +9286,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     buildDocument: buildDocument, normalize: normalize, validate: validate, fnv: fnv, parseRoute: parseRoute, renderShell: renderShell,
     parseRef: parseRef, refIndex: refIndex, parseChapters: parseChapters, chaptersText: chaptersText, opTime: opTime, tolMult: tolMult,
-    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, vlfCalc: vlfCalc, vlfAt: vlfAt, earthCalc: earthCalc, gradeCalc: gradeCalc, gradeAt: gradeAt, ohmCalc: ohmCalc, zoneCalc: zoneCalc, pctCalc: pctCalc, coolCalc: coolCalc, testsCalc: testsCalc, efkCalc: efkCalc, efkAt: efkAt, rvfCalc: rvfCalc, ratioCalc: ratioCalc, resetCalc: resetCalc, pqsCalc: pqsCalc, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
+    chargeCalc: chargeCalc, pdCalc: pdCalc, sheathCalc: sheathCalc, plateCalc: plateCalc, polarCalc: polarCalc, peakCalc: peakCalc, kneeCalc: kneeCalc, biasCalc: biasCalc, fraCalc: fraCalc, tripCalc: tripCalc, tovCalc: tovCalc, seqCalc: seqCalc, vlfCalc: vlfCalc, vlfAt: vlfAt, earthCalc: earthCalc, gradeCalc: gradeCalc, gradeAt: gradeAt, ohmCalc: ohmCalc, zoneCalc: zoneCalc, pctCalc: pctCalc, coolCalc: coolCalc, testsCalc: testsCalc, efkCalc: efkCalc, efkAt: efkAt, rvfCalc: rvfCalc, ratioCalc: ratioCalc, resetCalc: resetCalc, pqsCalc: pqsCalc, tandCalc: tandCalc, TOV_PREF: TOV_PREF, fraDbAt: fraDbAt, benchDefaults: benchDefaults, benchValue: benchValue, benchQuery: benchQuery, benchFromQuery: benchFromQuery,
     toolPages: toolPages, toolEpisode: toolEpisode, toolOfVideo: toolOfVideo, toolHref: toolHref, TOOL_KINDS: TOOL_KINDS, TOOL_EP: TOOL_EP, SHARE_TO: SHARE_TO,
     parseSymbol: parseSymbol, parseTime: parseTime, fmtTime: fmtTime, slugify: slugify, siteStats: siteStats, filterVideos: filterVideos,
     libraryVideos: libraryVideos, newBlock: newBlock, BLOCKS: BLOCKS, fill: fill, hrefOf: hrefOf, accentVars: accentVars,
